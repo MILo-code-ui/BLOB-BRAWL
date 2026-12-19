@@ -234,6 +234,56 @@ switch(requestedLevel){
   for(let i=0;i<8;i++)addRing(i%2?8:-8,2,-i*6,1.2);
 }
 
+
+// COURSE-SPECIFIC OBSTACLE SYSTEMS
+// Each course has a different obstacle recipe and a different route rhythm.
+const specialHazards=[];
+const addHazard=(type,x,z,opts={})=>{
+  const g=new THREE.Group();g.position.set(x,opts.y??.8,z);scene.add(g);
+  const primary=opts.color??pinkMat;
+  const makeBox=(px,py,pz,sx,sy,sz,m=primary)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
+  const makeBall=(px,py,pz,r,m=primary)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
+  const data={type,x,z,group:g,phase:opts.phase??0,speed:opts.speed??1.5,range:opts.range??3,hit:opts.hit??1.5};
+  if(type==="pendulum"){data.arm=makeBox(0,-1.1,0,.22,2.4,.22,goldMat);data.weight=makeBall(0,-2.35,0,.72,pinkMat);}
+  if(type==="conveyor"){data.deck=makeBox(0,0,0,5,.28,3,cyanMat);data.direction=opts.direction??1;}
+  if(type==="crusher"){data.block=makeBox(0,0,0,3,2.2,2.5,goldMat);}
+  if(type==="fan"){data.blades=new THREE.Group();g.add(data.blades);for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(3.1,.22,.42),cyanMat);b.rotation.z=i*Math.PI/2;data.blades.add(b);}}
+  if(type==="spinner"){data.beam=makeBox(0,0,0,7,.28,.48,pinkMat);data.hub=makeBall(0,0,0,.55,goldMat);}
+  if(type==="gate"){data.gate=makeBox(0,0,0,5,2.8,.55,pinkMat);}
+  if(type==="bounce"){data.pad=makeBall(0,-.28,0,1.25,cyanMat);data.pad.scale.y=.28;}
+  if(type==="seesaw"){data.plank=makeBox(0,0,0,6,.3,2.2,goldMat);}
+  if(type==="zigzag"){data.wall=makeBox(0,0,0,1.2,2.2,5,pinkMat);}
+  if(type==="falling"){data.rock=makeBox(0,0,0,2.2,2.2,2.2,goldMat);}
+  if(type==="orbit"){data.orb=makeBall(data.range,0,0,.85,pinkMat);}
+  if(type==="laser"){data.beam=makeBox(0,0,0,10,.16,.22,pinkMat);}
+  if(type==="door"){data.left=makeBox(-1.3,0,0,2.4,2.8,.55,cyanMat);data.right=makeBox(1.3,0,0,2.4,2.8,.55,goldMat);}
+  if(type==="piston"){data.piston=makeBox(0,0,0,2.2,1.5,2.2,pinkMat);}
+  if(type==="wave"){data.wave=makeBox(0,0,0,11,1.2,.55,cyanMat);}
+  if(type==="platform"){data.platform=makeBox(0,0,0,3.2,.35,3.2,goldMat);}
+  specialHazards.push(data);return data;
+};
+const recipes={
+ "neon-run":[["laser",-2,-8],["spinner",2,-17],["laser",-2,-29],["pendulum",2,-38]],
+ "candy-canyon":[["bounce",-4,-8],["bounce",3,-16],["seesaw",0,-25],["bounce",-3,-36]],
+ "skyline-shuffle":[["platform",-4,-8],["platform",3,-16],["platform",-3,-25],["platform",4,-35]],
+ "turbo-tunnel":[["gate",0,-7],["gate",0,-15],["gate",0,-23],["gate",0,-32],["gate",0,-40]],
+ "bubble-trouble":[["orbit",-3,-8],["orbit",3,-16],["orbit",-3,-25],["orbit",3,-35]],
+ "final-frenzy":[["crusher",-3,-7],["spinner",3,-14],["pendulum",-3,-22],["crusher",3,-31],["laser",0,-39]],
+ "lava-leap":[["platform",-4,-8],["platform",0,-15],["platform",4,-22],["platform",0,-30],["platform",-4,-38]],
+ "frostbite-falls":[["falling",-3,-8],["falling",3,-16],["falling",-3,-24],["falling",3,-33]],
+ "jungle-jumble":[["zigzag",-3,-8],["zigzag",3,-17],["zigzag",-3,-27],["zigzag",3,-37]],
+ "clockwork-chaos":[["spinner",0,-7],["spinner",0,-15],["spinner",0,-23],["spinner",0,-31],["spinner",0,-39]],
+ "prism-path":[["fan",-3,-8],["fan",3,-18],["fan",-3,-29],["fan",3,-39]],
+ "rocket-raceway":[["bounce",0,-7],["bounce",0,-16],["bounce",0,-25],["bounce",0,-34]],
+ "crater-crash":[["wave",0,-8],["wave",0,-18],["wave",0,-29],["wave",0,-39]],
+ "cloud-hop":[["platform",-4,-7],["platform",4,-15],["platform",-4,-23],["platform",4,-31],["platform",0,-39]],
+ "tidal-tumble":[["conveyor",0,-8],["conveyor",0,-18],["conveyor",0,-28],["conveyor",0,-38]],
+ "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37]],
+ "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37]],
+ "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39]]
+};
+for(const [type,x,z] of (recipes[requestedLevel]||recipes["neon-run"]))addHazard(type,x,z,{phase:Math.abs(z)*.17,direction:z%2?1:-1});
+
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
@@ -394,6 +444,35 @@ function animate(){
         state.vy=Math.max(state.vy,5.2);b.cooldown=.9;
       }
     }
+
+    // Unique course hazards: each recipe has its own movement and collision behavior.
+    for(const h of specialHazards){
+      const t=now*h.speed+h.phase,g=h.group;
+      if(h.type==="pendulum")g.rotation.z=Math.sin(t)*.85;
+      if(h.type==="spinner")g.rotation.y=t*1.8;
+      if(h.type==="fan")h.blades.rotation.z=t*2.2;
+      if(h.type==="orbit")h.orb.position.x=Math.cos(t)*h.range;
+      if(h.type==="crusher")h.block.position.y=.2+Math.max(0,Math.sin(t))*2.4;
+      if(h.type==="falling")h.rock.position.y=-1.5+Math.max(0,Math.sin(t))*3.2;
+      if(h.type==="gate")g.position.y=.8+Math.max(0,Math.sin(t))*1.5;
+      if(h.type==="door"){const gap=1.3+Math.sin(t)*1.1;h.left.position.x=-gap;h.right.position.x=gap;}
+      if(h.type==="piston")h.piston.position.y=-.2+Math.max(0,Math.sin(t))*2.4;
+      if(h.type==="seesaw")h.plank.rotation.z=Math.sin(t)*.28;
+      if(h.type==="wave")h.wave.position.y=Math.sin(t)*1.15;
+      if(h.type==="platform"){g.position.x=h.x+Math.sin(t)*h.range;g.position.y=.35+Math.sin(t*1.4)*.35;}
+      if(h.type==="conveyor"&&Math.abs(state.z-h.z)<2&&Math.abs(state.x-h.x)<2.7)state.z-=h.direction*dt*3.2;
+      let hit=false;
+      if(h.type==="pendulum"){const hx=h.x+Math.sin(g.rotation.z)*2.1;if(Math.hypot(state.x-hx,state.z-h.z)<1.05&&state.y<2.2)hit=true;}
+      else if(["spinner","fan","laser","wave"].includes(h.type)){if(Math.abs(state.z-h.z)<.65&&Math.abs(state.x-h.x)<(h.type==="spinner"?3.8:4.8)&&state.y<1)hit=true;}
+      else if(["crusher","falling","piston"].includes(h.type)){if(Math.abs(state.x-h.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.4)hit=true;}
+      else if(h.type==="orbit"){if(Math.hypot(state.x-(h.x+h.orb.position.x),state.z-h.z)<1.2&&state.y<1.5)hit=true;}
+      else if(h.type==="gate"||h.type==="door"){if(Math.abs(state.z-h.z)<.7&&Math.abs(state.x-h.x)<2.5&&g.position.y<1.8)hit=true;}
+      else if(h.type==="zigzag"){if(Math.abs(state.x-h.x)<.9&&Math.abs(state.z-h.z)<2.7&&state.y<1.8)hit=true;}
+      else if(h.type==="seesaw"&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
+      else if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
+      if(hit&&state.hitCooldown===0){state.x+=Math.sign(state.x-h.x||1)*1.6;state.z+=.85;state.vy=Math.max(state.vy,3.5);state.grounded=false;state.hitCooldown=.55;}
+    }
+
     // Solid hurdle bars: jump over them or they push the player back.
     for(let i=0;i<hurdleZones.length;i++){
       const z=hurdleZones[i], lane=level.hurdleLanes?.[i]??0;
