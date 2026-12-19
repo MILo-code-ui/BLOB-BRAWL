@@ -3,34 +3,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10152d">
-  <meta name="description" content="BLOB BRAWL — a chaotic 3D obstacle-course party game.">
-  <title>BLOB BRAWL — Get to the goal!</title>
+  <meta name="theme-color" content="#0b1023">
+  <meta name="description" content="Sign in to BLOB BRAWL, the chaotic 3D obstacle-course party game.">
+  <title>BLOB BRAWL — Sign in</title>
   <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-  <main id="game-shell">
-    <div id="topbar">
-      <a class="brand" href="./">BLOB<span>BRAWL</span></a>
-      <div class="round-pill"><i></i> SOLO PRACTICE</div>
-      <button id="restart" class="small-button" type="button">↻ Restart</button>
-    </div>
-    <section id="stage" aria-label="3D game arena">
-      <div id="loading">BUILDING THE ARENA…</div>
-      <div id="hud" hidden>
-        <div class="hud-card"><small>COURSE</small><strong>NEON RUN</strong></div>
-        <div class="hud-card timer-card"><small>TIME</small><strong id="timer">00:00.0</strong></div>
-        <div class="hud-card"><small>BEST</small><strong id="best">—</strong></div>
+<body class="auth-body">
+  <main class="auth-layout">
+    <section class="auth-showcase" aria-label="BLOB BRAWL introduction">
+      <a class="brand auth-brand" href="./">BLOB<span>BRAWL</span></a>
+      <div class="showcase-copy">
+        <p class="eyebrow"><span class="live-dot"></span> THE CHAOS STARTS HERE</p>
+        <h1>READY.<br><span>SET.</span><br>WOBBLE!</h1>
+        <p class="showcase-description">Jump into wild obstacle courses, dodge ridiculous traps, and race your way to the finish.</p>
       </div>
-      <div id="center-message" hidden></div>
-      <div id="controls-hint">WASD move <b>SPACE</b> jump <b>SHIFT</b> dive</div>
-      <div id="crosshair">+</div>
+      <div class="blob-art" aria-hidden="true">
+        <div class="blob-shadow"></div><div class="blob-body"><i class="blob-eye eye-left"></i><i class="blob-eye eye-right"></i><i class="blob-belly"></i></div>
+        <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span><span class="spark spark-three">✦</span>
+      </div>
+      <div class="showcase-footer">BLOB BRAWL <span>·</span> BUILD 0.1.0</div>
     </section>
-    <footer>
-      <span>FIRST PLAYABLE BUILD <b>0.1.0</b></span>
-      <span>Reach the glowing finish gate. Don't fall!</span>
-    </footer>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand"><a class="brand" href="./">BLOB<span>BRAWL</span></a></div>
+        <div class="auth-heading">
+          <p class="eyebrow">WELCOME TO THE ARENA</p>
+          <h2 id="auth-title">Welcome back!</h2>
+          <p id="auth-subtitle">Sign in to continue your adventure.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button class="auth-tab active" id="signin-tab" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth-tab" id="signup-tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="auth-form">
+          <label for="username">Username or email</label>
+          <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your username or email" required>
+          <div id="email-hint" class="field-hint" hidden>Use an email address you can access.</div>
+
+          <div class="password-label-row"><label for="password">Password</label><span class="password-note">Keep it private</span></div>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8">
+
+          <div id="confirm-wrap" hidden>
+            <label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Enter your password again" minlength="8">
+          </div>
+
+          <button class="primary-auth-button" id="submit-auth" type="submit">Sign in <span>→</span></button>
+          <p class="auth-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+        <a class="guest-button" href="./game.html">Play as guest <span>↗</span></a>
+        <p class="auth-legal">By continuing, you agree to play fair and keep the arena friendly.</p>
+        <p class="auth-status"><span class="status-dot"></span> Account sign-in is coming soon</p>
+      </div>
+    </section>
   </main>
-  <script type="module" src="./game.js"></script>
+  <script>
+    const form = document.querySelector("#auth-form");
+    const signinTab = document.querySelector("#signin-tab");
+    const signupTab = document.querySelector("#signup-tab");
+    const title = document.querySelector("#auth-title");
+    const subtitle = document.querySelector("#auth-subtitle");
+    const submit = document.querySelector("#submit-auth");
+    const confirmWrap = document.querySelector("#confirm-wrap");
+    const confirmInput = document.querySelector("#confirm-password");
+    const password = document.querySelector("#password");
+    const username = document.querySelector("#username");
+    const feedback = document.querySelector("#auth-feedback");
+    const emailHint = document.querySelector("#email-hint");
+    let mode = "signin";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const signingUp = mode === "signup";
+      signinTab.classList.toggle("active", !signingUp);
+      signupTab.classList.toggle("active", signingUp);
+      signinTab.setAttribute("aria-selected", String(!signingUp));
+      signupTab.setAttribute("aria-selected", String(signingUp));
+      title.textContent = signingUp ? "Join the fun!" : "Welcome back!";
+      subtitle.textContent = signingUp ? "Create your BLOB BRAWL account." : "Sign in to continue your adventure.";
+      submit.innerHTML = signingUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
+      confirmWrap.hidden = !signingUp;
+      confirmInput.required = signingUp;
+      confirmInput.autocomplete = signingUp ? "new-password" : "off";
+      password.autocomplete = signingUp ? "new-password" : "current-password";
+      username.placeholder = signingUp ? "Choose a username or enter email" : "Enter your username or email";
+      emailHint.hidden = !signingUp;
+      feedback.textContent = "";
+    }
+    signinTab.addEventListener("click", () => setMode("signin"));
+    signupTab.addEventListener("click", () => setMode("signup"));
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      if (mode === "signup" && password.value !== confirmInput.value) {
+        feedback.textContent = "Those passwords don't match. Please check and try again.";
+        confirmInput.focus();
+        return;
+      }
+      feedback.textContent = "Account services aren't connected yet. Your details were not sent or saved. Use “Play as guest” for the current build.";
+    });
+  </script>
 </body>
 </html>
