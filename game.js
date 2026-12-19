@@ -93,13 +93,13 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 }
 
 // A long floating course, built from chunky colored platforms.
-if(!customLevelData)box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-if(!customLevelData)for(let i=0;i<13;i++){
+if(!customLevelData||!Array.isArray(customLevelData.terrain))box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
+if(!customLevelData||!Array.isArray(customLevelData.terrain))for(let i=0;i<13;i++){
   const z=8-i*4.4;
   box("lane-left",-7.25,.04,z,.55,.18,4.1,platformMat);
   box("lane-right",7.25,.04,z,.55,.18,4.1,platformMat);
 }
-if(!customLevelData)for(let i=0;i<9;i++){
+if(!customLevelData||!Array.isArray(customLevelData.terrain))for(let i=0;i<9;i++){
   const z=2-i*6.3;
   box("stripe",0,-.015,z,13,.04,.12,mat(i%2?0x6f83bd:0x3b4f8d),false);
 }
