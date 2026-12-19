@@ -205,6 +205,7 @@ const addHazard=(type,x,z,opts={})=>{
   if(type==="piston"){data.piston=makeBox(0,0,0,2.2,1.5,2.2,pinkMat);}
   if(type==="wave"){data.wave=makeBox(0,0,0,11,1.2,.55,cyanMat);}
   if(type==="platform"){data.platform=makeBox(0,0,0,3.2,.35,3.2,goldMat);}
+  if(type==="cloud"){data.cloud=new THREE.Group();g.add(data.cloud);for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.72,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((i-2)*.58,0,Math.abs(i-2)*.12);data.cloud.add(puff);}}
   specialHazards.push(data);return data;
 };
 const recipes={
@@ -221,7 +222,7 @@ const recipes={
  "prism-path":[["fan",-3,-8],["fan",3,-18],["fan",-3,-29],["fan",3,-39]],
  "rocket-raceway":[["bounce",0,-7],["bounce",0,-16],["bounce",0,-25],["bounce",0,-34]],
  "crater-crash":[["wave",0,-8],["wave",0,-18],["wave",0,-29],["wave",0,-39]],
- "cloud-hop":[["platform",-4,-7],["platform",4,-15],["platform",-4,-23],["platform",4,-31],["platform",0,-39]],
+ "cloud-hop":[["cloud",-4,-7],["cloud",4,-15],["cloud",-4,-23],["cloud",4,-31],["cloud",0,-39]],
  "tidal-tumble":[["conveyor",0,-8],["conveyor",0,-18],["conveyor",0,-28],["conveyor",0,-38]],
  "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37]],
  "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37]],
@@ -405,6 +406,7 @@ function animate(){
       if(h.type==="seesaw")h.plank.rotation.z=Math.sin(t)*.28;
       if(h.type==="wave")h.wave.position.y=Math.sin(t)*1.15;
       if(h.type==="platform"){g.position.x=h.x+Math.sin(t)*h.range;g.position.y=.35+Math.sin(t*1.4)*.35;}
+      if(h.type==="cloud"){g.position.x=h.x+Math.sin(t*.8)*1.1;g.position.y=.55+Math.sin(t*1.3)*.45;h.cloud.rotation.y=Math.sin(t)*.12;}
       if(h.type==="conveyor"&&Math.abs(state.z-h.z)<2&&Math.abs(state.x-h.x)<2.7)state.z-=h.direction*dt*3.2;
       let hit=false;
       if(h.type==="pendulum"){const hx=h.x+Math.sin(g.rotation.z)*2.1;if(Math.hypot(state.x-hx,state.z-h.z)<1.05&&state.y<2.2)hit=true;}
@@ -415,6 +417,7 @@ function animate(){
       else if(h.type==="zigzag"){if(Math.abs(state.x-h.x)<.9&&Math.abs(state.z-h.z)<2.7&&state.y<1.8)hit=true;}
       else if(h.type==="seesaw"&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
       else if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
+      else if(h.type==="cloud"&&Math.abs(state.x-g.position.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.0&&state.vy<=0){state.y=1.0;state.vy=9.2;state.grounded=false;}
       if(hit&&state.hitCooldown===0){state.x+=Math.sign(state.x-h.x||1)*1.6;state.z+=.85;state.vy=Math.max(state.vy,3.5);state.grounded=false;state.hitCooldown=.55;}
     }
 
