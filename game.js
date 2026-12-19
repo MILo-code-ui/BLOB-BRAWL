@@ -1006,7 +1006,7 @@ function hazardCollision(h,t,g){
  if(h.type==="spinner")return hazardBoxHit(h.x,h.z,3.5,.24,y-.16,y+.16,g.rotation.y);
  if(h.type==="fan"){
   if(Math.abs(state.z-h.z)>.48)return false;
-  const a=h.blades.rotation.z,px=state.x,pyc=py+.82-g.position.y;
+  const a=h.blades.rotation.z,px=state.x-h.x,pyc=py+.82-g.position.y;
   for(let i=0;i<4;i++){const angle=a+i*Math.PI/2,dx=Math.cos(angle)*1.55,dy=Math.sin(angle)*1.55;if(pointSegmentDistance(px,pyc,-dx,-dy,dx,dy)<.48)return true;}
   return false;
  }
