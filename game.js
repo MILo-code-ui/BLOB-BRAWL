@@ -402,21 +402,21 @@ if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"
  }
 }
 
-// Player-built 3D terrain: each saved tile is a real raised surface or a deliberate gap.
+// Player-built 3D terrain pieces: platforms, tall blocks, bounce pads and launch pads.
 const terrainTiles=[];
 if(customLevelData&&Array.isArray(customLevelData.terrain)){box("custom-start-ramp",0,.0,1.5,13,.55,8,platformMat);box("custom-finish-ramp",0,.0,-42.5,13,.55,4,platformMat);}
 const terrainPalette={grass:0x4cae75,rock:0x78869a,ice:0x8ce8ff,lava:0xf06a3c,bounce:0x9b75ef,cloud:0xe8f5ff};
 if(customLevelData&&Array.isArray(customLevelData.terrain)){
- for(const tile of customLevelData.terrain.slice(0,30)){
+ for(const tile of customLevelData.terrain.slice(0,60)){
   if(!tile)continue;
-  const x=THREE.MathUtils.clamp(Number(tile.x)||0,-4.6,4.6);
-  const z=THREE.MathUtils.clamp(Number(tile.z)||-5,-42,-5);
-  const height=THREE.MathUtils.clamp(Number(tile.height)||0,0,3);
-  const type=Object.hasOwn(terrainPalette,tile.type)?tile.type:"grass";
-  const material=new THREE.MeshStandardMaterial({color:terrainPalette[type],roughness:type==="ice"?.22:.82,metalness:type==="ice"?.18:0,emissive:type==="lava"?0x9b2608:0x000000,emissiveIntensity:type==="lava"?.65:0});
-  const tileMesh=new THREE.Mesh(new THREE.BoxGeometry(4.45,.55,3.68),material);
-  tileMesh.position.set(x,height+.0,z);tileMesh.castShadow=true;tileMesh.receiveShadow=true;scene.add(tileMesh);
-  terrainTiles.push({x,z,height,type,top:height+.275,mesh:tileMesh});
+  const x=THREE.MathUtils.clamp(Number(tile.x)||0,-4.6,4.6),z=THREE.MathUtils.clamp(Number(tile.z)||-5,-42,-5),height=THREE.MathUtils.clamp(Number(tile.height)||0,0,3);
+  const kind=["platform","block","bounce-pad","launch-pad"].includes(tile.kind)?tile.kind:"platform",type=Object.hasOwn(terrainPalette,tile.type)?tile.type:"grass";
+  const block=kind==="block",thickness=block?1.8:.55,top=height+thickness;
+  const material=new THREE.MeshStandardMaterial({color:terrainPalette[type],roughness:type==="ice"?.22:.82,metalness:type==="ice"?.18:0,emissive:kind==="bounce-pad"?0x4620a0:kind==="launch-pad"?0x9b4b10:type==="lava"?0x9b2608:0x000000,emissiveIntensity:kind==="platform"?.0:.65});
+  const tileMesh=new THREE.Mesh(new THREE.BoxGeometry(block?3.7:4.45,thickness,3.68),material);
+  tileMesh.position.set(x,height+thickness/2-.275,z);tileMesh.castShadow=true;tileMesh.receiveShadow=true;scene.add(tileMesh);
+  if(kind==="bounce-pad"||kind==="launch-pad"){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.12,8,24),new THREE.MeshStandardMaterial({color:kind==="bounce-pad"?0xc5a0ff:0xffd16b,emissive:kind==="bounce-pad"?0x7544ff:0xff7a20,emissiveIntensity:1.5}));ring.rotation.x=Math.PI/2;ring.position.set(x,top+.08,z);scene.add(ring);}
+  terrainTiles.push({x,z,height,type,kind,top,mesh:tileMesh});
  }
 }
 function terrainGroundAt(x,z){
