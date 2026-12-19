@@ -670,3 +670,8 @@ footer{
 .level-card em{font-size:8px}
 @media(max-width:760px){.hub-dialog.level-select-open{padding:24px 17px}.level-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.level-select-grid{grid-template-columns:1fr}.level-card{display:grid;grid-template-columns:1fr 1.2fr;min-height:0}.level-card-top,.level-card-art{grid-column:1}.level-card-art{grid-row:2/4;height:48px}.level-card strong,.level-card>span:not(.level-card-art),.level-card em{grid-column:2}}
+
+/* Dash ability touch control */
+#touch-controls .touch-actions button{font-weight:900;letter-spacing:.3px;box-shadow:0 5px 16px #0005}
+#touch-controls #touch-dash{border-color:#ffe08a;background:linear-gradient(145deg,#ffe08a,#ff9b5e);color:#2b1c32}
+#touch-controls #touch-dash:active{transform:scale(.94)}
