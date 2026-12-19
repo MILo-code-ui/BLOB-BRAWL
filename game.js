@@ -34,24 +34,24 @@ sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
 const LEVELS={
- "neon-run":{name:"NEON RUN",hurdles:[-3,-10.2,-17.4,-24.6,-31.8],hurdleLanes:[-2,2,0,-2,2],sweepers:[-12,-27,-39],speed:1.0,sky:0x829ce0,floor:0x344b83},
- "candy-canyon":{name:"CANDY CANYON",hurdles:[-2.5,-7.5,-13,-20,-27,-34,-39],hurdleLanes:[-4,3,-3,4,0,-4,3],sweepers:[-17,-31],speed:1.08,sky:0xd98dbd,floor:0x744b83},
- "skyline-shuffle":{name:"SKYLINE SHUFFLE",hurdles:[-5,-16,-28,-38],hurdleLanes:[-4,4,-4,4],sweepers:[-9,-18,-27,-36],speed:1.18,sky:0x789edb,floor:0x344d83},
- "turbo-tunnel":{name:"TURBO TUNNEL",hurdles:[-2,-6.5,-11,-15.5,-20,-24.5,-29,-33.5,-38],hurdleLanes:[-4,3,-2,4,-3,2,-4,3,-1],sweepers:[-18,-32],speed:1.35,sky:0x6e8bbd,floor:0x35416f},
- "bubble-trouble":{name:"BUBBLE TROUBLE",hurdles:[-4,-12,-20,-28,-36],hurdleLanes:[-3,3,-3,3,-3],sweepers:[-8,-15,-23,-31,-38],speed:1.28,sky:0x9b83d4,floor:0x4c397b},
- "final-frenzy":{name:"FINAL FRENZY",hurdles:[-2.5,-7,-11.5,-16,-20.5,-25,-29.5,-34,-38.5],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-6,-13,-20,-27,-34,-40],speed:1.5,sky:0xd18a73,floor:0x70405d},
- "lava-leap":{name:"LAVA LEAP",hurdles:[-4,-12,-20,-28,-36],hurdleLanes:[-4,4,-4,4,-4],sweepers:[-16,-32],speed:1.12,sky:0xd77955,floor:0x653d4a},
- "frostbite-falls":{name:"FROSTBITE FALLS",hurdles:[-2,-7,-12,-17,-22,-27,-32,-37],hurdleLanes:[-4,3,-3,4,-4,3,-3,4],sweepers:[-20,-35],speed:1.32,sky:0x9bd9ec,floor:0x416d91},
- "jungle-jumble":{name:"JUNGLE JUMBLE",hurdles:[-3,-10,-17,-24,-31,-38],hurdleLanes:[-4,0,4,0,-4,4],sweepers:[-7,-21,-35],speed:1.16,sky:0x78b879,floor:0x3c684f},
- "clockwork-chaos":{name:"CLOCKWORK CHAOS",hurdles:[-6,-14,-22,-30,-38],hurdleLanes:[-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.22,sky:0xc6a56b,floor:0x6b573e},
- "prism-path":{name:"PRISM PATH",hurdles:[-8,-20,-32],hurdleLanes:[-4,0,4],sweepers:[-14,-28],speed:.96,sky:0xb49be8,floor:0x5c4c8b},
- "rocket-raceway":{name:"ROCKET RACEWAY",hurdles:[-2,-6,-10,-14,-18,-22,-26,-30,-34,-38],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4],sweepers:[-12,-25,-37],speed:1.48,sky:0x8296dc,floor:0x454c83},
- "crater-crash":{name:"CRATER CRASH",hurdles:[-4,-10,-18,-24,-32,-39],hurdleLanes:[-4,4,0,-4,4,0],sweepers:[-8,-16,-28,-36],speed:1.3,sky:0x9c8cbb,floor:0x51476f},
- "cloud-hop":{name:"CLOUD HOP",hurdles:[-5,-15,-25,-35],hurdleLanes:[-4,4,-4,4],sweepers:[-20],speed:1.0,sky:0xb5dff2,floor:0x6688b0},
- "tidal-tumble":{name:"TIDAL TUMBLE",hurdles:[-4,-14,-24,-34],hurdleLanes:[-4,4,-4,4],sweepers:[-8,-13,-22,-27,-37],speed:1.18,sky:0x65c9cb,floor:0x347b87},
- "marble-mayhem":{name:"MARBLE MAYHEM",hurdles:[-2.5,-8,-14,-20,-26,-32,-38],hurdleLanes:[-4,3,-3,4,-4,3,-3],sweepers:[-11,-18,-25,-32,-39],speed:1.3,sky:0xd99fbd,floor:0x76516f},
- "starfall-sprint":{name:"STARFALL SPRINT",hurdles:[-2,-5.8,-9.6,-13.4,-17.2,-21,-24.8,-28.6,-32.4,-36.2,-40],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-15,-30],speed:1.52,sky:0x5f70b8,floor:0x303c70},
- "champion-circuit":{name:"CHAMPION CIRCUIT",hurdles:[-3,-7.5,-12,-16.5,-21,-25.5,-30,-34.5,-39],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.58,sky:0xb97892,floor:0x633d63}
+ "neon-run":{mechanic:"boost",name:"NEON RUN",hurdles:[-3,-10.2,-17.4,-24.6,-31.8],hurdleLanes:[-2,2,0,-2,2],sweepers:[-12,-27,-39],speed:1.0,sky:0x829ce0,floor:0x344b83},
+ "candy-canyon":{mechanic:"lily",name:"CANDY CANYON",hurdles:[-2.5,-7.5,-13,-20,-27,-34,-39],hurdleLanes:[-4,3,-3,4,0,-4,3],sweepers:[-17,-31],speed:1.08,sky:0xd98dbd,floor:0x744b83},
+ "skyline-shuffle":{mechanic:"moving",name:"SKYLINE SHUFFLE",hurdles:[-5,-16,-28,-38],hurdleLanes:[-4,4,-4,4],sweepers:[-9,-18,-27,-36],speed:1.18,sky:0x789edb,floor:0x344d83},
+ "turbo-tunnel":{mechanic:"boost",name:"TURBO TUNNEL",hurdles:[-2,-6.5,-11,-15.5,-20,-24.5,-29,-33.5,-38],hurdleLanes:[-4,3,-2,4,-3,2,-4,3,-1],sweepers:[-18,-32],speed:1.35,sky:0x6e8bbd,floor:0x35416f},
+ "bubble-trouble":{mechanic:"bumper",name:"BUBBLE TROUBLE",hurdles:[-4,-12,-20,-28,-36],hurdleLanes:[-3,3,-3,3,-3],sweepers:[-8,-15,-23,-31,-38],speed:1.28,sky:0x9b83d4,floor:0x4c397b},
+ "final-frenzy":{mechanic:"mixed",name:"FINAL FRENZY",hurdles:[-2.5,-7,-11.5,-16,-20.5,-25,-29.5,-34,-38.5],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-6,-13,-20,-27,-34,-40],speed:1.5,sky:0xd18a73,floor:0x70405d},
+ "lava-leap":{mechanic:"lily",name:"LAVA LEAP",hurdles:[-4,-12,-20,-28,-36],hurdleLanes:[-4,4,-4,4,-4],sweepers:[-16,-32],speed:1.12,sky:0xd77955,floor:0x653d4a},
+ "frostbite-falls":{mechanic:"moving",name:"FROSTBITE FALLS",hurdles:[-2,-7,-12,-17,-22,-27,-32,-37],hurdleLanes:[-4,3,-3,4,-4,3,-3,4],sweepers:[-20,-35],speed:1.32,sky:0x9bd9ec,floor:0x416d91},
+ "jungle-jumble":{mechanic:"bumper",name:"JUNGLE JUMBLE",hurdles:[-3,-10,-17,-24,-31,-38],hurdleLanes:[-4,0,4,0,-4,4],sweepers:[-7,-21,-35],speed:1.16,sky:0x78b879,floor:0x3c684f},
+ "clockwork-chaos":{mechanic:"moving",name:"CLOCKWORK CHAOS",hurdles:[-6,-14,-22,-30,-38],hurdleLanes:[-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.22,sky:0xc6a56b,floor:0x6b573e},
+ "prism-path":{mechanic:"lily",name:"PRISM PATH",hurdles:[-8,-20,-32],hurdleLanes:[-4,0,4],sweepers:[-14,-28],speed:.96,sky:0xb49be8,floor:0x5c4c8b},
+ "rocket-raceway":{mechanic:"boost",name:"ROCKET RACEWAY",hurdles:[-2,-6,-10,-14,-18,-22,-26,-30,-34,-38],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4],sweepers:[-12,-25,-37],speed:1.48,sky:0x8296dc,floor:0x454c83},
+ "crater-crash":{mechanic:"bumper",name:"CRATER CRASH",hurdles:[-4,-10,-18,-24,-32,-39],hurdleLanes:[-4,4,0,-4,4,0],sweepers:[-8,-16,-28,-36],speed:1.3,sky:0x9c8cbb,floor:0x51476f},
+ "cloud-hop":{mechanic:"lily",name:"CLOUD HOP",hurdles:[-5,-15,-25,-35],hurdleLanes:[-4,4,-4,4],sweepers:[-20],speed:1.0,sky:0xb5dff2,floor:0x6688b0},
+ "tidal-tumble":{mechanic:"moving",name:"TIDAL TUMBLE",hurdles:[-4,-14,-24,-34],hurdleLanes:[-4,4,-4,4],sweepers:[-8,-13,-22,-27,-37],speed:1.18,sky:0x65c9cb,floor:0x347b87},
+ "marble-mayhem":{mechanic:"mixed",name:"MARBLE MAYHEM",hurdles:[-2.5,-8,-14,-20,-26,-32,-38],hurdleLanes:[-4,3,-3,4,-4,3,-3],sweepers:[-11,-18,-25,-32,-39],speed:1.3,sky:0xd99fbd,floor:0x76516f},
+ "starfall-sprint":{mechanic:"boost",name:"STARFALL SPRINT",hurdles:[-2,-5.8,-9.6,-13.4,-17.2,-21,-24.8,-28.6,-32.4,-36.2,-40],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-15,-30],speed:1.52,sky:0x5f70b8,floor:0x303c70},
+ "champion-circuit":{mechanic:"mixed",name:"CHAMPION CIRCUIT",hurdles:[-3,-7.5,-12,-16.5,-21,-25.5,-30,-34.5,-39],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.58,sky:0xb97892,floor:0x633d63}
 };
 const requestedLevel=new URLSearchParams(location.search).get("level")||"neon-run";
 const level=LEVELS[requestedLevel]||LEVELS["neon-run"];
@@ -93,6 +93,45 @@ box("right-rail",7.35,.18,-19,.12,.36,64,cyanMat,false);
 // Start platform and finish gate.
 box("start-pad",0,.03,7,13,.35,5,pinkMat);
 box("finish-pad",0,.05,-46,13,.4,5,goldMat);
+
+// Each show has a signature gameplay mechanic.
+const lilyPads=[], movingBlocks=[], boostPads=[], bumpers=[];
+const mechanic=level.mechanic||"boost";
+const featureZ=[-9,-20,-31,-40];
+if(mechanic==="lily"||mechanic==="mixed"){
+  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
+    const x=[-4,0,4,0][i];
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.55,.34,12),new THREE.MeshStandardMaterial({color:0x63f2bb,emissive:0x12694e,emissiveIntensity:1.1,roughness:.35}));
+    pad.position.set(x,.22,z);pad.castShadow=true;pad.receiveShadow=true;scene.add(pad);
+    const flower=new THREE.Mesh(new THREE.TorusGeometry(.72,.09,8,24),goldMat);flower.rotation.x=Math.PI/2;flower.position.set(x,.42,z);scene.add(flower);
+    lilyPads.push({mesh:pad,x,z,cooldown:0});
+  });
+}
+if(mechanic==="moving"||mechanic==="mixed"){
+  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
+    const group=new THREE.Group();group.position.set(0,.95,z);scene.add(group);
+    const block=new THREE.Mesh(new THREE.BoxGeometry(2.35,1.9,2.1),i%2?goldMat:cyanMat);block.castShadow=true;block.receiveShadow=true;group.add(block);
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.42,.16,2.16),pinkMat);stripe.position.y=.35;group.add(stripe);
+    movingBlocks.push({group,z,phase:i*1.7,amplitude:3.9,speed:1.05+i*.12});
+  });
+}
+if(mechanic==="boost"||mechanic==="mixed"){
+  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
+    const x=[0,-3,3,0][i];
+    const pad=box("boost-pad",x,.08,z,2.5,.16,2.4,goldMat,false);
+    for(let n=-1;n<=1;n++)box("boost-chevron",x+n*.65,.18,z,.12,.06,1.1,cyanMat,false);
+    boostPads.push({mesh:pad,x,z,cooldown:0});
+  });
+}
+if(mechanic==="bumper"||mechanic==="mixed"){
+  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
+    const x=[-3.8,3.8,-3.8,3.8][i];
+    const orb=new THREE.Mesh(new THREE.SphereGeometry(1.05,24,20),new THREE.MeshStandardMaterial({color:0xff8b65,emissive:0x8c2a20,emissiveIntensity:1.25,roughness:.3}));
+    orb.position.set(x,1,z);orb.castShadow=true;scene.add(orb);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.12,.09,8,28),goldMat);ring.position.copy(orb.position);ring.rotation.x=Math.PI/2;scene.add(ring);
+    bumpers.push({mesh:orb,x,z,cooldown:0});
+  });
+}
 for(const x of [-4.7,4.7]){
   box("gate-post",x,2.1,-46,.35,4.2,.45,cyanMat);
 }
@@ -150,7 +189,7 @@ for(const x of [-.36,.36]){
 }
 
 const bestKey="blobBrawlBest:"+requestedLevel;
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -163,7 +202,7 @@ let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY
 
 function reset(){
   state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;
-  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;
+  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.boost=0;state.hitCooldown=0;
   player.position.set(0,0,7);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
   updateTimer();
@@ -233,6 +272,7 @@ function animate(){
   const dt=Math.min(clock.getDelta(),.04);
   const now=clock.elapsedTime;
   for(const s of sweepers)s.pivot.rotation.y=now*s.speed;
+  for(const b of movingBlocks)b.group.rotation.y=Math.sin(now*1.5+b.phase)*.08;
   for(const child of scene.children){if(child.geometry?.type==="TorusGeometry")child.rotation.z=now*.35;}
   if(!state.finished){
     const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
@@ -240,7 +280,7 @@ function animate(){
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);
-      const speed=state.diving>0?13:7.2;
+      const speed=state.diving>0?13:(state.boost>0?15.5:7.2);
       state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
@@ -249,6 +289,37 @@ function animate(){
     state.vy-=20*dt;state.y+=state.vy*dt;
     if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
+    state.boost=Math.max(0,state.boost-dt);
+    state.hitCooldown=Math.max(0,state.hitCooldown-dt);
+    for(const p of lilyPads){
+      p.cooldown=Math.max(0,p.cooldown-dt);
+      if(p.cooldown===0&&Math.hypot(state.x-p.x,state.z-p.z)<1.35&&state.y<.65){
+        state.vy=13.2;state.grounded=false;p.cooldown=1.05;
+        p.mesh.scale.set(1.25,.72,1.25);
+      }
+      p.mesh.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*8));
+    }
+    for(const b of movingBlocks){
+      b.group.position.x=Math.sin(now*b.speed+b.phase)*b.amplitude;
+      if(state.hitCooldown===0&&Math.abs(state.x-b.group.position.x)<1.65&&Math.abs(state.z-b.z)<1.55&&state.y<1.75){
+        state.x+=Math.sign(state.x-b.group.position.x||1)*1.6;
+        state.z+=.9;state.vy=Math.max(state.vy,4.5);state.hitCooldown=.65;
+      }
+    }
+    for(const p of boostPads){
+      p.cooldown=Math.max(0,p.cooldown-dt);
+      if(p.cooldown===0&&Math.abs(state.x-p.x)<1.35&&Math.abs(state.z-p.z)<1.35){
+        state.boost=1.25;p.cooldown=1.5;
+      }
+    }
+    for(const b of bumpers){
+      b.cooldown=Math.max(0,b.cooldown-dt);
+      b.mesh.position.y=1+Math.sin(now*2+b.z)*.12;
+      if(b.cooldown===0&&Math.hypot(state.x-b.x,state.z-b.z)<1.55&&state.y<1.8){
+        state.x+=Math.sign(state.x-b.x||1)*2.2;state.z+=.65;
+        state.vy=Math.max(state.vy,5.2);b.cooldown=.9;
+      }
+    }
     // Solid hurdle bars: jump over them or they push the player back.
     for(let i=0;i<hurdleZones.length;i++){
       const z=hurdleZones[i], lane=level.hurdleLanes?.[i]??0;
