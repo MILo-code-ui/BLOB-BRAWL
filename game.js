@@ -172,7 +172,7 @@ restartButton.addEventListener("click",reset);
 // Touch controls use the same input system as the keyboard.
 document.querySelectorAll("[data-key]").forEach(button=>{
   const code=button.dataset.key;
-  const press=e=>{e.preventDefault();keys.add(code);button.classList.add("pressed");};
+  const press=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(code);button.classList.add("pressed");};
   const release=e=>{e.preventDefault();keys.delete(code);button.classList.remove("pressed");};
   button.addEventListener("pointerdown",press);button.addEventListener("pointerup",release);
   button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
