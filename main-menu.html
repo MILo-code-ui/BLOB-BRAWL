@@ -16,7 +16,7 @@
         <a class="hub-nav-active" href="./main-menu.html">PLAY</a>
         <button data-panel="locker">LOCKER</button>
         <button data-panel="shop">SHOP</button>
-        <button data-panel="party">PARTY</button>
+        <button data-panel="levels">LEVELS</button><button data-panel="party">PARTY</button>
       </nav>
       <div class="hub-account">
         <div class="hub-currency"><span class="coin-icon">✦</span><b>0</b><small>GUEST</small></div>
@@ -30,7 +30,7 @@
         <p class="hub-kicker">THE ARENA IS OPEN</p>
         <h1>READY.<br><em>SET.</em><br>WOBBLE!</h1>
         <p class="hub-lede">Big jumps. Wild courses. One tiny blob with a huge dream. Make your move!</p>
-        <a class="hub-queue-button" href="./game.html"><span class="queue-play">▶</span><span><b>PLAY</b><small>SOLO PRACTICE · NEON RUN</small></span><strong>→</strong></a>
+        <a class="hub-queue-button" href="#level-select" data-panel="levels"><span class="queue-play">▶</span><span><b>PLAY</b><small>SOLO PRACTICE · NEON RUN</small></span><strong>→</strong></a>
         <div class="hub-hero-meta"><span><i></i> 1 MODE PLAYABLE</span><span>BUILD 0.1.0</span></div>
       </div>
       <div class="hub-stage-art" aria-label="Bouncy mint blob mascot on a floating arena">
@@ -49,7 +49,7 @@
       <div class="hub-main-column">
         <div class="hub-section-title"><div><p>CHOOSE YOUR CHAOS</p><h2>SHOW SELECT</h2></div><span class="hub-section-count">01 / 03 AVAILABLE</span></div>
         <div class="show-grid">
-          <a class="show-tile show-featured" href="./game.html">
+          <a class="show-tile show-featured" href="#level-select" data-panel="levels">
             <div class="show-art art-neon"><span class="art-label">FEATURED</span><div class="mini-track"><i></i><i></i><i></i></div><div class="mini-runner"></div><span class="art-big-number">01</span></div>
             <div class="show-tile-info"><div><h3>NEON RUN</h3><p>Learn the ropes. Beat your best time.</p></div><span class="tile-arrow">↗</span></div>
             <div class="show-tile-bottom"><span class="mode-online-dot"></span> SOLO PRACTICE <b>PLAY NOW</b></div>
@@ -124,6 +124,14 @@
  function applyButtons(){document.documentElement.style.setProperty("--hub-accent",buttons.accent);document.documentElement.dataset.buttonShape=buttons.shape;document.documentElement.dataset.buttonFinish=buttons.finish}
  function openPanel(key){
   let p;
+  if(key==="levels")p=["PICK YOUR COURSE","LEVEL SELECT",'<p class="hub-dialog-note">Six playable obstacle courses. Pick a level, learn its rhythm, and beat your best time!</p><div class="level-select-grid">'+[
+   ["neon-run","01","NEON RUN","EASY","The classic warm-up course.","#54f4ff"],
+   ["candy-canyon","02","CANDY CANYON","MEDIUM","A tighter run with more hurdles.","#ff79b8"],
+   ["skyline-shuffle","03","SKYLINE SHUFFLE","MEDIUM","Watch the sweepers and keep moving.","#83a7ff"],
+   ["turbo-tunnel","04","TURBO TUNNEL","HARD","A fast-paced chain of jumps.","#ffc96b"],
+   ["bubble-trouble","05","BUBBLE TROUBLE","HARD","A tricky mix of bars and spinners.","#bd91ff"],
+   ["final-frenzy","06","FINAL FRENZY","EXPERT","The biggest test in the arena.","#ff805e"]
+  ].map(v=>'<a class="level-card" href="./game.html?level='+v[0]+'" style="--level-color:'+v[5]+'"><span class="level-card-top"><b>'+v[1]+'</b><small>'+v[3]+'</small></span><span class="level-card-art"><i></i><i></i><i></i></span><strong>'+v[2]+'</strong><span>'+v[4]+'</span><em>PLAY LEVEL →</em></a>').join("")+'</div>'];
   if(key==="locker")p=["YOUR LOCKER","CUSTOMIZE YOUR BLOB",
    '<p class="hub-dialog-note">Choose a color and name. Your look is saved on this device and used in Solo Practice.</p><div class="locker-preview"><div class="locker-blob" id="locker-blob"></div><b id="locker-preview-name"></b></div><label class="studio-field-label" for="blob-name">PLAYER NAME</label><input class="studio-text-input" id="blob-name" maxlength="16"><p class="studio-field-label">CHOOSE YOUR COLOR</p><div class="studio-swatches locker-swatches">'+["#5df2d0","#ff79b8","#83a7ff","#ffc96b","#bd91ff","#ff805e","#f3f4ff"].map(v=>'<button type="button" class="studio-swatch" data-blob-color="'+v+'" style="--swatch:'+v+'" aria-label="Blob color '+v+'"></button>').join("")+'</div><button type="button" class="studio-preview-button" id="save-blob-look">SAVE LOOK ✓</button>'];
   if(key==="shop")p=["STYLE STALL","STARTER STYLE SHOP",'<p class="hub-dialog-note">These starter colors are free to equip. No purchases or real-money features are enabled.</p><div class="shop-style-grid">'+[["#5df2d0","MINT POP"],["#ff79b8","BERRY BLAST"],["#83a7ff","SKY DASH"],["#ffc96b","SUNBEAM"],["#bd91ff","GRAPE GLOW"],["#ff805e","TANGERINE"]].map(v=>'<article class="shop-style"><span class="shop-color" style="--swatch:'+v[0]+'"></span><b>'+v[1]+'</b><button type="button" data-equip-color="'+v[0]+'">EQUIP</button></article>').join("")+'</div><p class="shop-status" id="shop-status" aria-live="polite">Choose a color to equip it.</p>'];
