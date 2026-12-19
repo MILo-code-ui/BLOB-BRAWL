@@ -471,7 +471,7 @@ function animate(){
 
 
     // Level-specific objective interactions and win rules.
-    objectiveClock+=dt;
+    if(state.started)objectiveClock+=dt;
     if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
     if(mode.kind==="survive"&&state.elapsed>=mode.goal)finish();
     for(const item of objectiveItems){
