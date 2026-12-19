@@ -169,11 +169,69 @@ for(let i=0;i<level.sweepers.length;i++){
   sweepers.push({pivot,speed:(i%2===1?-1.25:1.05)*level.speed});
 }
 
-// Decorative floating rings.
-for(let i=0;i<12;i++){
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.07,10,40),i%2?cyanMat:pinkMat);
-  ring.position.set((i%2?1:-1)*10,2+(i%3),-i*4-3);
-  ring.rotation.y=.5; scene.add(ring);
+// Every course gets its own large 3D landmark set and silhouette.
+const signatureGroup=new THREE.Group();scene.add(signatureGroup);
+const addRing=(x,y,z,r,material=goldMat)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.16,10,36),material);m.position.set(x,y,z);signatureGroup.add(m);return m;};
+const addOrb=(x,y,z,r,material=cyanMat)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),material);m.position.set(x,y,z);signatureGroup.add(m);return m;};
+const addPillar=(x,y,z,r,h,material=platformMat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.8,r,h,8),material);m.position.set(x,y,z);signatureGroup.add(m);return m;};
+const addArch=(z,width,height,material=cyanMat)=>{for(const x of [-width/2,width/2])box("signature-arch-post",x,height/2,z,.42,height,.5,material,false);box("signature-arch-top",0,height,z,width+.42,.42,.5,material,false);};
+switch(requestedLevel){
+ case "neon-run":
+  for(let i=0;i<8;i++){addRing(i%2?8:-8,2.2+(i%3),-i*6-2,1.25,i%2?cyanMat:pinkMat);}
+  break;
+ case "candy-canyon":
+  for(let i=0;i<9;i++){const x=Math.sin(i*1.4)*5,z=-i*5;addPillar(x,1.1,z,1.5,2.2,i%2?pinkMat:goldMat);addOrb(x,2.8,z,.42,cyanMat);}
+  break;
+ case "skyline-shuffle":
+  for(let i=0;i<7;i++){const x=i%2?9:-9,z=-i*7;box("skyline-tower",x,3,z,2.4,6,2.4,i%2?cyanMat:platformMat,false);box("skyline-roof",x,6.2,z,3,.3,3,pinkMat,false);}
+  break;
+ case "turbo-tunnel":
+  for(let i=0;i<7;i++)addArch(-i*6-1,12,5,i%2?pinkMat:cyanMat);
+  break;
+ case "bubble-trouble":
+  for(let i=0;i<15;i++)addOrb(Math.sin(i*2.1)*9,1.5+(i%4)*.8,-i*3,.65+(i%3)*.25,i%2?pinkMat:cyanMat);
+  break;
+ case "final-frenzy":
+  for(let i=0;i<6;i++){addArch(-i*7,11,4.5,i%2?goldMat:pinkMat);addRing(0,2.2,-i*7,2.1,cyanMat);}
+  break;
+ case "lava-leap":
+  for(let i=0;i<10;i++){const x=Math.sin(i*2.4)*5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.6,0),new THREE.MeshStandardMaterial({color:i%2?0x8f3e35:0x542c3b,roughness:1}));rock.position.set(x,-.1,-i*4);rock.scale.y=.48;signatureGroup.add(rock);addOrb(x,1.6,-i*4,.32,goldMat);}
+  break;
+ case "frostbite-falls":
+  for(let i=0;i<12;i++){const x=i%2?8:-8,z=-i*4;const ice=new THREE.Mesh(new THREE.ConeGeometry(1.4,4,6),new THREE.MeshStandardMaterial({color:0xa8edff,roughness:.18,metalness:.12,transparent:true,opacity:.78}));ice.position.set(x,2,z);signatureGroup.add(ice);}
+  break;
+ case "jungle-jumble":
+  for(let i=0;i<9;i++){const x=Math.sin(i*1.7)*8,z=-i*5;addPillar(x,3,z,.45,6,new THREE.MeshStandardMaterial({color:0x39744f,roughness:1}));const canopy=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1,1),new THREE.MeshStandardMaterial({color:i%2?0x65bd68:0x31865c,roughness:1}));canopy.position.set(x,6,z);signatureGroup.add(canopy);addRing(x,4,z,1.1,goldMat);}
+  break;
+ case "clockwork-chaos":
+  for(let i=0;i<8;i++){const gear=new THREE.Mesh(new THREE.TorusGeometry(1.5,.34,8,12),goldMat);gear.position.set(i%2?8:-8,2,-i*5);gear.rotation.x=Math.PI/2;signatureGroup.add(gear);addPillar(i%2?8:-8,.8,-i*5,.5,1.6,cyanMat);}
+  break;
+ case "prism-path":
+  for(let i=0;i<11;i++){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),new THREE.MeshStandardMaterial({color:[0x66eaff,0xff7bd5,0xffd86b][i%3],metalness:.35,roughness:.15,emissive:[0x124e88,0x7a1858,0x725019][i%3],emissiveIntensity:.65}));gem.position.set(Math.sin(i*1.3)*8,2.5,-i*4);gem.rotation.set(.3,.5,.2);signatureGroup.add(gem);}
+  break;
+ case "rocket-raceway":
+  for(let i=0;i<5;i++){const z=-i*9;addPillar(-8,2,z,.8,4,cyanMat);addPillar(8,2,z,.8,4,pinkMat);addArch(z,15,5,goldMat);}
+  break;
+ case "crater-crash":
+  for(let i=0;i<8;i++){const crater=new THREE.Mesh(new THREE.TorusGeometry(2.2,.55,8,20),new THREE.MeshStandardMaterial({color:0x665879,roughness:1}));crater.position.set(Math.sin(i*2)*8,-.15,-i*5);crater.rotation.x=Math.PI/2;signatureGroup.add(crater);addOrb(Math.sin(i*2)*8,1.2,-i*5,.6,pinkMat);}
+  break;
+ case "cloud-hop":
+  for(let i=0;i<12;i++){const cloud=new THREE.Group();cloud.position.set(Math.sin(i*1.8)*9,1+(i%3),-i*4);for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.9+(j%2)*.25,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((j-1.5)*.8,Math.sin(j)*.25,0);cloud.add(puff);}signatureGroup.add(cloud);}
+  break;
+ case "tidal-tumble":
+  for(let i=0;i<8;i++){const wave=new THREE.Mesh(new THREE.TorusGeometry(5,.34,10,48,Math.PI),new THREE.MeshStandardMaterial({color:0x8ef6ed,emissive:0x147d91,emissiveIntensity:.8,roughness:.2}));wave.position.set(0,2.2,-i*5);wave.rotation.z=Math.PI;signatureGroup.add(wave);}
+  break;
+ case "marble-mayhem":
+  for(let i=0;i<12;i++){const marble=new THREE.Mesh(new THREE.SphereGeometry(.9+(i%3)*.25,20,16),new THREE.MeshStandardMaterial({color:[0xff8cbd,0x8eeaff,0xffd66e][i%3],metalness:.55,roughness:.18}));marble.position.set(Math.sin(i*1.9)*8,1.4,-i*3.5);signatureGroup.add(marble);}
+  break;
+ case "starfall-sprint":
+  for(let i=0;i<14;i++){const star=new THREE.Mesh(new THREE.OctahedronGeometry(.85),goldMat);star.position.set(Math.sin(i*1.6)*7,2.5+(i%3),-i*3);star.rotation.set(.4,.4,.4);signatureGroup.add(star);addRing(star.position.x,star.position.y,star.position.z,1.25,cyanMat);}
+  break;
+ case "champion-circuit":
+  for(let i=0;i<4;i++){const z=-i*12;addArch(z,14,6,i%2?goldMat:cyanMat);addRing(0,3,z-4,3,pinkMat);for(const x of [-9,9])addPillar(x,3,z,1,6,goldMat);}
+  break;
+ default:
+  for(let i=0;i<8;i++)addRing(i%2?8:-8,2,-i*6,1.2);
 }
 
 // Player blob: squishy-looking body, eyes and tiny feet.
