@@ -1344,7 +1344,9 @@ function animate(){
       if(mode.kind==="rings"&&state.grounded)continue;
       if(mode.kind==="targets"&&state.dash<=0)continue;
       if(mode.kind==="islands"&&!state.grounded)continue;
-      if(Math.hypot(state.x-item.mesh.position.x,state.z-item.mesh.position.z)<1.15&&Math.abs(state.y-item.mesh.position.y)<2.1){
+      const nearNormally=Math.hypot(state.x-item.mesh.position.x,state.z-item.mesh.position.z)<1.15;
+      const grabbedAhead=state.grabbing>0&&item.z<state.z&&state.z-item.z<2.7&&Math.abs(state.x-item.mesh.position.x)<1.75&&Math.abs(state.y-item.mesh.position.y)<2.4;
+      if((nearNormally||grabbedAhead)&&Math.abs(state.y-item.mesh.position.y)<2.1){
         if(mode.kind==="break"&&state.dash<=0)continue;
         item.active=false;item.mesh.visible=false;objectiveCount++;
         if(mode.kind==="boosts"||mode.kind==="charge")state.boost=1.8;
