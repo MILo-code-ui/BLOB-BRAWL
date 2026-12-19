@@ -93,13 +93,13 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 }
 
 // A long floating course, built from chunky colored platforms.
-box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-for(let i=0;i<13;i++){
+if(!customLevelData)box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
+if(!customLevelData)for(let i=0;i<13;i++){
   const z=8-i*4.4;
   box("lane-left",-7.25,.04,z,.55,.18,4.1,platformMat);
   box("lane-right",7.25,.04,z,.55,.18,4.1,platformMat);
 }
-for(let i=0;i<9;i++){
+if(!customLevelData)for(let i=0;i<9;i++){
   const z=2-i*6.3;
   box("stripe",0,-.015,z,13,.04,.12,mat(i%2?0x6f83bd:0x3b4f8d),false);
 }
@@ -402,6 +402,28 @@ if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"
  }
 }
 
+// Player-built 3D terrain: each saved tile is a real raised surface or a deliberate gap.
+const terrainTiles=[];
+const terrainPalette={grass:0x4cae75,rock:0x78869a,ice:0x8ce8ff,lava:0xf06a3c,bounce:0x9b75ef,cloud:0xe8f5ff};
+if(customLevelData&&Array.isArray(customLevelData.terrain)){
+ for(const tile of customLevelData.terrain.slice(0,30)){
+  if(!tile)continue;
+  const x=THREE.MathUtils.clamp(Number(tile.x)||0,-4.6,4.6);
+  const z=THREE.MathUtils.clamp(Number(tile.z)||-5,-42,-5);
+  const height=THREE.MathUtils.clamp(Number(tile.height)||0,0,3);
+  const type=Object.hasOwn(terrainPalette,tile.type)?tile.type:"grass";
+  const material=new THREE.MeshStandardMaterial({color:terrainPalette[type],roughness:type==="ice"?.22:.82,metalness:type==="ice"?.18:0,emissive:type==="lava"?0x9b2608:0x000000,emissiveIntensity:type==="lava"?.65:0});
+  const tileMesh=new THREE.Mesh(new THREE.BoxGeometry(4.45,.55,3.68),material);
+  tileMesh.position.set(x,height+.0,z);tileMesh.castShadow=true;tileMesh.receiveShadow=true;scene.add(tileMesh);
+  terrainTiles.push({x,z,height,type,top:height+.275,mesh:tileMesh});
+ }
+}
+function terrainGroundAt(x,z){
+ if(!customLevelData||!Array.isArray(customLevelData.terrain)||z>4.5||z<-44.5)return 0;
+ const tile=terrainTiles.find(t=>Math.abs(x-t.x)<2.2&&Math.abs(z-t.z)<1.82);
+ return tile?tile.top:-100;
+}
+
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
@@ -528,7 +550,8 @@ function animate(){
     }
     state.x=THREE.MathUtils.clamp(state.x,-6.9,6.9);
     state.vy-=physics.gravity*dt;state.y+=state.vy*dt;
-    if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
+    const groundY=terrainGroundAt(state.x,state.z);
+    if(state.y<=groundY){if(groundY>-50){state.y=groundY;state.vy=0;state.grounded=true;}else{state.grounded=false;}}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.boost=Math.max(0,state.boost-dt);
     state.dash=Math.max(0,state.dash-dt);
