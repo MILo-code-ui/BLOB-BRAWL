@@ -124,20 +124,32 @@
  function applyButtons(){document.documentElement.style.setProperty("--hub-accent",buttons.accent);document.documentElement.dataset.buttonShape=buttons.shape;document.documentElement.dataset.buttonFinish=buttons.finish}
  function openPanel(key){
   let p;
-  if(key==="levels")p=["PICK YOUR COURSE","LEVEL SELECT",'<p class="hub-dialog-note">Six playable obstacle courses. Pick a level, learn its rhythm, and beat your best time!</p><div class="level-select-grid">'+[
-   ["neon-run","01","NEON RUN","EASY","The classic warm-up course.","#54f4ff"],
-   ["candy-canyon","02","CANDY CANYON","MEDIUM","A tighter run with more hurdles.","#ff79b8"],
-   ["skyline-shuffle","03","SKYLINE SHUFFLE","MEDIUM","Watch the sweepers and keep moving.","#83a7ff"],
-   ["turbo-tunnel","04","TURBO TUNNEL","HARD","A fast-paced chain of jumps.","#ffc96b"],
-   ["bubble-trouble","05","BUBBLE TROUBLE","HARD","A tricky mix of bars and spinners.","#bd91ff"],
-   ["final-frenzy","06","FINAL FRENZY","EXPERT","The biggest test in the arena.","#ff805e"]
-  ].map(v=>'<a class="level-card" href="./game.html?level='+v[0]+'" style="--level-color:'+v[5]+'"><span class="level-card-top"><b>'+v[1]+'</b><small>'+v[3]+'</small></span><span class="level-card-art"><i></i><i></i><i></i></span><strong>'+v[2]+'</strong><span>'+v[4]+'</span><em>PLAY LEVEL →</em></a>').join("")+'</div>'];
-  if(key==="locker")p=["YOUR LOCKER","CUSTOMIZE YOUR BLOB",
+  if(key==="levels")p=["CHOOSE YOUR CHALLENGE","LEVEL SELECT",'<p class="hub-dialog-note">18 courses · 4 challenge styles · 3 difficulty tiers. Pick a course and race for your personal best!</p><div class="level-filter-bar" role="group" aria-label="Filter levels">'+[["ALL","ALL COURSES"],["CLASSIC","CLASSIC"],["JUMP","JUMP"],["SPINNER","SPINNER"],["SPEED","SPEED"],["MIXED","MIXED"]].map(v=>'<button type="button" class="level-filter'+(v[0]==="ALL"?' active':'')+'" data-level-filter="'+v[0]+'">'+v[1]+'</button>').join("")+'</div><div class="level-select-grid">'+[
+   ["neon-run","01","NEON RUN","EASY","The original warm-up race.","#54f4ff","CLASSIC"],
+   ["candy-canyon","02","CANDY CANYON","MEDIUM","A colorful chain of close-set hurdles.","#ff79b8","JUMP"],
+   ["skyline-shuffle","03","SKYLINE SHUFFLE","MEDIUM","More sweepers. Keep your timing sharp.","#83a7ff","SPINNER"],
+   ["turbo-tunnel","04","TURBO TUNNEL","HARD","A fast rhythm of back-to-back jumps.","#ffc96b","SPEED"],
+   ["bubble-trouble","05","BUBBLE TROUBLE","HARD","A spinner-filled course with little downtime.","#bd91ff","SPINNER"],
+   ["final-frenzy","06","FINAL FRENZY","EXPERT","A packed challenge for confident blobs.","#ff805e","MIXED"],
+   ["lava-leap","07","LAVA LEAP","MEDIUM","A hot run with wide gaps between hurdles.","#ff704d","JUMP"],
+   ["frostbite-falls","08","FROSTBITE FALLS","HARD","A slippery-looking sprint through icy colors.","#8be7ff","SPEED"],
+   ["jungle-jumble","09","JUNGLE JUMBLE","MEDIUM","A twisting rhythm of bars and spinners.","#8de078","MIXED"],
+   ["clockwork-chaos","10","CLOCKWORK CHAOS","HARD","Precision timing around rotating sweepers.","#e7bd6b","SPINNER"],
+   ["prism-path","11","PRISM PATH","EASY","A bright, friendly course to build confidence.","#d68bff","CLASSIC"],
+   ["rocket-raceway","12","ROCKET RACEWAY","EXPERT","A quick-fire sprint with dense obstacles.","#ff8c65","SPEED"],
+   ["crater-crash","13","CRATER CRASH","HARD","A bumpy route with alternating challenges.","#b7a2ff","MIXED"],
+   ["cloud-hop","14","CLOUD HOP","EASY","A relaxed jump-focused route above the clouds.","#a6e6ff","JUMP"],
+   ["tidal-tumble","15","TIDAL TUMBLE","MEDIUM","Keep moving through a wave of sweepers.","#54d9c8","SPINNER"],
+   ["marble-mayhem","16","MARBLE MAYHEM","HARD","A dense obstacle mix that tests your rhythm.","#f2a7d0","MIXED"],
+   ["starfall-sprint","17","STARFALL SPRINT","EXPERT","A demanding speed course for quick reactions.","#ffe27a","SPEED"],
+   ["champion-circuit","18","CHAMPION CIRCUIT","EXPERT","The full-course championship challenge.","#ff657f","MIXED"]
+  ].map(v=>'<a class="level-card" data-level-type="'+v[6]+'" href="./game.html?level='+v[0]+'" style="--level-color:'+v[5]+'"><span class="level-card-top"><b>'+v[1]+'</b><small>'+v[3]+'</small></span><span class="level-card-art"><i></i><i></i><i></i></span><strong>'+v[2]+'</strong><span>'+v[4]+'</span><em>'+v[6]+' · PLAY →</em></a>').join("")+'</div>'];
+ if(key==="locker")p=["YOUR LOCKER","CUSTOMIZE YOUR BLOB",
    '<p class="hub-dialog-note">Choose a color and name. Your look is saved on this device and used in Solo Practice.</p><div class="locker-preview"><div class="locker-blob" id="locker-blob"></div><b id="locker-preview-name"></b></div><label class="studio-field-label" for="blob-name">PLAYER NAME</label><input class="studio-text-input" id="blob-name" maxlength="16"><p class="studio-field-label">CHOOSE YOUR COLOR</p><div class="studio-swatches locker-swatches">'+["#5df2d0","#ff79b8","#83a7ff","#ffc96b","#bd91ff","#ff805e","#f3f4ff"].map(v=>'<button type="button" class="studio-swatch" data-blob-color="'+v+'" style="--swatch:'+v+'" aria-label="Blob color '+v+'"></button>').join("")+'</div><button type="button" class="studio-preview-button" id="save-blob-look">SAVE LOOK ✓</button>'];
   if(key==="shop")p=["STYLE STALL","STARTER STYLE SHOP",'<p class="hub-dialog-note">These starter colors are free to equip. No purchases or real-money features are enabled.</p><div class="shop-style-grid">'+[["#5df2d0","MINT POP"],["#ff79b8","BERRY BLAST"],["#83a7ff","SKY DASH"],["#ffc96b","SUNBEAM"],["#bd91ff","GRAPE GLOW"],["#ff805e","TANGERINE"]].map(v=>'<article class="shop-style"><span class="shop-color" style="--swatch:'+v[0]+'"></span><b>'+v[1]+'</b><button type="button" data-equip-color="'+v[0]+'">EQUIP</button></article>').join("")+'</div><p class="shop-status" id="shop-status" aria-live="polite">Choose a color to equip it.</p>'];
   if(key==="party")p=["PLAY TOGETHER","PARTY UP",'<div class="coming-panel">ONLINE MULTIPLAYER · IN DEVELOPMENT</div><p class="hub-dialog-note">Online invites and matchmaking are not connected yet. You can still practice and beat your best time.</p><a class="hub-dialog-play" href="./game.html">START SOLO PRACTICE →</a>'];
   if(key==="settings")p=["MAKE IT YOURS","SETTINGS",'<p class="hub-dialog-note">Personalize the menu. Settings stay on this device.</p><div class="button-studio"><label>BUTTON COLOR</label><div class="studio-swatches">'+["#65f1d7","#ff79b8","#83a7ff","#ffc96b","#bd91ff"].map((v,i)=>'<button type="button" class="studio-swatch" data-accent="'+v+'" style="--swatch:'+v+'" aria-label="Accent color '+(i+1)+'"></button>').join("")+'</div><label for="button-shape">BUTTON SHAPE</label><select id="button-shape"><option value="rounded">Rounded</option><option value="pill">Pill</option><option value="sharp">Sharp</option></select><label for="button-style">BUTTON FINISH</label><select id="button-style"><option value="gradient">Gradient</option><option value="solid">Solid</option><option value="outline">Outline</option></select><label class="motion-setting"><input type="checkbox" id="reduced-motion"> Reduce menu animations</label><button type="button" class="studio-reset" id="studio-reset">RESET SETTINGS</button><p class="studio-preview-label">LIVE PREVIEW</p><button type="button" class="studio-preview-button">BLOB BRAWL BUTTON ↗</button></div>'];
-  if(!p)return;kicker.textContent=p[0];title.textContent=p[1];content.innerHTML=p[2];
+  if(!p)return;kicker.textContent=p[0];title.textContent=p[1];content.innerHTML=p[2];dialog.classList.toggle("level-select-open",key==="levels");
   if(key==="locker"){content.querySelector("#blob-name").value=player.name;content.querySelector("#locker-preview-name").textContent=player.name;content.querySelector("#locker-blob").style.background="radial-gradient(circle at 30% 20%,white 0 3%,"+player.color+" 48%,#10233a 150%)";content.querySelectorAll("[data-blob-color]").forEach(e=>e.classList.toggle("selected",e.dataset.blobColor===player.color))}
   if(key==="shop")content.querySelectorAll("[data-equip-color]").forEach(e=>e.textContent=e.dataset.equipColor===player.color?"EQUIPPED ✓":"EQUIP");
   if(key==="settings"){content.querySelector("#button-shape").value=buttons.shape;content.querySelector("#button-style").value=buttons.finish;content.querySelector("#reduced-motion").checked=!!player.reducedMotion;content.querySelectorAll("[data-accent]").forEach(e=>e.classList.toggle("selected",e.dataset.accent===buttons.accent))}
@@ -146,6 +158,7 @@
  document.querySelectorAll("[data-panel]").forEach(e=>e.addEventListener("click",()=>openPanel(e.dataset.panel)));
  document.querySelector("#how-to-play").addEventListener("click",()=>{kicker.textContent="QUICK START GUIDE";title.textContent="HOW TO PLAY";content.innerHTML=defaultHelp;if(!dialog.open)dialog.showModal()});
  content.addEventListener("click",e=>{
+  const filter=e.target.closest("[data-level-filter]");if(filter){const selected=filter.dataset.levelFilter;content.querySelectorAll("[data-level-filter]").forEach(x=>x.classList.toggle("active",x===filter));content.querySelectorAll(".level-card").forEach(card=>{card.hidden=selected!=="ALL"&&card.dataset.levelType!==selected});}
   const sw=e.target.closest("[data-blob-color]");if(sw){player.color=sw.dataset.blobColor;content.querySelectorAll("[data-blob-color]").forEach(x=>x.classList.toggle("selected",x===sw));content.querySelector("#locker-blob").style.background="radial-gradient(circle at 30% 20%,white 0 3%,"+player.color+" 48%,#10233a 150%)"}
   const eq=e.target.closest("[data-equip-color]");if(eq){player.color=eq.dataset.equipColor;applyPlayer();content.querySelectorAll("[data-equip-color]").forEach(x=>x.textContent=x===eq?"EQUIPPED ✓":"EQUIP");content.querySelector("#shop-status").textContent="New look equipped! Try it in Solo Practice."}
   if(e.target.id==="save-blob-look"){player.name=cleanName(content.querySelector("#blob-name").value);applyPlayer();dialog.close()}
