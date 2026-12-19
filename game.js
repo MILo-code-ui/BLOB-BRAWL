@@ -1057,13 +1057,34 @@ for(const x of [-.36,.36]){
   const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),bodyMat);
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
+// Rounded bean arms with mitten-like hands. Pivots make the movement readable from the camera.
+const armPivots=[];
+for(const side of [-1,1]){
+  const pivot=new THREE.Group();
+  pivot.position.set(side*.53,.88,.02);
+  player.add(pivot);
+  const upperArm=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.38,5,10),bodyMat);
+  upperArm.rotation.z=side*.28;
+  upperArm.position.set(side*.08,-.22,.02);
+  pivot.add(upperArm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),bodyMat);
+  hand.scale.set(1,.82,1.08);hand.position.set(side*.13,-.43,.08);pivot.add(hand);
+  const gloveGlow=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,16),new THREE.MeshBasicMaterial({color:0xcffff8}));
+  gloveGlow.position.set(side*.13,-.43,.19);pivot.add(gloveGlow);
+  armPivots.push(pivot);
+}
+const shoeSoles=[];
+for(const foot of player.children.filter(o=>o.geometry?.type==="SphereGeometry"&&o.position.y===.19)){
+  const sole=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshStandardMaterial({color:0x172344,roughness:.7}));
+  sole.scale.set(1,.32,1.08);sole.position.set(foot.position.x,.075,.07);player.add(sole);shoeSoles.push(sole);
+}
 const playerHalo=new THREE.Mesh(new THREE.TorusGeometry(.82,.045,8,48),new THREE.MeshBasicMaterial({color:0x4df5ff,transparent:true,opacity:.88}));
 playerHalo.rotation.x=Math.PI/2;playerHalo.position.y=.13;player.add(playerHalo);
 const playerEnergyShell=new THREE.Mesh(new THREE.SphereGeometry(.79,18,14),new THREE.MeshBasicMaterial({color:0x54eaff,wireframe:true,transparent:true,opacity:.12}));
 playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -1076,7 +1097,7 @@ let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY
 
 function reset(){
   state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;state.ridingLift=null;
-  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
+  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.grabbing=0;state.grabCooldown=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
   player.position.set(0,0,7);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
   updateTimer();
@@ -1150,6 +1171,11 @@ function dive(){
   if(state.grounded||state.finished||state.diving>0)return;
   state.diving=.42;state.vy=Math.min(state.vy,-2.5);state.started=true;
 }
+function grab(){
+  if(state.finished||state.grabCooldown>0)return;
+  state.grabbing=.34;state.grabCooldown=.62;state.started=true;
+  // A short forward reach; this is an animation/action, not a remote-player grab.
+}
 function dash(){
   if(state.finished||state.dashCooldown>0)return;
   state.dash=.34;state.dashCooldown=physics.dash;state.started=true;
@@ -1161,6 +1187,7 @@ window.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!e.repeat)jump();
   if(e.code==="ShiftLeft"||e.code==="ShiftRight")dive();
   if(e.code==="KeyE"&&!e.repeat)dash();
+  if(e.code==="KeyF"&&!e.repeat)grab();
   if(e.code==="KeyR")reset();
 });
 window.addEventListener("keyup",e=>keys.delete(e.code));
@@ -1254,6 +1281,8 @@ function animate(){
     const groundY=terrainGroundAt(state.x,state.z);
     if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const padBounce=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");const ruleBounce=state.vy<0&&courseRule?.kind==="bounce";const bounced=padBounce||ruleBounce;state.vy=padBounce?(landed.kind==="launch-pad"?19:13.5):ruleBounce?courseRule.force:0;state.grounded=!bounced;}else{state.grounded=false;}}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
+    state.grabbing=Math.max(0,state.grabbing-dt);
+    state.grabCooldown=Math.max(0,state.grabCooldown-dt);
     state.boost=Math.max(0,state.boost-dt);
     state.dash=Math.max(0,state.dash-dt);
     state.dashCooldown=Math.max(0,state.dashCooldown-dt);
@@ -1388,7 +1417,26 @@ function animate(){
 
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
     player.position.set(state.x,state.y,state.z);
-    body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
+    const moving=direction.lengthSq()>.001&&state.grounded;
+    const runCycle=now*(state.boost>0?17:12);
+    const jumpBlend=state.grounded?0:THREE.MathUtils.clamp(state.vy/11,-.65,1);
+    const diveBlend=state.diving>0?1:0;
+    const grabBlend=state.grabbing>0?1:0;
+    // Squash/stretch and a forward belly-flop give jump and dive a clear silhouette.
+    body.scale.set(.78*(1+diveBlend*.18),.96+(jumpBlend>0?jumpBlend*.16:0)-diveBlend*.34,.74*(1+diveBlend*.24));
+    body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,diveBlend*1.05+jumpBlend*.12,Math.min(1,dt*13));
+    belly.rotation.x=body.rotation.x*.65;
+    player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,moving?Math.sin(runCycle)*.055:0,Math.min(1,dt*9));
+    armPivots.forEach((arm,i)=>{
+      const side=i===0?-1:1;
+      const swing=moving?Math.sin(runCycle+side*Math.PI)*.62:0;
+      arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x, diveBlend*-.9+grabBlend*-.85+swing,Math.min(1,dt*15));
+      arm.rotation.z=THREE.MathUtils.lerp(arm.rotation.z,side*(.18+grabBlend*.2),Math.min(1,dt*12));
+    });
+    for(let i=0;i<2;i++){
+      const foot=player.children.find(o=>o.geometry?.type==="SphereGeometry"&&Math.abs(o.position.x)>.3&&o.position.y===.19&&Math.sign(o.position.x)===(i===0?-1:1));
+      if(foot)foot.position.y=.19+(moving?Math.max(0,Math.sin(runCycle+i*Math.PI))*.13:0);
+    }
     playerHalo.rotation.z=now*1.45;playerHalo.scale.setScalar(1+Math.sin(now*2.2)*.055);playerEnergyShell.rotation.y=-now*.48;playerEnergyShell.rotation.x=Math.sin(now*.7)*.12;
     if(state.started)state.elapsed+=dt;
     hudAccumulator+=dt;
