@@ -187,7 +187,7 @@ const artColors={
  "prism-path":[0x55427c,0xf5aaff],"rocket-raceway":[0x343b70,0xff9a68],
  "crater-crash":[0x4b4268,0xffa0c8],"cloud-hop":[0x9bc8e5,0xffffff],
  "tidal-tumble":[0x226d78,0x8efff0],"marble-mayhem":[0x80516c,0xffc4df],
- "starfall-sprint":[0x252d69,0xffe58a],"champion-circuit":[0x673c59,0xffd16a]
+ "starfall-sprint":[0x252d69,0xffe58a],"champion-circuit":[0x673c59,0xffd16a],
  "lily-lagoon":[0x7bcbdc,0x276b76],
  "velocity-vault":[0x7189df,0x263a79],
  "wall-wave":[0xb58be5,0x49336f],
@@ -426,7 +426,7 @@ const recipes={
  "tidal-tumble":[["conveyor",0,-8],["conveyor",0,-18],["conveyor",0,-28],["conveyor",0,-38],["wave",-2,-13],["spinner",2,-23],["fan",-2,-33],["crusher",2,-43]],
  "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37],["orbit",-3,-12],["spinner",3,-22],["piston",-2,-32],["pendulum",2,-42]],
  "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37],["laser",0,-12],["fan",-2,-22],["orbit",2,-32],["crusher",0,-42]],
- "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39],["laser",-2,-11],["orbit",2,-20],["piston",-2,-29],["wave",2,-37],["gate",0,-44]]
+ "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39],["laser",-2,-11],["orbit",2,-20],["piston",-2,-29],["wave",2,-37],["gate",0,-44]],
  "lily-lagoon":[["bounce",-3,-6],["bounce",3,-11],["bounce",-2,-16],["bounce",4,-22],["bounce",-4,-28],["bounce",2,-34],["bounce",0,-40],["pendulum",2,-18],["spinner",-3,-30],["falling",3,-38]],
  "velocity-vault":[["gate",0,-6],["gate",-3,-12],["gate",3,-18],["gate",0,-24],["gate",-3,-31],["gate",3,-38],["spinner",0,-10],["laser",-2,-20],["piston",2,-29],["fan",0,-41]],
  "wall-wave":[["wave",0,-7],["door",0,-12],["wave",0,-17],["door",0,-22],["wave",0,-27],["door",0,-32],["wave",0,-37],["spinner",0,-10],["crusher",3,-25],["pendulum",-3,-40]],
