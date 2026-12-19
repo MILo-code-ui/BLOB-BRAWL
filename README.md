@@ -2,9 +2,9 @@
 
 An original browser-playable 3D obstacle-course game built with Three.js.
 
-## 40 main courses
+## 60 main courses
 
-BLOB BRAWL now has 40 selectable main courses. The original 18 courses have been joined by 22 new stages with distinct themes, route shapes, color palettes, objectives and obstacle combinations.
+BLOB BRAWL now has 60 selectable main courses. The original 18 courses have been joined by 42 new stages with distinct themes, route shapes, color palettes, objectives and obstacle combinations.
 
 New course highlights:
 - **Lily Lagoon** — bounce-pad hopping across a winding route.
@@ -47,3 +47,8 @@ https://milo-code-ui.github.io/BLOB-BRAWL/main-menu.html
 https://milo-code-ui.github.io/BLOB-BRAWL/level-editor.html
 
 The project uses original placeholder art and course geometry, not Fall Guys assets.
+
+
+## New vertical courses (41–60)
+
+Twenty additional stages introduce rideable 3D lift platforms. Each lift travels up and down on its own timed motion, and players can land on the moving deck and ride it before jumping to the next platform. The new stages include Sky Lift Summit, Tidal Elevators, Volcano Ascent, Cloudline Climb, Gearshaft Gauntlet, Moonbase Elevators, Jungle Canopy Rise, Icefall Elevator, Neon Shaft, Candy Cake Climb, Robot Rise, Rainbow Tower, Crystal Elevator, Desert Dune Lifts, Sky Pirate Ports, Disco Floor Rise, Haunted House Hoist, Toybox Tower, Storm Cloud Stairs and Crown of the Clouds.
