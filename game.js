@@ -101,7 +101,8 @@ for(let i=0;i<12;i++){
 
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
-const bodyMat=new THREE.MeshStandardMaterial({color:0x5df2d0,roughness:.32,metalness:.08});
+const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
+const bodyMat=new THREE.MeshStandardMaterial({color:savedBlobColor,roughness:.32,metalness:.08});
 const body=new THREE.Mesh(new THREE.SphereGeometry(.72,40,32),bodyMat);
 body.scale.set(.78,.96,.74); body.position.y=.84; body.castShadow=true; body.receiveShadow=true; player.add(body);
 const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,28,20),new THREE.MeshStandardMaterial({color:0x9bffe9,roughness:.45}));
