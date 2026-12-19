@@ -724,10 +724,56 @@ const recipes={
  "final-floatdown":[["platform",-3,-8],["spinner",3,-16],["cloud",0,-24],["pendulum",-3,-32],["platform",3,-40],["gate",0,-45]]
 };
 const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud","lift"]);
+// Each official course gets a deterministic, course-specific obstacle choreography.
+// The seeded shuffle changes hazard order, lane, timing and spacing; the authored
+// course themes, objective rules, route shape and physics profile remain intact.
+function courseSeed(value){
+ let h=2166136261;
+ for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function makeCourseRecipe(id){
+ const seed=courseSeed(id);
+ let state=seed||1;
+ const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+ const hazardTypes=["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud","lift"];
+ const shuffled=[...hazardTypes];
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const layout=Math.floor(random()*8);
+ const laneFor=i=>{
+   const t=i/8;
+   if(layout===0)return [-4,0,4,0,-4,0,4,0,0][i];
+   if(layout===1)return i%2?-3.7:3.7;
+   if(layout===2)return Math.sin(i*1.15)*4.1;
+   if(layout===3)return (i%3-1)*3.8;
+   if(layout===4)return Math.cos(t*Math.PI*2)*3.9;
+   if(layout===5)return (i<4?-1:1)*(i%2?1.8:4);
+   if(layout===6)return Math.sin(t*Math.PI*3)*4;
+   return random()*7.6-3.8;
+ };
+ return Array.from({length:9},(_,i)=>{
+   const type=shuffled[(i+layout)%shuffled.length];
+   const spacing=4.05+random()*1.15;
+   const z=-6.5-i*spacing;
+   return [type,THREE.MathUtils.clamp(laneFor(i),-4.2,4.2),z,{
+     phase:random()*Math.PI*2,
+     speed:.85+random()*1.35,
+     range:1.8+random()*2.5,
+     direction:random()>.5?1:-1,
+     y:type==="lift"?1.25:undefined
+   }];
+ });
+}
 const activeRecipe=customLevelData
- ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4)])
- :(recipes[requestedLevel]||recipes["neon-run"]);
-for(const [type,x,z] of activeRecipe)addHazard(type,x,z,{phase:Math.abs(z)*.17,direction:z%2?1:-1});
+ ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
+ :makeCourseRecipe(requestedLevel);
+window.__BLOB_LEVEL_PROFILE={
+ id:requestedLevel,
+ obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
+ obstacleCount:activeRecipe.length,
+ layoutSeed:courseSeed(requestedLevel)
+};
+for(const [type,x,z,options={}] of activeRecipe)addHazard(type,x,z,{phase:options.phase??Math.abs(z)*.17,speed:options.speed??1.5,range:options.range??3,direction:options.direction??(z%2?1:-1),y:options.y});
 
 
 /* DISTINCT GAMEPLAY OBJECTIVES — every course plays by its own rules. */
