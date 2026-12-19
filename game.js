@@ -943,10 +943,32 @@ const COURSE_RULES={
 };
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
+const courseMechanicHazards={
+ meteor:[["falling",-3,-10],["falling",3,-18],["falling",-2,-27],["falling",3,-36]],
+ crusher:[["crusher",-3,-12],["crusher",3,-24],["crusher",0,-36]],
+ launch:[["bounce",-3,-10],["bounce",3,-20],["bounce",-3,-30],["bounce",3,-40]],
+ swing:[["pendulum",-3,-12],["pendulum",3,-25],["pendulum",0,-38]],
+ lava:[["wave",0,-12],["wave",0,-25],["wave",0,-38]],
+ maze:[["door",0,-10],["door",0,-19],["door",0,-29],["door",0,-39]]
+};
+for(const [type,x,z] of (courseMechanicHazards[courseRule?.kind]||[])){
+  addHazard(type,x,z,{phase:Math.abs(z)*.21,speed:courseRule.kind==="meteor"?2.4:1.7});
+}
+const mechanicPortals=[];
+if(courseRule?.kind==="portal"){
+  for(const [z,color] of [[-14,0x43f4ff],[-25,0xb56cff]]){
+    const portal=new THREE.Mesh(new THREE.TorusGeometry(1.35,.16,12,40),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:2.2,metalness:.25,roughness:.2}));
+    portal.position.set(routeCenterAt(z),1.55,z);scene.add(portal);mechanicPortals.push(portal);
+    const core=new THREE.Mesh(new THREE.CircleGeometry(1.17,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18,side:THREE.DoubleSide}));
+    core.position.set(routeCenterAt(z),1.55,z);scene.add(core);
+  }
+}
+
+
 
 let objectiveCount=0, objectiveClock=0, tideZ=15, gameWon=false;
 const tideSurface=new THREE.Mesh(new THREE.BoxGeometry(14,.25,8),new THREE.MeshStandardMaterial({color:0x32d8e8,transparent:true,opacity:.58,emissive:0x087caa,emissiveIntensity:.8}));
-tideSurface.position.set(0,-.15,15);if(mode.kind==="tide")scene.add(tideSurface);
+tideSurface.position.set(0,-.15,15);if(mode.kind==="tide"||courseRule?.kind==="tide")scene.add(tideSurface);
 const objectiveItems=[];
 const objectiveMat=new THREE.MeshStandardMaterial({color:0xffdf62,emissive:0xa76b12,emissiveIntensity:1.6,metalness:.25,roughness:.22});
 const objectiveBlue=new THREE.MeshStandardMaterial({color:0x66f5ff,emissive:0x087caa,emissiveIntensity:1.5,roughness:.25});
@@ -1041,7 +1063,7 @@ const playerEnergyShell=new THREE.Mesh(new THREE.SphereGeometry(.79,18,14),new T
 playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -1199,6 +1221,14 @@ function animate(){
       if(courseRule?.kind==="tailwind")forceZ=-courseRule.force;
       if(courseRule?.kind==="conveyor"&&state.z<-5&&state.z>-42)forceZ=-courseRule.force;
       if(courseRule?.kind==="push"&&Math.sin(now*2.1+state.z*.35)>.65)forceX=Math.sign(Math.sin(now*3.2))*courseRule.force;
+      if(courseRule?.kind==="switch"){
+        const desiredLane=Math.floor((courseStartZ-state.z)/8)%2===0?-3.6:3.6;
+        forceX+=THREE.MathUtils.clamp(desiredLane-state.x,-2.4,2.4)*.62;
+      }
+      if(courseRule?.kind==="swing")forceX+=Math.sin(now*2.4+state.z*.2)*courseRule.force;
+      if(courseRule?.kind==="magnet")forceX+=(state.x<0?1:-1)*Math.max(0,1.8-Math.abs(state.x))*courseRule.force;
+      if(courseRule?.kind==="hover"&&state.y>.4)forceZ-=.8;
+      if(courseRule?.kind==="lava"&&state.z<-8&&state.z>-42)forceX+=Math.sin(now*3.1)*1.1;
       if(courseRule?.kind==="ice"){
         state.slideX+=direction.x*courseRule.force*dt;
         state.slideZ+=direction.z*courseRule.force*dt;
@@ -1227,6 +1257,7 @@ function animate(){
     state.dash=Math.max(0,state.dash-dt);
     state.dashCooldown=Math.max(0,state.dashCooldown-dt);
     state.hitCooldown=Math.max(0,state.hitCooldown-dt);
+    state.portalCooldown=Math.max(0,state.portalCooldown-dt);
     for(const lava of lavaPatches){
       const pulse=1+Math.sin(now*3+lava.phase)*.09;
       lava.pool.scale.set(pulse,1,pulse);lava.rim.rotation.z=now*.18+lava.phase;
@@ -1267,9 +1298,12 @@ function animate(){
     }
 
 
+    if(courseRule?.kind==="portal"&&state.portalCooldown===0&&Math.abs(state.z+14)<1.15&&Math.abs(state.x-routeCenterAt(-14))<1.8){
+      state.z=-25;state.x=routeCenterAt(-25);state.portalCooldown=1.4;state.vy=Math.max(state.vy,3.2);
+    }
     // Level-specific objective interactions and win rules.
     if(state.started)objectiveClock+=dt;
-    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;tideSurface.position.x=routeCenterAt(tideZ);tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
+    if(mode.kind==="tide"||courseRule?.kind==="tide"){tideZ=15-objectiveClock*(courseRule?.force||1.25);tideSurface.position.x=routeCenterAt(tideZ);tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
     if(mode.kind==="survive"&&state.elapsed>=mode.goal)finish();
     for(const item of objectiveItems){
       if(!item.active)continue;
