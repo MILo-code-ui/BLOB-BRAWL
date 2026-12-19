@@ -68,3 +68,15 @@ Each new stage has its own sky/floor palette, route profile, physics tuning, obj
 The main courses now include an animated molten underworld beneath the route, three avoidable lava pools per course, bubbling lava details, and a small time penalty with a knockback bounce when a player touches a pool. Falling below the route returns the player to the start.
 
 Every course also receives a themed gateway sequence and a lightweight ambient particle field. Obstacle collision now uses shape-aware checks for rotating beams, fan blades, pendulums, doors, moving blocks, lasers, waves and other hazards rather than one broad rectangular test. These are source-level improvements; gameplay still needs a browser playtest across different devices.
+
+
+## Futuristic gameplay and physics upgrade
+
+- **Three.js** is loaded from a pinned CDN with a backup source, and the 3D character now has a neon halo and wireframe energy shell.
+- **Rapier.js 3D** is initialized as a real WebAssembly physics engine. Its capsule character controller resolves movement against segmented course floors, custom platforms, and per-shape obstacle colliders.
+- Animated hazard colliders are synchronized with their Three.js models. Spinner beams, fan blades, pendulums, doors, moving blocks, platforms and other obstacles use matching collision shapes.
+- Course-specific gameplay rules now add crosswinds, tilting drift, low gravity, floating jumps, slippery movement, bounce landings, shrinking arenas, lane shifts, portal shortcuts, rising tides, moving crushers, falling hazards and launch pads.
+- A holographic grid, neon player halo and energy shell add a consistent futuristic visual layer without replacing each course's own theme.
+- A GitHub Actions validation workflow checks the JavaScript module syntax on pushes and pull requests.
+
+The game still needs real browser playtesting on desktop and touch devices. The syntax workflow checks source parsing; it does not prove every course is balanced or every browser/CDN combination works.
