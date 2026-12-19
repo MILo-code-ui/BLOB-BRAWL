@@ -59,6 +59,8 @@ const COURSE_ARCHETYPES={
  "conveyor-chaos":["conveyor-canyon","conveyor-crossing","hoverboard-harbor","pipe-dream-plaza","piston-playground","gearshaft-gauntlet","robot-rise","toybox-tower"]
 };
 const COURSE_ARCHETYPE_BY_ID=Object.fromEntries(Object.entries(COURSE_ARCHETYPES).flatMap(([kind,ids])=>ids.map(id=>[id,kind])));
+for(const id of HEX_SURVIVAL_COURSES)COURSE_ARCHETYPE_BY_ID[id]="hex-survival";
+for(const id of DATA_STREAM_COURSES)COURSE_ARCHETYPE_BY_ID[id]="data-streams";
 
 const LEVELS={
  "neon-run":{mechanic:"boost",name:"NEON RUN",hurdles:[-3,-10.2,-17.4,-24.6,-31.8],hurdleLanes:[-2,2,0,-2,2],sweepers:[-12,-27,-39],speed:1.0,sky:0x829ce0,floor:0x344b83},
@@ -1449,7 +1451,7 @@ function animate(){
     const gravityScale=courseRule?.kind==="lowgrav"||courseRule?.kind==="float"?(courseRule.force||.5):1;
     state.vy-=physics.gravity*gravityScale*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
-    if(requestedLevel==="hexagon-havoc"&&state.y<=groundY+.28&&state.vy<=0){
+    if(HEX_SURVIVAL_COURSES.includes(requestedLevel)&&state.y<=groundY+.28&&state.vy<=0){
       let stepped=null,best=Infinity;for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=state.x-tile.x,dz=state.z-tile.z,d=dx*dx+dz*dz;if(d<best){best=d;stepped=tile;}}
       if(stepped&&best<.72*.72&&stepped.stepAt<0){stepped.stepAt=now;stepped.respawnAt=now+4.8;}
     }
