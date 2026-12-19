@@ -44,6 +44,22 @@ sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
+const HEX_SURVIVAL_COURSES=["hexagon-havoc","hexa-hop","royal-rumble-run","final-floatdown","block-party-bay","shifting-shores","marble-mountain","midnight-maze","bubble-bayou","seaside-scramble"];
+const DATA_STREAM_COURSES=["neon-night-shift","neon-run","prism-path","laser-lab","rainbow-rallyway","starfall-sprint","neon-shaft","disco-dash","starlight-stumble","disco-floor-rise","crystal-climb","velocity-vault"];
+const COURSE_ARCHETYPES={
+ "hex-survival":HEX_SURVIVAL_COURSES,
+ "data-streams":DATA_STREAM_COURSES,
+ "slime-climb":["slime-slide","slime-summit","lava-leap","lava-lane-legs","volcano-ascent","tidal-tumble","cloudburst-climb","icefall-elevator","storm-cloud-stairs","crown-of-the-clouds"],
+ "seesaw-scramble":["seesaw-skyway","tilt-tideway","shifting-shores","skybridge-scramble","whirly-walkway","swinging-safari","tidal-elevators","sky-lift-summit"],
+ "door-dash":["doorway-dash","puzzle-passage","midnight-maze","windy-window-walk","cobweb-crossing","haunted-house-hoist","royal-rumble-run","track-trickery"],
+ "roll-out-survival":["wall-wave","bubble-trouble","bubble-barrage","bubble-bayou","crater-crash","meteor-mayhem","pinball-panic","disco-floor-rise","robo-rumble","cannonball-circus"],
+ "tiptoe-trail":["cloudy-causeway","cloud-hop","cloudburst-climb","airtime-archipelago","cannon-cove","sky-pirate-ports","final-floatdown","marble-mountain"],
+ "big-fans":["frosty-fan-fair","windmill-works","jungle-jumble","jungle-jumps","jungle-canopy-rise","frostbite-falls","glacier-glide","ski-slope-sprint","candy-canyon","rainbow-rapids"],
+ "bounce-party":["jump-jam-junction","springboard-springs","hoop-harbor","rocket-raceway","cannonball-circus","candy-cake-climb","rainbow-tower","crystal-elevator"],
+ "conveyor-chaos":["conveyor-canyon","conveyor-crossing","hoverboard-harbor","pipe-dream-plaza","piston-playground","gearshaft-gauntlet","robot-rise","toybox-tower"]
+};
+const COURSE_ARCHETYPE_BY_ID=Object.fromEntries(Object.entries(COURSE_ARCHETYPES).flatMap(([kind,ids])=>ids.map(id=>[id,kind])));
+
 const LEVELS={
  "neon-run":{mechanic:"boost",name:"NEON RUN",hurdles:[-3,-10.2,-17.4,-24.6,-31.8],hurdleLanes:[-2,2,0,-2,2],sweepers:[-12,-27,-39],speed:1.0,sky:0x829ce0,floor:0x344b83},
  "candy-canyon":{mechanic:"lily",name:"CANDY CANYON",hurdles:[-2.5,-7.5,-13,-20,-27,-34,-39],hurdleLanes:[-4,3,-3,4,0,-4,3],sweepers:[-17,-31],speed:1.08,sky:0xd98dbd,floor:0x744b83},
@@ -268,7 +284,7 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 // Each main course is a segmented ribbon that physically bends through the arena.
 if(customLevelData){
  box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-}else if(!["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
+}else if(!HEX_SURVIVAL_COURSES.includes(requestedLevel)){
 
  for(let i=0;i<17;i++){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
@@ -311,7 +327,7 @@ const themedMat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color
 const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;courseArt.add(o);return o;};
 const artRing=(x,y,z,r,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,28),m);o.position.set(x,y,z);courseArt.add(o);return o;};
 const dataStreamGates=[];
-if(["neon-night-shift","neon-run","prism-path"].includes(requestedLevel)){
+if(DATA_STREAM_COURSES.includes(requestedLevel)){
  const beamMat=new THREE.MeshStandardMaterial({color:0x42f5ff,emissive:0x00baff,emissiveIntensity:2.4,metalness:.25,roughness:.2});
  const pinkBeam=new THREE.MeshStandardMaterial({color:0xff48d8,emissive:0xb800a7,emissiveIntensity:2.1,metalness:.2,roughness:.2});
  for(let i=0;i<4;i++){
@@ -749,7 +765,21 @@ function makeCourseRecipe(id){
  const seed=courseSeed(id);
  let state=seed||1;
  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
- const hazardTypes=["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud","lift"];
+ const archetype=COURSE_ARCHETYPE_BY_ID[id]||"obstacle-race";
+ const hazardPools={
+  "hex-survival":["pendulum","spinner","fan","wave","orbit","falling"],
+  "data-streams":["laser","conveyor","gate","wave","spinner","piston"],
+  "slime-climb":["crusher","wave","falling","piston","laser","pendulum"],
+  "seesaw-scramble":["seesaw","pendulum","spinner","platform","fan","wave"],
+  "door-dash":["door","gate","zigzag","crusher","piston","spinner"],
+  "roll-out-survival":["spinner","wave","pendulum","fan","orbit","falling"],
+  "tiptoe-trail":["platform","cloud","falling","door","bounce","gate"],
+  "big-fans":["fan","pendulum","platform","wave","bounce","spinner"],
+  "bounce-party":["bounce","platform","cloud","fan","lift","gate"],
+  "conveyor-chaos":["conveyor","spinner","piston","gate","wave","platform"],
+  "obstacle-race":["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud","lift"]
+ };
+ const hazardTypes=hazardPools[archetype]||hazardPools["obstacle-race"];
  const shuffled=[...hazardTypes];
  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const layout=Math.floor(random()*8);
@@ -877,7 +907,9 @@ const MODE={
  "cloudburst-climb":{title:"CLOUDBURST CLIMB",hint:"Climb cloud platforms through gusts and bouncing pads.",kind:"race",goal:1},
  "final-floatdown":{title:"FINAL FLOATDOWN",hint:"A finale of floating decks, timed jumps and sweeping hazards.",kind:"race",goal:1}
 };
-const mode=customLevelData?{title:"CUSTOM COURSE",hint:"Build your own route and reach the finish.",kind:"race",goal:1}:(MODE[requestedLevel]||MODE["neon-run"]);
+const mode=customLevelData?{title:"CUSTOM COURSE",hint:"Build your own route and reach the finish.",kind:"race",goal:1}:{...(MODE[requestedLevel]||MODE["neon-run"])};
+if(COURSE_ARCHETYPE_BY_ID[requestedLevel]==="hex-survival"){mode.title="HEX SURVIVAL";mode.hint="Keep moving across disappearing tiles. Stay above the slime!";mode.kind="survive";mode.goal=45;}
+if(COURSE_ARCHETYPE_BY_ID[requestedLevel]==="roll-out-survival"){mode.title="ROLL OUT SURVIVAL";mode.hint="Avoid the rotating hazards until the round timer ends.";mode.kind="survive";mode.goal=40;}
 
 const PHYSICS={
  "neon-run":{speed:7.2,jump:8.4,gravity:20,dash:2.2},
@@ -1008,6 +1040,8 @@ const COURSE_RULES={
  "cloudburst-climb":{kind:"float",force:.48,label:"CLOUD GRAVITY"},
  "final-floatdown":{kind:"float",force:.42,label:"FLOAT FINALE"}
 };
+for(const id of DATA_STREAM_COURSES){if(!COURSE_RULES[id])COURSE_RULES[id]={kind:"datastream",force:2.7,label:"DATA STREAMS"};}
+for(const id of HEX_SURVIVAL_COURSES){if(!COURSE_RULES[id])COURSE_RULES[id]={kind:"hexagon",force:0,label:"DISAPPEARING HEX TILES"};}
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
 const courseMechanicHazards={
@@ -1084,7 +1118,7 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
  }
 }
 const hexTiles=[];
-if(["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
+if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
