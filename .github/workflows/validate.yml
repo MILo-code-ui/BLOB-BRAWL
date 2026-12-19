@@ -1,0 +1,23 @@
+name: Validate BLOB BRAWL modules
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Three.js game module syntax
+        run: node --input-type=module --check < game.js
+      - name: Check Rapier.js physics module syntax
+        run: node --input-type=module --check < physics.js
