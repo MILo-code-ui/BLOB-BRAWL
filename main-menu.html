@@ -125,7 +125,7 @@
  function applyButtons(){document.documentElement.style.setProperty("--hub-accent",buttons.accent);document.documentElement.dataset.buttonShape=buttons.shape;document.documentElement.dataset.buttonFinish=buttons.finish}
  function openPanel(key){
   let p;
-  if(key==="levels")p=["CHOOSE YOUR CHALLENGE","LEVEL SELECT",'<p class="hub-dialog-note">18 courses · 4 challenge styles · 3 difficulty tiers. Pick a course and race for your personal best!</p><a class="hub-dialog-play" href="./level-editor.html">🛠 OPEN LEVEL CREATOR →</a><div class="level-filter-bar" role="group" aria-label="Filter levels">'+[["ALL","ALL COURSES"],["CLASSIC","CLASSIC"],["JUMP","JUMP"],["SPINNER","SPINNER"],["SPEED","SPEED"],["MIXED","MIXED"]].map(v=>'<button type="button" class="level-filter'+(v[0]==="ALL"?' active':'')+'" data-level-filter="'+v[0]+'">'+v[1]+'</button>').join("")+'</div><div class="level-select-grid">'+[
+  if(key==="levels")p=["CHOOSE YOUR CHALLENGE","LEVEL SELECT",'<p class="hub-dialog-note">60 courses · 4 challenge styles · 3 difficulty tiers. Pick a course and race for your personal best!</p><a class="hub-dialog-play" href="./level-editor.html">🛠 OPEN LEVEL CREATOR →</a><div class="level-filter-bar" role="group" aria-label="Filter levels">'+[["ALL","ALL COURSES"],["CLASSIC","CLASSIC"],["JUMP","JUMP"],["SPINNER","SPINNER"],["SPEED","SPEED"],["MIXED","MIXED"]].map(v=>'<button type="button" class="level-filter'+(v[0]==="ALL"?' active':'')+'" data-level-filter="'+v[0]+'">'+v[1]+'</button>').join("")+'</div><div class="level-select-grid">'+[
    ["neon-run","01","NEON RUN","EASY","Sprint to the finish against the clock.","#54f4ff","CLASSIC"],
    ["candy-canyon","02","CANDY CANYON","MEDIUM","Collect 8 candy gems to unlock the exit.","#ff79b8","JUMP"],
    ["skyline-shuffle","03","SKYLINE SHUFFLE","MEDIUM","Touch 5 rooftop checkpoints in order.","#83a7ff","SPINNER"],
@@ -165,7 +165,27 @@
    ["rainbow-rapids","37","RAINBOW RAPIDS","MEDIUM","Follow a twisting river route through rolling water gates.","#8effd8","MIXED"],
    ["meteor-mayhem","38","METEOR MAYHEM","HARD","Survive a meteor shower and sweeping crater hazards.","#ffb477","MIXED"],
    ["robo-rumble","39","ROBO RUMBLE","EXPERT","Avoid robot arms, piston presses and rotating gear hazards.","#b8d4ff","SPINNER"],
-   ["crown-rush","40","CROWN RUSH","EXPERT","Grab the medals and sprint through the final royal gauntlet.","#ffe28a","MIXED"]
+   ["crown-rush","40","CROWN RUSH","EXPERT","Grab the medals and sprint through the final royal gauntlet.","#ffe28a","MIXED"],
+    ["sky-lift-summit","41","SKY LIFT SUMMIT","HARD","A vertical climb on elevators that rise and drop between cloud decks.","#8bdcff","JUMP"],
+    ["tidal-elevators","42","TIDAL ELEVATORS","HARD","Ride ocean lifts while the platforms rise and sink like waves.","#55d9dc","JUMP"],
+    ["volcano-ascent","43","VOLCANO ASCENT","HARD","Climb heat-proof platforms above a glowing volcanic valley.","#ff9364","JUMP"],
+    ["cloudline-climb","44","CLOUDLINE CLIMB","HARD","Hop between drifting cloud lifts high above the arena.","#d9f0ff","JUMP"],
+    ["gearshaft-gauntlet","45","GEARSHAFT GAUNTLET","HARD","Time your jumps as giant mechanical lifts move vertically.","#e9c477","JUMP"],
+    ["moonbase-elevators","46","MOONBASE ELEVATORS","HARD","Use low-gravity lift decks to cross a lunar station.","#a9b6ff","JUMP"],
+    ["jungle-canopy-rise","47","JUNGLE CANOPY RISE","HARD","Ascend through a canopy of bouncing and rising platforms.","#9be878","JUMP"],
+    ["icefall-elevator","48","ICEFALL ELEVATOR","HARD","Climb icy lifts that move up and down over frozen gaps.","#bcefff","JUMP"],
+    ["neon-shaft","49","NEON SHAFT","HARD","Ride glowing vertical platforms through a laser-lit tower.","#ff82d2","JUMP"],
+    ["candy-cake-climb","50","CANDY CAKE CLIMB","HARD","Scale a giant stack of sweet platforms that bob up and down.","#ff9fc8","JUMP"],
+    ["robot-rise","51","ROBOT RISE","HARD","Dodge robotic lift plates and piston arms on the way up.","#b8d4ff","JUMP"],
+    ["rainbow-tower","52","RAINBOW TOWER","HARD","Climb colorful moving decks in a twisting sky tower.","#8effd8","JUMP"],
+    ["crystal-elevator","53","CRYSTAL ELEVATOR","HARD","Ride crystal platforms that rise, pause, and descend.","#d5baff","JUMP"],
+    ["desert-dune-lifts","54","DESERT DUNE LIFTS","HARD","Cross shifting sandstone platforms and vertical lift pads.","#ffd18b","JUMP"],
+    ["sky-pirate-ports","55","SKY PIRATE PORTS","HARD","Jump between floating docks and moving cargo lifts.","#8de8ff","JUMP"],
+    ["disco-floor-rise","56","DISCO FLOOR RISE","HARD","Dance across rising and falling light-up floor panels.","#ff82d2","JUMP"],
+    ["haunted-house-hoist","57","HAUNTED HOUSE HOIST","HARD","Escape a spooky tower on creaking up-and-down platforms.","#b59bdf","JUMP"],
+    ["toybox-tower","58","TOYBOX TOWER","HARD","Climb toy blocks and springy lifts in a giant playroom.","#ffb08a","JUMP"],
+    ["storm-cloud-stairs","59","STORM CLOUD STAIRS","HARD","Scale storm clouds as platforms bob through gusty air.","#9dbbff","JUMP"],
+    ["crown-of-the-clouds","60","CROWN OF THE CLOUDS","HARD","A final vertical gauntlet of lifts, drops and moving decks.","#ffe28a","JUMP"],
   ].map(v=>'<a class="level-card" data-level-type="'+v[6]+'" href="./game.html?level='+v[0]+'" style="--level-color:'+v[5]+'"><span class="level-card-top"><b>'+v[1]+'</b><small>'+v[3]+'</small></span><span class="level-card-art"><i></i><i></i><i></i></span><strong>'+v[2]+'</strong><span>'+v[4]+'</span><em>'+v[6]+' · PLAY →</em></a>').join("")+'</div>'];
  if(key==="locker")p=["YOUR LOCKER","CUSTOMIZE YOUR BLOB",
    '<p class="hub-dialog-note">Choose a color and name. Your look is saved on this device and used in Solo Practice.</p><div class="locker-preview"><div class="locker-blob" id="locker-blob"></div><b id="locker-preview-name"></b></div><label class="studio-field-label" for="blob-name">PLAYER NAME</label><input class="studio-text-input" id="blob-name" maxlength="16"><p class="studio-field-label">CHOOSE YOUR COLOR</p><div class="studio-swatches locker-swatches">'+["#5df2d0","#ff79b8","#83a7ff","#ffc96b","#bd91ff","#ff805e","#f3f4ff"].map(v=>'<button type="button" class="studio-swatch" data-blob-color="'+v+'" style="--swatch:'+v+'" aria-label="Blob color '+v+'"></button>').join("")+'</div><button type="button" class="studio-preview-button" id="save-blob-look">SAVE LOOK ✓</button>'];
