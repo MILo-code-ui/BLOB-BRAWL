@@ -64,6 +64,20 @@ if(customId){
 }
 const requestedLevel=customLevelData&&LEVELS[customLevelData.theme]?customLevelData.theme:(urlParams.get("level")||"neon-run");
 const level={...(LEVELS[requestedLevel]||LEVELS["neon-run"]),name:customLevelData?(String(customLevelData.name||"MY CUSTOM COURSE").slice(0,24).toUpperCase()):LEVELS[requestedLevel].name};
+/* Individual route profiles give each main stage its own curves and width. */
+const ROUTES={
+ "neon-run":{amp:1.0,period:29,phase:0,width:12.5},"candy-canyon":{amp:3.6,period:19,phase:.6,width:10.5},
+ "skyline-shuffle":{amp:4.2,period:26,phase:1.1,width:9.8},"turbo-tunnel":{amp:1.5,period:13,phase:.2,width:10.8},
+ "bubble-trouble":{amp:3.1,period:15,phase:1.8,width:12.2},"final-frenzy":{amp:2.6,period:11,phase:.8,width:10.2},
+ "lava-leap":{amp:4.4,period:23,phase:2.2,width:8.8},"frostbite-falls":{amp:2.1,period:12,phase:1.5,width:9.6},
+ "jungle-jumble":{amp:3.8,period:17,phase:2.6,width:10.4},"clockwork-chaos":{amp:2.8,period:9.5,phase:.3,width:9.2},
+ "prism-path":{amp:4.6,period:31,phase:1.3,width:8.6},"rocket-raceway":{amp:1.8,period:10.5,phase:2.8,width:11.5},
+ "crater-crash":{amp:3.5,period:14,phase:2.1,width:10.8},"cloud-hop":{amp:4.8,period:20,phase:.9,width:8.4},
+ "tidal-tumble":{amp:2.7,period:16,phase:1.9,width:11.8},"marble-mayhem":{amp:4.1,period:12.5,phase:2.7,width:9.4},
+ "starfall-sprint":{amp:2.2,period:8.8,phase:1.2,width:10.2},"champion-circuit":{amp:3.2,period:18,phase:.4,width:11.2}
+};
+const route=ROUTES[requestedLevel]||ROUTES["neon-run"],routeStartWave=Math.sin(route.phase);
+function routeCenterAt(z){return customLevelData?0:route.amp*(Math.sin((z-7)*Math.PI*2/route.period+route.phase)-routeStartWave);}
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
 
@@ -92,24 +106,21 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
   mesh.position.set(x,y,z); mesh.castShadow=false; mesh.receiveShadow=false; scene.add(mesh); return mesh;
 }
 
-// A long floating course, built from chunky colored platforms.
-if(!customLevelData||!Array.isArray(customLevelData.terrain))box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-if(!customLevelData||!Array.isArray(customLevelData.terrain))for(let i=0;i<13;i++){
-  const z=8-i*4.4;
-  box("lane-left",-7.25,.04,z,.55,.18,4.1,platformMat);
-  box("lane-right",7.25,.04,z,.55,.18,4.1,platformMat);
+// Each main course is a segmented ribbon that physically bends through the arena.
+if(customLevelData){
+ box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
+}else{
+ for(let i=0;i<17;i++){
+  const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
+  const segment=box("route-segment",cx,-.29,(z+nz)/2,route.width,.58,3.55,i%2?platformMat:floorMat);segment.rotation.y=angle;
+  for(const side of [-1,1]){
+   const rail=box("route-edge",cx+side*(route.width/2-.08),.13,(z+nz)/2,.16,.26,3.55,side<0?cyanMat:pinkMat,false);rail.rotation.y=angle;
+  }
+  if(i%2===0){const stripe=box("route-marking",cx,.012,(z+nz)/2,route.width*.82,.035,.09,mat(i%4?0x7189bd:0xa1aee0),false);stripe.rotation.y=angle;}
+ }
 }
-if(!customLevelData||!Array.isArray(customLevelData.terrain))for(let i=0;i<9;i++){
-  const z=2-i*6.3;
-  box("stripe",0,-.015,z,13,.04,.12,mat(i%2?0x6f83bd:0x3b4f8d),false);
-}
-// Side rails keep the course readable.
-box("left-rail",-7.35,.18,-19,.12,.36,64,cyanMat,false);
-box("right-rail",7.35,.18,-19,.12,.36,64,cyanMat,false);
-
-// Start platform and finish gate.
-box("start-pad",0,.03,7,13,.35,5,pinkMat);
-box("finish-pad",0,.05,-46,13,.4,5,goldMat);
+box("start-pad",routeCenterAt(7),.03,7,route.width,.35,5,pinkMat);
+box("finish-pad",routeCenterAt(-46),.05,-46,route.width,.4,5,goldMat);
 
 
 /* DISTINCT COURSE ARCHITECTURE
@@ -195,12 +206,10 @@ switch(requestedLevel){
 
 // Course-specific recipes below provide the obstacle mechanics for each level.
 const lilyPads=[],movingBlocks=[],boostPads=[],bumpers=[];
-for(const x of [-4.7,4.7]){
-  box("gate-post",x,2.1,-46,.35,4.2,.45,cyanMat);
-}
-box("gate-top",0,4.1,-46,9.8,.35,.45,cyanMat);
-const gateGlow = new THREE.PointLight(0x53f4ff, 35, 15);
-gateGlow.position.set(0,3,-46); scene.add(gateGlow);
+const finishCenter=routeCenterAt(-46);
+for(const x of [-4.7,4.7])box("gate-post",finishCenter+x,2.1,-46,.35,4.2,.45,cyanMat);
+box("gate-top",finishCenter,4.1,-46,9.8,.35,.45,cyanMat);
+const gateGlow = new THREE.PointLight(0x53f4ff, 35, 15);gateGlow.position.set(finishCenter,3,-46);scene.add(gateGlow);
 
 // Shared hurdle and sweeper rows removed: each level uses its own signature hazards.
 const sweepers=[];
@@ -275,7 +284,7 @@ switch(requestedLevel){
 // Each course has a different obstacle recipe and a different route rhythm.
 const specialHazards=[];
 const addHazard=(type,x,z,opts={})=>{
-  const g=new THREE.Group();g.position.set(x,opts.y??.8,z);scene.add(g);
+  const g=new THREE.Group();x+=routeCenterAt(z);g.position.set(x,opts.y??.8,z);scene.add(g);
   const primary=opts.color??pinkMat;
   const makeBox=(px,py,pz,sx,sy,sz,m=primary)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
   const makeBall=(px,py,pz,r,m=primary)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
@@ -300,24 +309,24 @@ const addHazard=(type,x,z,opts={})=>{
   specialHazards.push(data);return data;
 };
 const recipes={
- "neon-run":[["laser",-2,-8],["spinner",2,-17],["laser",-2,-29],["pendulum",2,-38]],
- "candy-canyon":[["bounce",-4,-8],["bounce",3,-16],["seesaw",0,-25],["bounce",-3,-36]],
- "skyline-shuffle":[["platform",-4,-8],["platform",3,-16],["platform",-3,-25],["platform",4,-35]],
- "turbo-tunnel":[["gate",0,-7],["gate",0,-15],["gate",0,-23],["gate",0,-32],["gate",0,-40]],
- "bubble-trouble":[["orbit",-3,-8],["orbit",3,-16],["orbit",-3,-25],["orbit",3,-35]],
- "final-frenzy":[["crusher",-3,-7],["spinner",3,-14],["pendulum",-3,-22],["crusher",3,-31],["laser",0,-39]],
- "lava-leap":[["platform",-4,-8],["platform",0,-15],["platform",4,-22],["platform",0,-30],["platform",-4,-38]],
- "frostbite-falls":[["falling",-3,-8],["falling",3,-16],["falling",-3,-24],["falling",3,-33]],
- "jungle-jumble":[["zigzag",-3,-8],["zigzag",3,-17],["zigzag",-3,-27],["zigzag",3,-37]],
- "clockwork-chaos":[["spinner",0,-7],["spinner",0,-15],["spinner",0,-23],["spinner",0,-31],["spinner",0,-39]],
- "prism-path":[["fan",-3,-8],["fan",3,-18],["fan",-3,-29],["fan",3,-39]],
- "rocket-raceway":[["bounce",0,-7],["bounce",0,-16],["bounce",0,-25],["bounce",0,-34]],
- "crater-crash":[["wave",0,-8],["wave",0,-18],["wave",0,-29],["wave",0,-39]],
- "cloud-hop":[["cloud",-4,-7],["cloud",4,-15],["cloud",-4,-23],["cloud",4,-31],["cloud",0,-39]],
- "tidal-tumble":[["conveyor",0,-8],["conveyor",0,-18],["conveyor",0,-28],["conveyor",0,-38]],
- "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37]],
- "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37]],
- "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39]]
+ "neon-run":[["laser",-2,-8],["spinner",2,-17],["laser",-2,-29],["pendulum",2,-38],["fan",0,-13],["orbit",-3,-23],["crusher",3,-34],["bounce",0,-42]],
+ "candy-canyon":[["bounce",-4,-8],["bounce",3,-16],["seesaw",0,-25],["bounce",-3,-36],["pendulum",2,-11],["orbit",-2,-21],["falling",3,-30],["spinner",0,-41]],
+ "skyline-shuffle":[["platform",-4,-8],["platform",3,-16],["platform",-3,-25],["platform",4,-35],["crusher",0,-12],["pendulum",-2,-21],["laser",1,-31],["fan",-1,-41]],
+ "turbo-tunnel":[["gate",0,-7],["gate",0,-15],["gate",0,-23],["gate",0,-32],["gate",0,-40],["laser",-3,-11],["spinner",3,-19],["piston",-2,-28],["fan",2,-37]],
+ "bubble-trouble":[["orbit",-3,-8],["orbit",3,-16],["orbit",-3,-25],["orbit",3,-35],["spinner",0,-12],["fan",-2,-21],["pendulum",2,-30],["wave",0,-40]],
+ "final-frenzy":[["crusher",-3,-7],["spinner",3,-14],["pendulum",-3,-22],["crusher",3,-31],["laser",0,-39],["fan",2,-10],["piston",-2,-18],["orbit",2,-27],["wave",0,-35]],
+ "lava-leap":[["platform",-4,-8],["platform",0,-15],["platform",4,-22],["platform",0,-30],["platform",-4,-38],["bounce",2,-11],["pendulum",-2,-18],["falling",3,-27],["spinner",-1,-35],["crusher",2,-42]],
+ "frostbite-falls":[["falling",-3,-8],["falling",3,-16],["falling",-3,-24],["falling",3,-33],["crusher",0,-12],["laser",-2,-20],["piston",2,-29],["fan",0,-39]],
+ "jungle-jumble":[["zigzag",-3,-8],["zigzag",3,-17],["zigzag",-3,-27],["zigzag",3,-37],["orbit",0,-12],["pendulum",2,-22],["falling",-2,-32],["bounce",0,-42]],
+ "clockwork-chaos":[["spinner",0,-7],["spinner",0,-15],["spinner",0,-23],["spinner",0,-31],["spinner",0,-39],["crusher",-3,-11],["piston",3,-19],["fan",-2,-27],["laser",2,-35],["pendulum",0,-43]],
+ "prism-path":[["fan",-3,-8],["fan",3,-18],["fan",-3,-29],["fan",3,-39],["orbit",0,-12],["laser",-2,-23],["bounce",2,-33],["pendulum",0,-43]],
+ "rocket-raceway":[["bounce",0,-7],["bounce",0,-16],["bounce",0,-25],["bounce",0,-34],["gate",-3,-11],["gate",3,-20],["spinner",-2,-29],["piston",2,-39]],
+ "crater-crash":[["wave",0,-8],["wave",0,-18],["wave",0,-29],["wave",0,-39],["orbit",-3,-13],["crusher",3,-22],["pendulum",-2,-32],["fan",2,-42]],
+ "cloud-hop":[["cloud",-4,-7],["cloud",4,-15],["cloud",-4,-23],["cloud",4,-31],["cloud",0,-39],["platform",0,-11],["bounce",2,-20],["orbit",-2,-29],["pendulum",0,-42]],
+ "tidal-tumble":[["conveyor",0,-8],["conveyor",0,-18],["conveyor",0,-28],["conveyor",0,-38],["wave",-2,-13],["spinner",2,-23],["fan",-2,-33],["crusher",2,-43]],
+ "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37],["orbit",-3,-12],["spinner",3,-22],["piston",-2,-32],["pendulum",2,-42]],
+ "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37],["laser",0,-12],["fan",-2,-22],["orbit",2,-32],["crusher",0,-42]],
+ "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39],["laser",-2,-11],["orbit",2,-20],["piston",-2,-29],["wave",2,-37],["gate",0,-44]]
 };
 const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud"]);
 const activeRecipe=customLevelData
@@ -378,6 +387,7 @@ const objectiveItems=[];
 const objectiveMat=new THREE.MeshStandardMaterial({color:0xffdf62,emissive:0xa76b12,emissiveIntensity:1.6,metalness:.25,roughness:.22});
 const objectiveBlue=new THREE.MeshStandardMaterial({color:0x66f5ff,emissive:0x087caa,emissiveIntensity:1.5,roughness:.25});
 function addObjectiveItem(kind,x,y,z,index){
+ x+=routeCenterAt(z);
  const geo=kind==="medal"?new THREE.TorusGeometry(.55,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.62);
  const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveMat);mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);
  objectiveItems.push({kind,mesh,x,y,z,index,active:true});
@@ -397,8 +407,8 @@ if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"
   const x=[-4,4,0,-3,3,0][i%6],z=-5-i*(36/Math.max(1,n-1));
   const kind=mode.kind==="switches"?"switch":mode.kind==="rings"?"ring":mode.kind==="break"?"break":mode.kind;
   const geo=kind==="ring"?new THREE.TorusGeometry(1,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.65);
-  const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(x,kind==="ring"?2.3:1,z);mesh.castShadow=true;scene.add(mesh);
-  objectiveItems.push({kind,mesh,x,y:mesh.position.y,z,index:i,active:true});
+  const worldX=x+routeCenterAt(z);const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(worldX,kind==="ring"?2.3:1,z);mesh.castShadow=true;scene.add(mesh);
+  objectiveItems.push({kind,mesh,x:worldX,y:mesh.position.y,z,index:i,active:true});
  }
 }
 
@@ -420,7 +430,7 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
  }
 }
 function terrainGroundAt(x,z){
- if(!customLevelData||!Array.isArray(customLevelData.terrain))return 0;
+ if(!customLevelData||!Array.isArray(customLevelData.terrain)){if(z>4.5||z<-44.5)return 0;return Math.abs(x-routeCenterAt(z))<=route.width/2-.45?0:-100;}
  if(z>4.5)return 0;
  if(z>=-2.5&&z<=4.5)return .275;
  if(z<=-41&&z>=-44.5)return .275;
@@ -471,7 +481,7 @@ function reset(){
 function updateTimer(){
   const t=state.elapsed;
   const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);
-  timerLabel.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+d;
+  const clockValue=mode.kind==="survive"?Math.max(0,mode.goal-t):t,cm=Math.floor(clockValue/60),cs=Math.floor(clockValue%60),cd=Math.floor((clockValue%1)*10);timerLabel.textContent=String(cm).padStart(2,"0")+":"+String(cs).padStart(2,"0")+"."+cd;
   const progress=Math.max(0,Math.min(100,(courseStartZ-state.z)/(courseStartZ-courseFinishZ)*100));
   const progressFill=document.querySelector("#progress-fill");
   const progressLabel=document.querySelector("#progress-label");
@@ -553,7 +563,7 @@ function animate(){
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
     }
-    state.x=THREE.MathUtils.clamp(state.x,-6.9,6.9);
+    state.x=THREE.MathUtils.clamp(state.x,customLevelData?-6.9:routeCenterAt(state.z)-6.4,customLevelData?6.9:routeCenterAt(state.z)+6.4);
     state.vy-=physics.gravity*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
     if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const bounced=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");state.vy=bounced?(landed.kind==="launch-pad"?19:13.5):0;state.grounded=!bounced;}else{state.grounded=false;}}
