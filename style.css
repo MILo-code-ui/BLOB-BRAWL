@@ -330,3 +330,86 @@ footer b{color:var(--cyan)}
   .menu-footer{gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.menu-blob{animation:none}}
+
+
+/* Solo Practice gameplay: crisp, compact, and less bulky */
+#game-shell{
+  width:min(1320px,100%);
+  border:1px solid #34436a;
+  border-radius:16px;
+  box-shadow:0 18px 48px #0006;
+}
+#topbar{
+  height:58px;
+  padding:0 20px;
+  background:#121a32;
+}
+#stage{
+  height:min(78vh,780px);
+  min-height:440px;
+  background:#17264b;
+}
+#stage canvas{
+  image-rendering:auto;
+}
+#hud{
+  top:14px;
+  left:14px;
+  right:14px;
+  gap:8px;
+}
+.hud-card{
+  min-width:86px;
+  padding:8px 11px;
+  border-radius:9px;
+  background:#101a32eF;
+  border:1px solid #8396c044;
+  backdrop-filter:none;
+}
+.hud-card small{
+  font-size:8px;
+  letter-spacing:1.2px;
+  margin-bottom:3px;
+}
+.hud-card strong{
+  font-size:13px;
+  letter-spacing:.25px;
+}
+#controls-hint{
+  bottom:13px;
+  padding:8px 12px;
+  border-radius:9px;
+  background:#101a32eF;
+  border:1px solid #8396c044;
+  backdrop-filter:none;
+  font-size:10px;
+}
+#controls-hint b{
+  margin-left:6px;
+  padding:3px 5px;
+  font-size:8px;
+}
+#crosshair{display:none}
+#center-message{
+  background:#080d20c9;
+  backdrop-filter:none;
+  text-shadow:0 3px 16px #000;
+}
+#center-message small{font-size:12px}
+footer{
+  padding:12px 18px;
+  font-size:9px;
+}
+#touch-controls button{
+  backdrop-filter:none;
+  background:#101a32ed;
+  border-radius:11px;
+}
+@media(max-width:600px){
+  #topbar{height:54px;padding:0 12px}
+  #stage{height:76vh;min-height:420px}
+  .hud-card{min-width:0;padding:7px 8px}
+  .hud-card strong{font-size:11px}
+  #controls-hint{bottom:145px;padding:7px 9px;font-size:9px}
+  footer{padding:10px 12px}
+}
