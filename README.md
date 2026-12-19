@@ -27,7 +27,7 @@ An original 3D obstacle-course party game. This first browser-playable prototype
 **Online multiplayer is not included yet.** GitHub Pages serves static files; live multiplayer needs a separate persistent server and hosting.
 
 ## Enable GitHub Pages
-Open **Settings → Pages**. Choose **Deploy from a branch**, select **main** and **/(root)**, then save. Once published, the game URL will be:
+Open **Settings → Pages**. Under **Build and deployment → Source**, choose **GitHub Actions**. The workflow in `.github/workflows/pages.yml` will publish the site after the next push or manual workflow run. Once published, the game URL will be:
 
 https://milo-code-ui.github.io/BLOB-BRAWL/
 
