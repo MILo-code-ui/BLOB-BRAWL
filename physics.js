@@ -10,7 +10,7 @@ try {
 
 let initialized = false;
 
-export async function createCoursePhysics({ route, routeCenterAt, terrainTiles = [], specialHazards = [], customLevelData = null }) {
+export async function createCoursePhysics({ route, routeCenterAt, terrainTiles = [], specialHazards = [], customLevelData = null, courseId = "", hexTiles = [] }) {
   if (!initialized) {
     await RAPIER.init();
     initialized = true;
@@ -51,7 +51,7 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   const qZ = (a) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
   // Segmented runway colliders follow the same curved centerline as the rendered course.
-  if (!customLevelData) {
+  if (!customLevelData && courseId !== "hexagon-havoc") {
     for (let z = 5; z >= -44; z -= 2.45) {
       const center = routeCenterAt(z);
       addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
@@ -59,6 +59,15 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   } else {
     addFixed(box(6.5, 0.275, 4), 0, 0, 1.5);
     addFixed(box(6.5, 0.275, 2), 0, 0, -42.5);
+  }
+
+  // Hexagon survival uses individual Rapier floor colliders. They disable when a tile falls away.
+  const hexColliders = [];
+  if (courseId === "hexagon-havoc") {
+    for (const tile of hexTiles) {
+      const item = addFixed(box(0.72, 0.1, 0.72), tile.x, -0.02, tile.z);
+      hexColliders.push({ tile, collider: item.collider });
+    }
   }
 
   // Custom-builder platforms use the same top heights as their Three.js meshes.
@@ -155,6 +164,7 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
       return { x: movement.x, z: movement.z, grounded: controller.computedGrounded() };
     },
     sync(x, y, z, dt) {
+      for (const item of hexColliders) item.collider.setEnabled(item.tile.mesh.visible);
       syncHazards();
       playerBody.setTranslation({ x, y: y + 0.78, z }, true);
       world.timestep = Math.min(Math.max(dt, 1 / 120), 1 / 30);
