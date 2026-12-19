@@ -254,6 +254,8 @@ const MODE={
 };
 const mode=MODE[requestedLevel]||MODE["neon-run"];
 let objectiveCount=0, objectiveClock=0, tideZ=15, gameWon=false;
+const tideSurface=new THREE.Mesh(new THREE.BoxGeometry(14,.25,8),new THREE.MeshStandardMaterial({color:0x32d8e8,transparent:true,opacity:.58,emissive:0x087caa,emissiveIntensity:.8}));
+tideSurface.position.set(0,-.15,15);if(mode.kind==="tide")scene.add(tideSurface);
 const objectiveItems=[];
 const objectiveMat=new THREE.MeshStandardMaterial({color:0xffdf62,emissive:0xa76b12,emissiveIntensity:1.6,metalness:.25,roughness:.22});
 const objectiveBlue=new THREE.MeshStandardMaterial({color:0x66f5ff,emissive:0x087caa,emissiveIntensity:1.5,roughness:.25});
@@ -447,7 +449,7 @@ function animate(){
 
     // Level-specific objective interactions and win rules.
     objectiveClock+=dt;
-    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;if(state.z>tideZ){state.z+=dt*5;}}
+    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
     if(mode.kind==="survive"&&state.elapsed>=mode.goal)finish();
     for(const item of objectiveItems){
       if(!item.active)continue;
@@ -469,7 +471,9 @@ function animate(){
     } else if(mode.kind==="survive"){
       // Survival courses end when the clock is beaten, not at a finish gate.
     } else if(mode.kind==="tide"){
-      if(mode.kind==="race"&&state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
+      if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
+    } else if(mode.kind==="race"){
+      if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
     } else if(objectiveComplete&&state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
 
     // Unique course hazards: each recipe has its own movement and collision behavior.
