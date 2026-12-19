@@ -8,10 +8,13 @@ An original 3D obstacle-course party game. This first browser-playable prototype
 - **Shift** — dive
 - **Mouse drag** — rotate camera
 - **R** — restart
+- **Touch devices** — on-screen movement, jump and dive buttons
 
 ## Build 0.1.0
 - 3D blob character, face and simple animation
-- Third-person follow camera
+- Third-person follow camera with mouse/touch drag
+- On-screen touch controls for phones and tablets
+- Personal best time saved in this browser
 - Movement, jumping, gravity and dive
 - Neon course with rotating sweepers
 - Finish gate, timer and restart
