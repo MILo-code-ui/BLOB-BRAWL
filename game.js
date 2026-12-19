@@ -119,6 +119,8 @@ for(const x of [-.36,.36]){
 }
 
 const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem("blobBrawlBest"))||null,diving:0};
+const courseStartZ=7, courseFinishZ=-43;
+const hurdleZones=[-3,-10.2,-17.4,-24.6,-31.8];
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
 const keys=new Set();
 const clock=new THREE.Clock();
@@ -136,6 +138,11 @@ function updateTimer(){
   const t=state.elapsed;
   const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);
   timerLabel.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+d;
+  const progress=Math.max(0,Math.min(100,(courseStartZ-state.z)/(courseStartZ-courseFinishZ)*100));
+  const progressFill=document.querySelector("#progress-fill");
+  const progressLabel=document.querySelector("#progress-label");
+  if(progressFill)progressFill.style.width=progress+"%";
+  if(progressLabel)progressLabel.textContent=Math.round(progress)+"%";
 }
 function finish(){
   state.finished=true;
@@ -208,23 +215,34 @@ function animate(){
     state.vy-=20*dt;state.y+=state.vy*dt;
     if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
-    // Sweeper beams knock the blob back if it is caught at ground level.
+    // Solid hurdle bars: jump over them or they push the player back.
+    for(const z of hurdleZones){
+      const overlapsBar=Math.abs(state.z-z)<.48 && Math.abs(state.x)<4.05;
+      if(overlapsBar && state.y<.82){
+        state.z=z+.52;
+        state.vy=Math.max(state.vy,1.2);
+        state.grounded=false;
+      }
+    }
+    // Sweeper beams knock the blob back if caught at ground level.
     for(const s of sweepers){
       const a=s.pivot.rotation.y;
       const dx=Math.sin(a)*5.2,dz=Math.cos(a)*5.2;
       const px=state.x, pz=state.z-s.pivot.position.z;
       const cross=Math.abs(px*dz-pz*dx)/5.2;
       const along=(px*dx+pz*dz)/5.2;
-      if(cross<.62&&Math.abs(along)<5.4&&state.y<.85){
-        state.x+=Math.sign(px-dx*.1||1)*.16;
-        state.z+=.35;
+      if(cross<.68&&Math.abs(along)<5.4&&state.y<.9){
+        state.x+=Math.sign(px-dx*.1||1)*.2;
+        state.z+=.42;
+        state.vy=Math.max(state.vy,1.5);
+        state.grounded=false;
       }
     }
     player.position.set(state.x,state.y,state.z);
     body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
     if(state.started)state.elapsed+=dt;
     updateTimer();
-    if(state.z<-43&&Math.abs(state.x)<5.2)finish();
+    if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
     if(state.z>13||state.y<-8){reset();}
   }
   const followYaw=cameraYaw;
