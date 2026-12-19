@@ -268,7 +268,8 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 // Each main course is a segmented ribbon that physically bends through the arena.
 if(customLevelData){
  box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-}else{
+}else if(requestedLevel!=="hexagon-havoc"){
+
  for(let i=0;i<17;i++){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
   const segment=box("route-segment",cx,-.29,(z+nz)/2,route.width,.58,3.55,i%2?platformMat:floorMat);segment.rotation.y=angle;
@@ -309,6 +310,18 @@ const courseArt=new THREE.Group();scene.add(courseArt);
 const themedMat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,roughness:.72,emissive,emissiveIntensity:.45});
 const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;courseArt.add(o);return o;};
 const artRing=(x,y,z,r,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,28),m);o.position.set(x,y,z);courseArt.add(o);return o;};
+const dataStreamGates=[];
+if(requestedLevel==="neon-night-shift"){
+ const beamMat=new THREE.MeshStandardMaterial({color:0x42f5ff,emissive:0x00baff,emissiveIntensity:2.4,metalness:.25,roughness:.2});
+ const pinkBeam=new THREE.MeshStandardMaterial({color:0xff48d8,emissive:0xb800a7,emissiveIntensity:2.1,metalness:.2,roughness:.2});
+ for(let i=0;i<4;i++){
+  const z=-7-i*10,gate=new THREE.Group();gate.position.set(routeCenterAt(z),0,z);
+  for(const x of [-5.5,5.5]){const post=new THREE.Mesh(new THREE.BoxGeometry(.24,4.8,.24),beamMat);post.position.set(x,2.4,0);gate.add(post);}
+  const top=new THREE.Mesh(new THREE.BoxGeometry(11.2,.22,.24),pinkBeam);top.position.y=4.8;gate.add(top);
+  const scan=new THREE.Mesh(new THREE.BoxGeometry(10.8,.18,.5),i%2?pinkBeam:beamMat);scan.position.y=1.1;gate.add(scan);
+  scene.add(gate);dataStreamGates.push({gate,scan,phase:i*.9,speed:1.4+i*.13});
+ }
+}
 const artColors={
  "neon-run":[0x17245d,0x42f5ff],"candy-canyon":[0x9d477b,0xffb6d8],
  "skyline-shuffle":[0x293d70,0x9bd8ff],"turbo-tunnel":[0x222c55,0xffb45e],
@@ -767,6 +780,7 @@ function makeCourseRecipe(id){
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
  :makeCourseRecipe(requestedLevel);
+window.__BLOB_COURSE_ARCHETYPE=requestedLevel==="hexagon-havoc"?"hex-survival":requestedLevel==="neon-night-shift"?"data-streams":"obstacle-race";
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 window.__BLOB_LEVEL_PROFILE={
  id:requestedLevel,
@@ -951,7 +965,8 @@ const COURSE_RULES={
  "tilt-tideway":{kind:"tilt",force:2.1,label:"TILTING DECK"},
  "doorway-dash":{kind:"pulse",force:1.4,label:"PHASE GATES"},
  "fruit-fall-frenzy":{kind:"meteor",force:1.8,label:"FALLING FRUIT"},
- "hexagon-havoc":{kind:"shrink",force:.055,label:"SHRINKING ARENA"},
+ "hexagon-havoc":{kind:"hexagon",force:0,label:"DISAPPEARING HEX TILES"},
+ "neon-night-shift":{kind:"datastream",force:3.8,label:"DATA STREAMS"},
  "jump-jam-junction":{kind:"bounce",force:12,label:"SUPER BOUNCE"},
  "rollaway-ridges":{kind:"ice",force:2.4,label:"LOW FRICTION"},
  "block-party-bay":{kind:"crusher",force:1.7,label:"MOVING BLOCKS"},
@@ -991,6 +1006,7 @@ const COURSE_RULES={
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
 const courseMechanicHazards={
+ datastream:[["laser",-3,-10],["conveyor",3,-18],["laser",0,-27],["conveyor",-3,-36]],
  meteor:[["falling",-3,-10],["falling",3,-18],["falling",-2,-27],["falling",3,-36]],
  crusher:[["crusher",-3,-12],["crusher",3,-24],["crusher",0,-36]],
  launch:[["bounce",-3,-10],["bounce",3,-20],["bounce",-3,-30],["bounce",3,-40]],
@@ -1062,7 +1078,27 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
   terrainTiles.push({x,z,height,type,kind,top,mesh:tileMesh});
  }
 }
+const hexTiles=[];
+if(requestedLevel==="hexagon-havoc"){
+ const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
+ const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
+ const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
+ for(let row=0;row<48;row++){
+  const z=3.8-row*.99,offset=row%2?.575:0,cx=routeCenterAt(z);
+  for(let col=0;col<11;col++){
+   const x=cx-5.75+col*1.15+offset;
+   const mesh=new THREE.Mesh(hexGeo,(row+col)%2?hexMatA:hexMatB);mesh.position.set(x,-.02,z);mesh.rotation.y=Math.PI/6;mesh.castShadow=false;mesh.receiveShadow=true;scene.add(mesh);
+   hexTiles.push({x,z,mesh,top:.08,stepAt:-1,respawnAt:0});
+  }
+ }
+}
 function terrainGroundAt(x,z){
+ if(requestedLevel==="hexagon-havoc"){
+  if(z>4.5||z<-44.5)return 0;
+  let best=null,bestD=Infinity;
+  for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=x-tile.x,dz=z-tile.z,d=dx*dx+dz*dz;if(d<bestD){bestD=d;best=tile;}}
+  return best&&bestD<.72*.72?best.top:-100;
+ }
  if(!customLevelData||!Array.isArray(customLevelData.terrain)){if(z>4.5||z<-44.5)return 0;return Math.abs(x-routeCenterAt(z))<=route.width/2-.45?0:-100;}
  if(z>4.5)return 0;
  if(z>=-2.5&&z<=4.5)return .275;
@@ -1374,6 +1410,15 @@ function animate(){
     const gravityScale=courseRule?.kind==="lowgrav"||courseRule?.kind==="float"?(courseRule.force||.5):1;
     state.vy-=physics.gravity*gravityScale*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
+    if(requestedLevel==="hexagon-havoc"&&state.y<=groundY+.28&&state.vy<=0){
+      let stepped=null,best=Infinity;for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=state.x-tile.x,dz=state.z-tile.z,d=dx*dx+dz*dz;if(d<best){best=d;stepped=tile;}}
+      if(stepped&&best<.72*.72&&stepped.stepAt<0){stepped.stepAt=now;stepped.respawnAt=now+4.8;}
+    }
+    for(const tile of hexTiles){
+      if(tile.stepAt>=0){const age=now-tile.stepAt;if(age>.58){tile.mesh.visible=false;}else{const blink=age>.28&&Math.floor(age*18)%2===0;tile.mesh.visible=!blink;tile.mesh.scale.y=Math.max(.08,1-age*.9);}
+        if(now>=tile.respawnAt){tile.stepAt=-1;tile.mesh.visible=true;tile.mesh.scale.y=1;}
+      }
+    }
     if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const padBounce=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");const ruleBounce=state.vy<0&&courseRule?.kind==="bounce";const bounced=padBounce||ruleBounce;state.vy=padBounce?(landed.kind==="launch-pad"?19:13.5):ruleBounce?courseRule.force:0;state.grounded=!bounced;}else{state.grounded=false;}}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.grabbing=Math.max(0,state.grabbing-dt);
@@ -1425,6 +1470,11 @@ function animate(){
     }
 
 
+    if(courseRule?.kind==="datastream"){
+      const lane=Math.floor((Math.abs(state.z)+2)/5)%3;
+      const streamX=routeCenterAt(state.z)+[-3.6,0,3.6][lane];
+      state.vx+=Math.sign(streamX-state.x)*Math.min(4.2,Math.abs(streamX-state.x)*1.3)*dt;
+    }
     if(courseRule?.kind==="portal"&&state.portalCooldown===0&&Math.abs(state.z+14)<1.15&&Math.abs(state.x-routeCenterAt(-14))<1.8){
       state.z=-25;state.x=routeCenterAt(-25);state.portalCooldown=1.4;state.vy=Math.max(state.vy,3.2);
     }
@@ -1464,6 +1514,7 @@ function animate(){
     } else if(objectiveComplete&&state.z<courseFinishZ&&Math.abs(state.x-routeCenterAt(courseFinishZ))<5.2)finish();
 
     // Unique course hazards: each recipe has its own movement and collision behavior.
+    for(const gate of dataStreamGates){gate.scan.position.y=.65+((Math.sin(now*gate.speed+gate.phase)+1)*.5)*3.65;gate.scan.position.x=Math.sin(now*.9+gate.phase)*.9;}
     for(const h of specialHazards){
       const t=now*h.speed+h.phase,g=h.group;
       if(h.type==="pendulum")g.rotation.z=Math.sin(t)*.85;
