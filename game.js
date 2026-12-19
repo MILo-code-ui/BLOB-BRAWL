@@ -33,8 +33,21 @@ sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
+const LEVELS={
+ "neon-run":{name:"NEON RUN",hurdles:[-3,-10.2,-17.4,-24.6,-31.8],sweepers:[-12,-27,-39],speed:1.0,sky:0x829ce0,floor:0x344b83},
+ "candy-canyon":{name:"CANDY CANYON",hurdles:[-2.5,-7.5,-13,-20,-27,-34,-39],sweepers:[-17,-31],speed:1.08,sky:0xd98dbd,floor:0x744b83},
+ "skyline-shuffle":{name:"SKYLINE SHUFFLE",hurdles:[-5,-16,-28,-38],sweepers:[-9,-18,-27,-36],speed:1.18,sky:0x789edb,floor:0x344d83},
+ "turbo-tunnel":{name:"TURBO TUNNEL",hurdles:[-2,-6.5,-11,-15.5,-20,-24.5,-29,-33.5,-38],sweepers:[-18,-32],speed:1.35,sky:0x6e8bbd,floor:0x35416f},
+ "bubble-trouble":{name:"BUBBLE TROUBLE",hurdles:[-4,-12,-20,-28,-36],sweepers:[-8,-15,-23,-31,-38],speed:1.28,sky:0x9b83d4,floor:0x4c397b},
+ "final-frenzy":{name:"FINAL FRENZY",hurdles:[-2.5,-7,-11.5,-16,-20.5,-25,-29.5,-34,-38.5],sweepers:[-6,-13,-20,-27,-34,-40],speed:1.5,sky:0xd18a73,floor:0x70405d}
+};
+const requestedLevel=new URLSearchParams(location.search).get("level")||"neon-run";
+const level=LEVELS[requestedLevel]||LEVELS["neon-run"];
+scene.background=new THREE.Color(level.sky);
+scene.fog.color.set(level.sky);
+
 const mat = (color, roughness=0.65, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
-const floorMat = mat(0x344b83);
+const floorMat = mat(level.floor);
 const platformMat = mat(0x536ba8);
 const darkMat = mat(0x202b55);
 const cyanMat = new THREE.MeshStandardMaterial({color:0x54f4ff, emissive:0x087caa, emissiveIntensity:2, metalness:.2, roughness:.25});
@@ -76,20 +89,20 @@ const gateGlow = new THREE.PointLight(0x53f4ff, 35, 15);
 gateGlow.position.set(0,3,-46); scene.add(gateGlow);
 
 // Raised stepping blocks and a few low hurdles.
-for(let i=0;i<5;i++){
-  const z=-3-i*7.2;
+for(let i=0;i<level.hurdles.length;i++){
+  const z=level.hurdles[i];
   box("hurdle",0,.36,z,7.2,.52,.34,i%2?pinkMat:platformMat);
   for(const x of [-5.3,5.3]) cylinder(x,.42,z,.27,.27,.84,cyanMat,20);
 }
 // Rotating sweepers: the player must jump or time a run through.
 const sweepers=[];
-for(const z of [-12,-27,-39]){
+for(const z of level.sweepers){
   const pivot=new THREE.Group(); pivot.position.set(0,.85,z); scene.add(pivot);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(10.2,.22,.38),pinkMat);
   beam.castShadow=true; beam.receiveShadow=true; pivot.add(beam);
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.58,24),goldMat);
   hub.rotation.x=Math.PI/2; pivot.add(hub);
-  sweepers.push({pivot,speed:z===-27?-1.25:1.05});
+  sweepers.push({pivot,speed:(z===level.sweepers[1]?-1.25:1.05)*level.speed});
 }
 
 // Decorative floating rings.
@@ -119,10 +132,13 @@ for(const x of [-.36,.36]){
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
 
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem("blobBrawlBest"))||null,diving:0};
+const bestKey="blobBrawlBest:"+requestedLevel;
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0};
 const courseStartZ=7, courseFinishZ=-43;
-const hurdleZones=[-3,-10.2,-17.4,-24.6,-31.8];
+const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
+const courseName=document.querySelector("#course-name");if(courseName)courseName.textContent=level.name;
+document.title="BLOB BRAWL — "+level.name;
 const keys=new Set();
 const clock=new THREE.Clock();
 const direction=new THREE.Vector3();
@@ -148,7 +164,7 @@ function updateTimer(){
 function finish(){
   state.finished=true;
   const score=state.elapsed;
-  if(state.best===null||score<state.best){state.best=score;localStorage.setItem("blobBrawlBest",String(score));bestLabel.textContent=score.toFixed(1)+"s";}
+  if(state.best===null||score<state.best){state.best=score;localStorage.setItem(bestKey,String(score));bestLabel.textContent=score.toFixed(1)+"s";}
   message.innerHTML="COURSE CLEARED!<small>Time: "+score.toFixed(1)+" seconds · Press R or Restart to race again</small>";
   message.hidden=false;
 }
