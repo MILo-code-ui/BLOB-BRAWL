@@ -51,7 +51,7 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   const qZ = (a) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
   // Segmented runway colliders follow the same curved centerline as the rendered course.
-  if (!customLevelData && courseId !== "hexagon-havoc") {
+  if (!customLevelData && !["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(courseId)) {
     for (let z = 5; z >= -44; z -= 2.45) {
       const center = routeCenterAt(z);
       addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
@@ -63,7 +63,7 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
 
   // Hexagon survival uses individual Rapier floor colliders. They disable when a tile falls away.
   const hexColliders = [];
-  if (courseId === "hexagon-havoc") {
+  if (["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(courseId)) {
     for (const tile of hexTiles) {
       const item = addFixed(box(0.72, 0.1, 0.72), tile.x, -0.02, tile.z);
       hexColliders.push({ tile, collider: item.collider });
