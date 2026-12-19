@@ -1,0 +1,229 @@
+import * as THREE from "https://esm.sh/three@0.180.0";
+
+const stage = document.querySelector("#stage");
+const loading = document.querySelector("#loading");
+const hud = document.querySelector("#hud");
+const timerLabel = document.querySelector("#timer");
+const bestLabel = document.querySelector("#best");
+const message = document.querySelector("#center-message");
+const restartButton = document.querySelector("#restart");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x829ce0);
+scene.fog = new THREE.Fog(0x829ce0, 34, 105);
+
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 180);
+camera.position.set(0, 7, 12);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdce8ff, 0x29345e, 2.0));
+const sun = new THREE.DirectionalLight(0xffffff, 2.3);
+sun.position.set(-8, 18, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
+sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
+scene.add(sun);
+
+const mat = (color, roughness=0.65, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
+const floorMat = mat(0x344b83);
+const platformMat = mat(0x536ba8);
+const darkMat = mat(0x202b55);
+const cyanMat = new THREE.MeshStandardMaterial({color:0x54f4ff, emissive:0x087caa, emissiveIntensity:2, metalness:.2, roughness:.25});
+const pinkMat = new THREE.MeshStandardMaterial({color:0xff4c9a, emissive:0x8c1551, emissiveIntensity:1.3, roughness:.3});
+const goldMat = new THREE.MeshStandardMaterial({color:0xffd66e, emissive:0x9c5c10, emissiveIntensity:1.2, roughness:.3});
+
+function box(name, x,y,z, sx,sy,sz, material, cast=true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), material);
+  mesh.name=name; mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=true; scene.add(mesh); return mesh;
+}
+function cylinder(x,y,z,r1,r2,h,material,segments=24) {
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
+  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
+}
+
+// A long floating course, built from chunky colored platforms.
+box("main-floor",0,-.55,-19,15,1,64,floorMat);
+for(let i=0;i<13;i++){
+  const z=8-i*4.4;
+  box("lane-left",-7.4,.1,z,1,.35,4.1,platformMat);
+  box("lane-right",7.4,.1,z,1,.35,4.1,platformMat);
+}
+for(let i=0;i<9;i++){
+  const z=2-i*6.3;
+  box("stripe",0,-.015,z,13,.04,.12,mat(i%2?0x6f83bd:0x3b4f8d),false);
+}
+// Side rails keep the course readable.
+box("left-rail",-7.7,.35,-19,.22,.7,64,cyanMat,false);
+box("right-rail",7.7,.35,-19,.22,.7,64,cyanMat,false);
+
+// Start platform and finish gate.
+box("start-pad",0,.03,7,13,.35,5,pinkMat);
+box("finish-pad",0,.05,-46,13,.4,5,goldMat);
+for(const x of [-4.7,4.7]){
+  box("gate-post",x,2.1,-46,.35,4.2,.45,cyanMat);
+}
+box("gate-top",0,4.1,-46,9.8,.35,.45,cyanMat);
+const gateGlow = new THREE.PointLight(0x53f4ff, 35, 15);
+gateGlow.position.set(0,3,-46); scene.add(gateGlow);
+
+// Raised stepping blocks and a few low hurdles.
+for(let i=0;i<5;i++){
+  const z=-3-i*7.2;
+  box("hurdle",0,.58,z,8,.9,.65,i%2?pinkMat:platformMat);
+  for(const x of [-5.3,5.3]) cylinder(x,.65,z,.42,.42,1.3,cyanMat);
+}
+// Rotating sweepers: the player must jump or time a run through.
+const sweepers=[];
+for(const z of [-12,-27,-39]){
+  const pivot=new THREE.Group(); pivot.position.set(0,.85,z); scene.add(pivot);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(11,.34,.62),pinkMat);
+  beam.castShadow=true; beam.receiveShadow=true; pivot.add(beam);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.8,32),goldMat);
+  hub.rotation.x=Math.PI/2; pivot.add(hub);
+  sweepers.push({pivot,speed:z===-27?-1.25:1.05});
+}
+
+// Decorative floating rings.
+for(let i=0;i<12;i++){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.07,10,40),i%2?cyanMat:pinkMat);
+  ring.position.set((i%2?1:-1)*10,2+(i%3),-i*4-3);
+  ring.rotation.y=.5; scene.add(ring);
+}
+
+// Player blob: squishy-looking body, eyes and tiny feet.
+const player=new THREE.Group(); scene.add(player);
+const bodyMat=new THREE.MeshStandardMaterial({color:0x5df2d0,roughness:.32,metalness:.08});
+const body=new THREE.Mesh(new THREE.SphereGeometry(.72,40,32),bodyMat);
+body.scale.set(.88,1.05,.82); body.position.y=.92; body.castShadow=true; body.receiveShadow=true; player.add(body);
+const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,28,20),new THREE.MeshStandardMaterial({color:0x9bffe9,roughness:.45}));
+belly.scale.set(.9,.7,.25); belly.position.set(0,.85,.57); player.add(belly);
+const eyeMat=mat(0x10172d,.25);
+for(const x of [-.23,.23]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),eyeMat);
+  eye.position.set(x,1.12,.68); player.add(eye);
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),mat(0xffffff,.1));
+  shine.position.set(x-.025,1.155,.77); player.add(shine);
+}
+for(const x of [-.36,.36]){
+  const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,20,16),bodyMat);
+  foot.scale.set(1,.55,1.15); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
+}
+
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:null,diving:0};
+const keys=new Set();
+const clock=new THREE.Clock();
+const direction=new THREE.Vector3();
+let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY=0;
+
+function reset(){
+  state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;
+  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;
+  player.position.set(0,0,7);player.rotation.set(0,0,0);
+  message.hidden=true;hud.hidden=false;
+  updateTimer();
+}
+function updateTimer(){
+  const t=state.elapsed;
+  const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);
+  timerLabel.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+d;
+}
+function finish(){
+  state.finished=true;
+  const score=state.elapsed;
+  if(state.best===null||score<state.best){state.best=score;bestLabel.textContent=score.toFixed(1)+"s";}
+  message.innerHTML="COURSE CLEARED!<small>Time: "+score.toFixed(1)+" seconds · Press R or Restart to race again</small>";
+  message.hidden=false;
+}
+function jump(){
+  if(state.grounded&&!state.finished){state.vy=8.4;state.grounded=false;state.started=true;}
+}
+function dive(){
+  if(state.grounded||state.finished||state.diving>0)return;
+  state.diving=.42;state.vy=Math.min(state.vy,-2.5);state.started=true;
+}
+window.addEventListener("keydown",e=>{
+  if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
+  keys.add(e.code);
+  if(e.code==="Space"&&!e.repeat)jump();
+  if(e.code==="ShiftLeft"||e.code==="ShiftRight")dive();
+  if(e.code==="KeyR")reset();
+});
+window.addEventListener("keyup",e=>keys.delete(e.code));
+renderer.domElement.addEventListener("pointerdown",e=>{pointerDown=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+renderer.domElement.addEventListener("pointerup",()=>pointerDown=false);
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(!pointerDown)return;
+  cameraYaw-=(e.clientX-lastPointerX)*.004;
+  cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastPointerY)*.003,-.05,.65);
+  lastPointerX=e.clientX;lastPointerY=e.clientY;
+});
+renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+restartButton.addEventListener("click",reset);
+
+function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener("resize",resize);resize();
+
+const cameraTarget=new THREE.Vector3();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  const now=clock.elapsedTime;
+  for(const s of sweepers)s.pivot.rotation.y=now*s.speed;
+  for(const child of scene.children){if(child.geometry?.type==="TorusGeometry")child.rotation.z=now*.35;}
+  if(!state.finished){
+    const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
+    const side=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
+    direction.set(side,0,-forward);
+    if(direction.lengthSq()>0){
+      direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);
+      const speed=state.diving>0?13:7.2;
+      state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
+      player.rotation.y=Math.atan2(direction.x,direction.z);
+      state.started=true;
+    }
+    state.x=THREE.MathUtils.clamp(state.x,-6.9,6.9);
+    state.vy-=20*dt;state.y+=state.vy*dt;
+    if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
+    if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
+    // Sweeper beams knock the blob back if it is caught at ground level.
+    for(const s of sweepers){
+      const a=s.pivot.rotation.y;
+      const dx=Math.sin(a)*5.2,dz=Math.cos(a)*5.2;
+      const px=state.x, pz=state.z-s.pivot.position.z;
+      const cross=Math.abs(px*dz-pz*dx)/5.2;
+      const along=(px*dx+pz*dz)/5.2;
+      if(cross<.62&&Math.abs(along)<5.4&&state.y<.85){
+        state.x+=Math.sign(px-dx*.1||1)*.16;
+        state.z+=.35;
+      }
+    }
+    player.position.set(state.x,state.y,state.z);
+    body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
+    if(state.started)state.elapsed+=dt;
+    updateTimer();
+    if(state.z<-43&&Math.abs(state.x)<5.2)finish();
+    if(state.z>13||state.y<-8){reset();}
+  }
+  const followYaw=cameraYaw;
+  const behind=new THREE.Vector3(Math.sin(followYaw)*10,5.6+cameraPitch*5,Math.cos(followYaw)*10);
+  camera.position.lerp(new THREE.Vector3(state.x,state.y+1,state.z).add(behind),1-Math.pow(.001,dt));
+  cameraTarget.set(state.x,state.y+1.1,state.z-3.5);
+  camera.lookAt(cameraTarget);
+  renderer.render(scene,camera);
+}
+reset();
+loading.remove();
+hud.hidden=false;
+animate();
