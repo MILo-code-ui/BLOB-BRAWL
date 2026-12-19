@@ -53,8 +53,17 @@ const LEVELS={
  "starfall-sprint":{mechanic:"boost",name:"STARFALL SPRINT",hurdles:[-2,-5.8,-9.6,-13.4,-17.2,-21,-24.8,-28.6,-32.4,-36.2,-40],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-15,-30],speed:1.52,sky:0x5f70b8,floor:0x303c70},
  "champion-circuit":{mechanic:"mixed",name:"CHAMPION CIRCUIT",hurdles:[-3,-7.5,-12,-16.5,-21,-25.5,-30,-34.5,-39],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.58,sky:0xb97892,floor:0x633d63}
 };
-const requestedLevel=new URLSearchParams(location.search).get("level")||"neon-run";
-const level=LEVELS[requestedLevel]||LEVELS["neon-run"];
+const urlParams=new URLSearchParams(location.search);
+let customLevelData=null;
+const customId=urlParams.get("custom");
+if(customId){
+  try{
+    const saved=JSON.parse(localStorage.getItem("blobBrawlCustomLevels")||"[]");
+    customLevelData=saved.find(v=>v&&v.id===customId&&Array.isArray(v.obstacles))||null;
+  }catch{customLevelData=null;}
+}
+const requestedLevel=customLevelData&&LEVELS[customLevelData.theme]?customLevelData.theme:(urlParams.get("level")||"neon-run");
+const level={...(LEVELS[requestedLevel]||LEVELS["neon-run"]),name:customLevelData?(String(customLevelData.name||"MY CUSTOM COURSE").slice(0,24).toUpperCase()):LEVELS[requestedLevel].name};
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
 
@@ -310,7 +319,11 @@ const recipes={
  "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37]],
  "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39]]
 };
-for(const [type,x,z] of (recipes[requestedLevel]||recipes["neon-run"]))addHazard(type,x,z,{phase:Math.abs(z)*.17,direction:z%2?1:-1});
+const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud"]);
+const activeRecipe=customLevelData
+ ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4)])
+ :(recipes[requestedLevel]||recipes["neon-run"]);
+for(const [type,x,z] of activeRecipe)addHazard(type,x,z,{phase:Math.abs(z)*.17,direction:z%2?1:-1});
 
 
 /* DISTINCT GAMEPLAY OBJECTIVES — every course plays by its own rules. */
@@ -334,7 +347,7 @@ const MODE={
  "starfall-sprint":{title:"STARFALL TARGETS",hint:"Dash through 9 falling star targets.",kind:"targets",goal:9},
  "champion-circuit":{title:"CHAMPION GAUNTLET",hint:"Collect 3 medals and cross the finish line.",kind:"medals",goal:3}
 };
-const mode=MODE[requestedLevel]||MODE["neon-run"];
+const mode=customLevelData?{title:"CUSTOM COURSE",hint:"Build your own route and reach the finish.",kind:"race",goal:1}:(MODE[requestedLevel]||MODE["neon-run"]);
 
 const PHYSICS={
  "neon-run":{speed:7.2,jump:8.4,gravity:20,dash:2.2},
@@ -409,7 +422,7 @@ for(const x of [-.36,.36]){
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
 
-const bestKey="blobBrawlBest:"+requestedLevel;
+const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
 const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
