@@ -15,10 +15,10 @@ scene.fog = new THREE.Fog(0x829ce0, 48, 135);
 const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 220);
 camera.position.set(0, 7, 12);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+// Cap render resolution: high-DPI screens can otherwise draw several times too many pixels.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -27,8 +27,7 @@ stage.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce8ff, 0x29345e, 2.0));
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(-8, 18, 10);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1536, 1536);
+sun.castShadow = false;
 sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
 scene.add(sun);
@@ -316,7 +315,7 @@ box("finish-pad",routeCenterAt(-46),.05,-46,route.width,.4,5,goldMat);
    silhouette, route language, and themed set of structures. */
 const courseArt=new THREE.Group();scene.add(courseArt);
 const themedMat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,roughness:.72,emissive,emissiveIntensity:.45});
-const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;courseArt.add(o);return o;};
+const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;courseArt.add(o);return o;};
 const artRing=(x,y,z,r,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,28),m);o.position.set(x,y,z);courseArt.add(o);return o;};
 const artColors={
  "neon-run":[0x17245d,0x42f5ff],"candy-canyon":[0x9d477b,0xffb6d8],
@@ -751,19 +750,19 @@ function terrainGroundAt(x,z){
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
 const bodyMat=new THREE.MeshStandardMaterial({color:savedBlobColor,roughness:.32,metalness:.08});
-const body=new THREE.Mesh(new THREE.SphereGeometry(.72,40,32),bodyMat);
+const body=new THREE.Mesh(new THREE.SphereGeometry(.72,24,18),bodyMat);
 body.scale.set(.78,.96,.74); body.position.y=.84; body.castShadow=true; body.receiveShadow=true; player.add(body);
-const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,28,20),new THREE.MeshStandardMaterial({color:0x9bffe9,roughness:.45}));
+const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),new THREE.MeshStandardMaterial({color:0x9bffe9,roughness:.45}));
 belly.scale.set(.82,.64,.22); belly.position.set(0,.78,.51); player.add(belly);
 const eyeMat=mat(0x10172d,.25);
 for(const x of [-.23,.23]){
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),eyeMat);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),eyeMat);
   eye.position.set(x,.99,.61); player.add(eye);
-  const shine=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),mat(0xffffff,.1));
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0xffffff,.1));
   shine.position.set(x-.025,1.02,.69); player.add(shine);
 }
 for(const x of [-.36,.36]){
-  const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,20,16),bodyMat);
+  const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),bodyMat);
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
 
@@ -853,19 +852,25 @@ function resize(){
 window.addEventListener("resize",resize);resize();
 
 const cameraTarget=new THREE.Vector3();
+const cameraDesired=new THREE.Vector3();
+const cameraBehind=new THREE.Vector3();
+const worldUp=new THREE.Vector3(0,1,0);
+const lilyRestScale=new THREE.Vector3(1,1,1);
+let hudAccumulator=0;
 function animate(){
   requestAnimationFrame(animate);
+  if(document.hidden)return;
   const dt=Math.min(clock.getDelta(),.04);
   const now=clock.elapsedTime;
   for(const s of sweepers)s.pivot.rotation.y=now*s.speed;
   for(const b of movingBlocks)b.group.rotation.y=Math.sin(now*1.5+b.phase)*.08;
-  for(const child of scene.children){if(child.geometry?.type==="TorusGeometry")child.rotation.z=now*.35;}
+  // Static course decorations do not need per-frame rotation.
   if(!state.finished){
     const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
     const side=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
-      direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);
+      direction.normalize().applyAxisAngle(worldUp,cameraYaw);
       const speed=state.dash>0?19:(state.diving>0?physics.speed*1.8:(state.boost>0?physics.speed*2.15:physics.speed));
       state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
       player.rotation.y=Math.atan2(direction.x,direction.z);
@@ -886,7 +891,7 @@ function animate(){
         state.vy=13.2;state.grounded=false;p.cooldown=1.05;
         p.mesh.scale.set(1.25,.72,1.25);
       }
-      p.mesh.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*8));
+      p.mesh.scale.lerp(lilyRestScale,Math.min(1,dt*8));
     }
     for(const b of movingBlocks){
       b.group.position.x=Math.sin(now*b.speed+b.phase)*b.amplitude;
@@ -987,12 +992,14 @@ function animate(){
     player.position.set(state.x,state.y,state.z);
     body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
     if(state.started)state.elapsed+=dt;
-    updateTimer();
+    hudAccumulator+=dt;
+    if(hudAccumulator>=.1){updateTimer();hudAccumulator=0;}
     if(state.z>13||state.y<-8){reset();}
   }
   const followYaw=cameraYaw;
-  const behind=new THREE.Vector3(Math.sin(followYaw)*9.2,5.1+cameraPitch*4,Math.cos(followYaw)*9.2);
-  camera.position.lerp(new THREE.Vector3(state.x,state.y+1,state.z).add(behind),1-Math.pow(.001,dt));
+  cameraBehind.set(Math.sin(followYaw)*9.2,5.1+cameraPitch*4,Math.cos(followYaw)*9.2);
+  cameraDesired.set(state.x,state.y+1,state.z).add(cameraBehind);
+  camera.position.lerp(cameraDesired,1-Math.pow(.001,dt));
   cameraTarget.set(state.x,state.y+.95,state.z-3.2);
   camera.lookAt(cameraTarget);
   renderer.render(scene,camera);
