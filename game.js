@@ -77,7 +77,7 @@ const ROUTES={
  "starfall-sprint":{amp:2.2,period:8.8,phase:1.2,width:10.2},"champion-circuit":{amp:3.2,period:18,phase:.4,width:11.2}
 };
 const route=ROUTES[requestedLevel]||ROUTES["neon-run"],routeStartWave=Math.sin(route.phase);
-function routeCenterAt(z){return customLevelData?0:route.amp*(Math.sin((z-7)*Math.PI*2/route.period+route.phase)-routeStartWave);}
+function routeCenterAt(z){return customLevelData?0:route.amp*.5*(Math.sin((z-7)*Math.PI*2/route.period+route.phase)-routeStartWave);}
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
 
