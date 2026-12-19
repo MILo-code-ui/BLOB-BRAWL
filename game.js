@@ -39,7 +39,19 @@ const LEVELS={
  "skyline-shuffle":{name:"SKYLINE SHUFFLE",hurdles:[-5,-16,-28,-38],sweepers:[-9,-18,-27,-36],speed:1.18,sky:0x789edb,floor:0x344d83},
  "turbo-tunnel":{name:"TURBO TUNNEL",hurdles:[-2,-6.5,-11,-15.5,-20,-24.5,-29,-33.5,-38],sweepers:[-18,-32],speed:1.35,sky:0x6e8bbd,floor:0x35416f},
  "bubble-trouble":{name:"BUBBLE TROUBLE",hurdles:[-4,-12,-20,-28,-36],sweepers:[-8,-15,-23,-31,-38],speed:1.28,sky:0x9b83d4,floor:0x4c397b},
- "final-frenzy":{name:"FINAL FRENZY",hurdles:[-2.5,-7,-11.5,-16,-20.5,-25,-29.5,-34,-38.5],sweepers:[-6,-13,-20,-27,-34,-40],speed:1.5,sky:0xd18a73,floor:0x70405d}
+ "final-frenzy":{name:"FINAL FRENZY",hurdles:[-2.5,-7,-11.5,-16,-20.5,-25,-29.5,-34,-38.5],sweepers:[-6,-13,-20,-27,-34,-40],speed:1.5,sky:0xd18a73,floor:0x70405d},
+ "lava-leap":{name:"LAVA LEAP",hurdles:[-4,-12,-20,-28,-36],sweepers:[-16,-32],speed:1.12,sky:0xd77955,floor:0x653d4a},
+ "frostbite-falls":{name:"FROSTBITE FALLS",hurdles:[-2,-7,-12,-17,-22,-27,-32,-37],sweepers:[-20,-35],speed:1.32,sky:0x9bd9ec,floor:0x416d91},
+ "jungle-jumble":{name:"JUNGLE JUMBLE",hurdles:[-3,-10,-17,-24,-31,-38],sweepers:[-7,-21,-35],speed:1.16,sky:0x78b879,floor:0x3c684f},
+ "clockwork-chaos":{name:"CLOCKWORK CHAOS",hurdles:[-6,-14,-22,-30,-38],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.22,sky:0xc6a56b,floor:0x6b573e},
+ "prism-path":{name:"PRISM PATH",hurdles:[-8,-20,-32],sweepers:[-14,-28],speed:.96,sky:0xb49be8,floor:0x5c4c8b},
+ "rocket-raceway":{name:"ROCKET RACEWAY",hurdles:[-2,-6,-10,-14,-18,-22,-26,-30,-34,-38],sweepers:[-12,-25,-37],speed:1.48,sky:0x8296dc,floor:0x454c83},
+ "crater-crash":{name:"CRATER CRASH",hurdles:[-4,-10,-18,-24,-32,-39],sweepers:[-8,-16,-28,-36],speed:1.3,sky:0x9c8cbb,floor:0x51476f},
+ "cloud-hop":{name:"CLOUD HOP",hurdles:[-5,-15,-25,-35],sweepers:[-20],speed:1.0,sky:0xb5dff2,floor:0x6688b0},
+ "tidal-tumble":{name:"TIDAL TUMBLE",hurdles:[-4,-14,-24,-34],sweepers:[-8,-13,-22,-27,-37],speed:1.18,sky:0x65c9cb,floor:0x347b87},
+ "marble-mayhem":{name:"MARBLE MAYHEM",hurdles:[-2.5,-8,-14,-20,-26,-32,-38],sweepers:[-11,-18,-25,-32,-39],speed:1.3,sky:0xd99fbd,floor:0x76516f},
+ "starfall-sprint":{name:"STARFALL SPRINT",hurdles:[-2,-5.8,-9.6,-13.4,-17.2,-21,-24.8,-28.6,-32.4,-36.2,-40],sweepers:[-15,-30],speed:1.52,sky:0x5f70b8,floor:0x303c70},
+ "champion-circuit":{name:"CHAMPION CIRCUIT",hurdles:[-3,-7.5,-12,-16.5,-21,-25.5,-30,-34.5,-39],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.58,sky:0xb97892,floor:0x633d63}
 };
 const requestedLevel=new URLSearchParams(location.search).get("level")||"neon-run";
 const level=LEVELS[requestedLevel]||LEVELS["neon-run"];
@@ -96,13 +108,14 @@ for(let i=0;i<level.hurdles.length;i++){
 }
 // Rotating sweepers: the player must jump or time a run through.
 const sweepers=[];
-for(const z of level.sweepers){
+for(let i=0;i<level.sweepers.length;i++){
+  const z=level.sweepers[i];
   const pivot=new THREE.Group(); pivot.position.set(0,.85,z); scene.add(pivot);
   const beam=new THREE.Mesh(new THREE.BoxGeometry(10.2,.22,.38),pinkMat);
   beam.castShadow=true; beam.receiveShadow=true; pivot.add(beam);
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.58,24),goldMat);
   hub.rotation.x=Math.PI/2; pivot.add(hub);
-  sweepers.push({pivot,speed:(z===level.sweepers[1]?-1.25:1.05)*level.speed});
+  sweepers.push({pivot,speed:(i%2===1?-1.25:1.05)*level.speed});
 }
 
 // Decorative floating rings.
