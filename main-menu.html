@@ -121,7 +121,7 @@
       locker: ["YOUR LOCKER", "THE ROOKIE LOOK", "<p class='hub-dialog-note'>Your blob's first look is ready. More colors, costumes, patterns, and celebrations will arrive as the game grows.</p><div class='coming-panel'>✦ &nbsp; COSMETICS ARE IN DEVELOPMENT</div>"],
       shop: ["BLOB BRAWL SHOP", "THE STYLE STALL", "<p class='hub-dialog-note'>A place for future outfits, colors, and fun extras. No purchases are available in this prototype.</p><div class='coming-panel'>✦ &nbsp; THE SHOP IS COMING SOON</div>"],
       party: ["PLAY TOGETHER", "PARTY UP", "<p class='hub-dialog-note'>Online parties and multiplayer matchmaking are not connected yet. For now, jump into Solo Practice and master Neon Run.</p><a class='hub-dialog-play' href='./game.html'>PRACTICE NOW →</a>"],
-      settings: ["GAME OPTIONS", "SETTINGS", "<div class='settings-note'><p>GAME BUILD <b>0.1.0</b></p><p>DISPLAY <b>YOUR BROWSER DEFAULT</b></p><p>AUDIO <b>NOT AVAILABLE YET</b></p><p>ACCOUNT <b>GUEST SESSION</b></p></div><p class='hub-dialog-note'>More settings will be added as features are implemented.</p>"]
+      settings: ["MAKE IT YOURS", "BUTTON STUDIO", `<p class="hub-dialog-note">Customize the menu buttons. Your choices are saved on this device.</p><div class="button-studio"><label>BUTTON COLOR</label><div class="studio-swatches"><button type="button" class="studio-swatch" data-accent="#65f1d7" aria-label="Mint" title="Mint"></button><button type="button" class="studio-swatch" data-accent="#ff79b8" aria-label="Pink" title="Pink"></button><button type="button" class="studio-swatch" data-accent="#83a7ff" aria-label="Blue" title="Blue"></button><button type="button" class="studio-swatch" data-accent="#ffc96b" aria-label="Gold" title="Gold"></button><button type="button" class="studio-swatch" data-accent="#bd91ff" aria-label="Purple" title="Purple"></button></div><label for="button-shape">BUTTON SHAPE</label><select id="button-shape"><option value="rounded">Rounded</option><option value="pill">Pill</option><option value="sharp">Sharp</option></select><label for="button-style">BUTTON FINISH</label><select id="button-style"><option value="gradient">Gradient</option><option value="solid">Solid</option><option value="outline">Outline</option></select><button type="button" class="studio-reset" id="studio-reset">RESET APPEARANCE</button><p class="studio-preview-label">LIVE PREVIEW</p><button type="button" class="studio-preview-button">BLOB BRAWL BUTTON ↗</button></div>`]
     };
     function openPanel(key) {
       const panel = panels[key];
@@ -132,6 +132,50 @@
       kicker.textContent = "QUICK START GUIDE"; title.textContent = "HOW TO PLAY"; content.innerHTML = defaultHelp; dialog.showModal();
     });
     document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click", () => openPanel(button.dataset.panel)));
+
+    const studioRoot = document.documentElement;
+    const studioAccent = "#65f1d7";
+    function applyButtonSettings(settings = {}) {
+      const accent = settings.accent || studioAccent;
+      const shape = settings.shape || "rounded";
+      const finish = settings.finish || "gradient";
+      studioRoot.style.setProperty("--hub-accent", accent);
+      studioRoot.dataset.buttonShape = shape;
+      studioRoot.dataset.buttonFinish = finish;
+      document.querySelectorAll(".studio-swatch").forEach(s => s.classList.toggle("selected", s.dataset.accent === accent));
+      const shapeSelect = document.querySelector("#button-shape");
+      const finishSelect = document.querySelector("#button-style");
+      if (shapeSelect) shapeSelect.value = shape;
+      if (finishSelect) finishSelect.value = finish;
+    }
+    let buttonSettings = { accent: studioAccent, shape: "rounded", finish: "gradient" };
+    try { buttonSettings = { ...buttonSettings, ...JSON.parse(localStorage.getItem("blobBrawlButtonSettings") || "{}") }; } catch {}
+    applyButtonSettings(buttonSettings);
+    function saveButtonSettings() {
+      buttonSettings = { ...buttonSettings,
+        shape: document.querySelector("#button-shape")?.value || buttonSettings.shape,
+        finish: document.querySelector("#button-style")?.value || buttonSettings.finish
+      };
+      try { localStorage.setItem("blobBrawlButtonSettings", JSON.stringify(buttonSettings)); } catch {}
+      applyButtonSettings(buttonSettings);
+    }
+    document.addEventListener("click", event => {
+      const swatch = event.target.closest("[data-accent]");
+      if (!swatch) return;
+      buttonSettings.accent = swatch.dataset.accent;
+      try { localStorage.setItem("blobBrawlButtonSettings", JSON.stringify(buttonSettings)); } catch {}
+      applyButtonSettings(buttonSettings);
+    });
+    document.addEventListener("change", event => {
+      if (event.target.matches("#button-shape, #button-style")) saveButtonSettings();
+    });
+    document.addEventListener("click", event => {
+      if (event.target.id !== "studio-reset") return;
+      buttonSettings = { accent: studioAccent, shape: "rounded", finish: "gradient" };
+      try { localStorage.removeItem("blobBrawlButtonSettings"); } catch {}
+      applyButtonSettings(buttonSettings);
+    });
+
     document.querySelector("#hub-dialog-close").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   </script>
