@@ -1042,8 +1042,8 @@ if(rapierCourse&&loading)loading.textContent="THREE.JS + RAPIER ONLINE · BUILDI
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
 const bodyMat=new THREE.MeshStandardMaterial({color:savedBlobColor,roughness:.32,metalness:.08});
-const body=new THREE.Mesh(new THREE.SphereGeometry(.72,24,18),bodyMat);
-body.scale.set(.78,.96,.74); body.position.y=.84; body.castShadow=true; body.receiveShadow=true; player.add(body);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.56,.34,8,20),bodyMat);
+body.scale.set(1.02,1.04,.88); body.position.y=.84; body.castShadow=true; body.receiveShadow=true; player.add(body);
 const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),new THREE.MeshStandardMaterial({color:0x9bffe9,roughness:.45}));
 belly.scale.set(.82,.64,.22); belly.position.set(0,.78,.51); player.add(belly);
 const eyeMat=mat(0x10172d,.25);
@@ -1053,6 +1053,8 @@ for(const x of [-.23,.23]){
   const shine=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),mat(0xffffff,.1));
   shine.position.set(x-.025,1.02,.69); player.add(shine);
 }
+const smileCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.13,.76,.675),new THREE.Vector3(0,.69,.71),new THREE.Vector3(.13,.76,.675));
+const smile=new THREE.Mesh(new THREE.TubeGeometry(smileCurve,12,.018,6,false),new THREE.MeshBasicMaterial({color:0x17233c}));player.add(smile);
 for(const x of [-.36,.36]){
   const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),bodyMat);
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
