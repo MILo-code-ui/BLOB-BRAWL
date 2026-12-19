@@ -784,6 +784,9 @@ window.__BLOB_COURSE_ARCHETYPE=requestedLevel==="hexagon-havoc"?"hex-survival":r
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 window.__BLOB_LEVEL_PROFILE={
  id:requestedLevel,
+ archetype:window.__BLOB_COURSE_ARCHETYPE,
+ hexTileCount:hexTiles.length,
+ dataStreamGateCount:dataStreamGates.length,
  obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
  obstacleCount:activeRecipe.length,
  layoutSeed:courseSeed(requestedLevel)
