@@ -74,6 +74,146 @@ const LEVELS={
  "meteor-mayhem":{mechanic:"meteor",name:"METEOR MAYHEM",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1,sky:0x6c75a9,floor:0x303653},
  "robo-rumble":{mechanic:"robo",name:"ROBO RUMBLE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.32,sky:0x8a9bb4,floor:0x38435d},
  "crown-rush":{mechanic:"crown",name:"CROWN RUSH",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.42,sky:0xd7b36e,floor:0x6a4c35},
+ "sky-lift-summit":{mechanic:"lift",name:"SKY LIFT SUMMIT",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.1,sky:0x8bdcff,floor:0x344b83},
+ "tidal-elevators":{mechanic:"lift",name:"TIDAL ELEVATORS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:6.9,sky:0x55d9dc,floor:0x344b83},
+ "volcano-ascent":{mechanic:"lift",name:"VOLCANO ASCENT",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.3,sky:0xff9364,floor:0x344b83},
+ "cloudline-climb":{mechanic:"lift",name:"CLOUDLINE CLIMB",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:6.8,sky:0xd9f0ff,floor:0x344b83},
+ "gearshaft-gauntlet":{mechanic:"lift",name:"GEARSHAFT GAUNTLET",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.2,sky:0xe9c477,floor:0x344b83},
+ "moonbase-elevators":{mechanic:"lift",name:"MOONBASE ELEVATORS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:6.6,sky:0xa9b6ff,floor:0x344b83},
+ "jungle-canopy-rise":{mechanic:"lift",name:"JUNGLE CANOPY RISE",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7,sky:0x9be878,floor:0x344b83},
+ "icefall-elevator":{mechanic:"lift",name:"ICEFALL ELEVATOR",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:6.7,sky:0xbcefff,floor:0x344b83},
+ "neon-shaft":{mechanic:"lift",name:"NEON SHAFT",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.5,sky:0xff82d2,floor:0x344b83},
+ "candy-cake-climb":{mechanic:"lift",name:"CANDY CAKE CLIMB",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:6.9,sky:0xff9fc8,floor:0x344b83},
+ "robot-rise":{mechanic:"lift",name:"ROBOT RISE",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.3,sky:0xb8d4ff,floor:0x344b83},
+ "rainbow-tower":{mechanic:"lift",name:"RAINBOW TOWER",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:7.1,sky:0x8effd8,floor:0x344b83},
+ "crystal-elevator":{mechanic:"lift",name:"CRYSTAL ELEVATOR",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:6.8,sky:0xd5baff,floor:0x344b83},
+ "desert-dune-lifts":{mechanic:"lift",name:"DESERT DUNE LIFTS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:7,sky:0xffd18b,floor:0x344b83},
+ "sky-pirate-ports":{mechanic:"lift",name:"SKY PIRATE PORTS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:7.2,sky:0x8de8ff,floor:0x344b83},
+ "disco-floor-rise":{mechanic:"lift",name:"DISCO FLOOR RISE",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:7.4,sky:0xff82d2,floor:0x344b83},
+ "haunted-house-hoist":{mechanic:"lift",name:"HAUNTED HOUSE HOIST",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:6.9,sky:0xb59bdf,floor:0x344b83},
+ "toybox-tower":{mechanic:"lift",name:"TOYBOX TOWER",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:7.1,sky:0xffb08a,floor:0x344b83},
+ "storm-cloud-stairs":{mechanic:"lift",name:"STORM CLOUD STAIRS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[-3,3,-3,3,-3,3,0],sweepers:[-10,-22,-34],speed:6.7,sky:0x9dbbff,floor:0x344b83},
+ "crown-of-the-clouds":{mechanic:"lift",name:"CROWN OF THE CLOUDS",hurdles:[-6,-12,-18,-24,-30,-36,-42],hurdleLanes:[3,-3,3,-3,3,-3,0],sweepers:[-10,-22,-34],speed:7.6,sky:0xffe28a,floor:0x344b83},
+ "sky-lift-summit":{amp:2.20,period:13.0,phase:0.00,width:9.2,pattern:"sine"},
+ "tidal-elevators":{amp:2.75,period:15.7,phase:0.37,width:9.8,pattern:"switchback"},
+ "volcano-ascent":{amp:3.30,period:18.4,phase:0.74,width:10.5,pattern:"scurve"},
+ "cloudline-climb":{amp:3.85,period:21.1,phase:1.11,width:11.1,pattern:"zigzag"},
+ "gearshaft-gauntlet":{amp:4.40,period:23.8,phase:1.48,width:9.2,pattern:"arc"},
+ "moonbase-elevators":{amp:2.20,period:26.5,phase:1.85,width:9.8,pattern:"sine"},
+ "jungle-canopy-rise":{amp:2.75,period:13.0,phase:2.22,width:10.5,pattern:"switchback"},
+ "icefall-elevator":{amp:3.30,period:15.7,phase:2.59,width:11.1,pattern:"scurve"},
+ "neon-shaft":{amp:3.85,period:18.4,phase:2.96,width:9.2,pattern:"zigzag"},
+ "candy-cake-climb":{amp:4.40,period:21.1,phase:0.33,width:9.8,pattern:"arc"},
+ "robot-rise":{amp:2.20,period:23.8,phase:0.70,width:10.5,pattern:"sine"},
+ "rainbow-tower":{amp:2.75,period:26.5,phase:1.07,width:11.1,pattern:"switchback"},
+ "crystal-elevator":{amp:3.30,period:13.0,phase:1.44,width:9.2,pattern:"scurve"},
+ "desert-dune-lifts":{amp:3.85,period:15.7,phase:1.81,width:9.8,pattern:"zigzag"},
+ "sky-pirate-ports":{amp:4.40,period:18.4,phase:2.18,width:10.5,pattern:"arc"},
+ "disco-floor-rise":{amp:2.20,period:21.1,phase:2.55,width:11.1,pattern:"sine"},
+ "haunted-house-hoist":{amp:2.75,period:23.8,phase:2.92,width:9.2,pattern:"switchback"},
+ "toybox-tower":{amp:3.30,period:26.5,phase:0.29,width:9.8,pattern:"scurve"},
+ "storm-cloud-stairs":{amp:3.85,period:13.0,phase:0.66,width:10.5,pattern:"zigzag"},
+ "crown-of-the-clouds":{amp:4.40,period:15.7,phase:1.03,width:11.1,pattern:"arc"},
+ "sky-lift-summit":[0x8bdcff,0x8bdcff],
+ "tidal-elevators":[0x55d9dc,0x55d9dc],
+ "volcano-ascent":[0xff9364,0xff9364],
+ "cloudline-climb":[0xd9f0ff,0xd9f0ff],
+ "gearshaft-gauntlet":[0xe9c477,0xe9c477],
+ "moonbase-elevators":[0xa9b6ff,0x8bdcff],
+ "jungle-canopy-rise":[0x9be878,0x55d9dc],
+ "icefall-elevator":[0xbcefff,0xff9364],
+ "neon-shaft":[0xff82d2,0xd9f0ff],
+ "candy-cake-climb":[0xff9fc8,0xe9c477],
+ "robot-rise":[0xb8d4ff,0x8bdcff],
+ "rainbow-tower":[0x8effd8,0x55d9dc],
+ "crystal-elevator":[0xd5baff,0xff9364],
+ "desert-dune-lifts":[0xffd18b,0xd9f0ff],
+ "sky-pirate-ports":[0x8de8ff,0xe9c477],
+ "disco-floor-rise":[0xff82d2,0x8bdcff],
+ "haunted-house-hoist":[0xb59bdf,0x55d9dc],
+ "toybox-tower":[0xffb08a,0xff9364],
+ "storm-cloud-stairs":[0x9dbbff,0xd9f0ff],
+ "crown-of-the-clouds":[0xffe28a,0xe9c477],
+ "sky-lift-summit":"vertical",
+ "tidal-elevators":"vertical",
+ "volcano-ascent":"vertical",
+ "cloudline-climb":"vertical",
+ "gearshaft-gauntlet":"vertical",
+ "moonbase-elevators":"vertical",
+ "jungle-canopy-rise":"vertical",
+ "icefall-elevator":"vertical",
+ "neon-shaft":"vertical",
+ "candy-cake-climb":"vertical",
+ "robot-rise":"vertical",
+ "rainbow-tower":"vertical",
+ "crystal-elevator":"vertical",
+ "desert-dune-lifts":"vertical",
+ "sky-pirate-ports":"vertical",
+ "disco-floor-rise":"vertical",
+ "haunted-house-hoist":"vertical",
+ "toybox-tower":"vertical",
+ "storm-cloud-stairs":"vertical",
+ "crown-of-the-clouds":"vertical",
+ "sky-lift-summit":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "tidal-elevators":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "volcano-ascent":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "cloudline-climb":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "gearshaft-gauntlet":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "moonbase-elevators":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "jungle-canopy-rise":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "icefall-elevator":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "neon-shaft":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "candy-cake-climb":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "robot-rise":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "rainbow-tower":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "crystal-elevator":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "desert-dune-lifts":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "sky-pirate-ports":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "disco-floor-rise":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "haunted-house-hoist":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "toybox-tower":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "storm-cloud-stairs":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "crown-of-the-clouds":[["lift",-3,-7],["lift",3,-13],["lift",-2.5,-19],["lift",2.5,-25],["lift",0,-31],["lift",-3,-37],["lift",3,-43],["spinner",0,-16],["pendulum",2,-30],["bounce",0,-40]],
+ "sky-lift-summit":{title:"SKY LIFT SUMMIT",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "tidal-elevators":{title:"TIDAL ELEVATORS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "volcano-ascent":{title:"VOLCANO ASCENT",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "cloudline-climb":{title:"CLOUDLINE CLIMB",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "gearshaft-gauntlet":{title:"GEARSHAFT GAUNTLET",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "moonbase-elevators":{title:"MOONBASE ELEVATORS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "jungle-canopy-rise":{title:"JUNGLE CANOPY RISE",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "icefall-elevator":{title:"ICEFALL ELEVATOR",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "neon-shaft":{title:"NEON SHAFT",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "candy-cake-climb":{title:"CANDY CAKE CLIMB",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "robot-rise":{title:"ROBOT RISE",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "rainbow-tower":{title:"RAINBOW TOWER",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "crystal-elevator":{title:"CRYSTAL ELEVATOR",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "desert-dune-lifts":{title:"DESERT DUNE LIFTS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "sky-pirate-ports":{title:"SKY PIRATE PORTS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "disco-floor-rise":{title:"DISCO FLOOR RISE",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "haunted-house-hoist":{title:"HAUNTED HOUSE HOIST",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "toybox-tower":{title:"TOYBOX TOWER",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "storm-cloud-stairs":{title:"STORM CLOUD STAIRS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "crown-of-the-clouds":{title:"CROWN OF THE CLOUDS",hint:"Ride the moving platforms up and down, jump between decks and reach the finish.",kind:"race",goal:1},
+ "sky-lift-summit":{speed:6.70,jump:10.20,gravity:17.0,dash:1.60},
+ "tidal-elevators":{speed:6.92,jump:10.65,gravity:18.0,dash:1.80},
+ "volcano-ascent":{speed:7.14,jump:11.10,gravity:19.0,dash:2.00},
+ "cloudline-climb":{speed:7.36,jump:11.55,gravity:20.0,dash:2.20},
+ "gearshaft-gauntlet":{speed:7.58,jump:10.20,gravity:17.0,dash:1.60},
+ "moonbase-elevators":{speed:6.70,jump:10.65,gravity:18.0,dash:1.80},
+ "jungle-canopy-rise":{speed:6.92,jump:11.10,gravity:19.0,dash:2.00},
+ "icefall-elevator":{speed:7.14,jump:11.55,gravity:20.0,dash:2.20},
+ "neon-shaft":{speed:7.36,jump:10.20,gravity:17.0,dash:1.60},
+ "candy-cake-climb":{speed:7.58,jump:10.65,gravity:18.0,dash:1.80},
+ "robot-rise":{speed:6.70,jump:11.10,gravity:19.0,dash:2.00},
+ "rainbow-tower":{speed:6.92,jump:11.55,gravity:20.0,dash:2.20},
+ "crystal-elevator":{speed:7.14,jump:10.20,gravity:17.0,dash:1.60},
+ "desert-dune-lifts":{speed:7.36,jump:10.65,gravity:18.0,dash:1.80},
+ "sky-pirate-ports":{speed:7.58,jump:11.10,gravity:19.0,dash:2.00},
+ "disco-floor-rise":{speed:6.70,jump:11.55,gravity:20.0,dash:2.20},
+ "haunted-house-hoist":{speed:6.92,jump:10.20,gravity:17.0,dash:1.60},
+ "toybox-tower":{speed:7.14,jump:10.65,gravity:18.0,dash:1.80},
+ "storm-cloud-stairs":{speed:7.36,jump:11.10,gravity:19.0,dash:2.00},
+ "crown-of-the-clouds":{speed:7.58,jump:11.55,gravity:20.0,dash:2.20},
 };
 const urlParams=new URLSearchParams(location.search);
 let customLevelData=null;
@@ -405,6 +545,7 @@ const addHazard=(type,x,z,opts={})=>{
   if(type==="piston"){data.piston=makeBox(0,0,0,2.2,1.5,2.2,pinkMat);}
   if(type==="wave"){data.wave=makeBox(0,0,0,11,1.2,.55,cyanMat);}
   if(type==="platform"){data.platform=makeBox(0,0,0,3.2,.35,3.2,goldMat);}
+   if(type==="lift"){data.lift=makeBox(0,0,0,3.5,.42,3.5,cyanMat);data.baseY=opts.y??.45;data.range=opts.range??1.65;data.lastY=data.baseY;g.position.y=data.baseY;}
   if(type==="cloud"){data.cloud=new THREE.Group();g.add(data.cloud);for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.72,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((i-2)*.58,0,Math.abs(i-2)*.12);data.cloud.add(puff);}}
   specialHazards.push(data);return data;
 };
@@ -450,7 +591,7 @@ const recipes={
  "robo-rumble":[["spinner",0,-6],["piston",-3,-11],["spinner",0,-16],["piston",3,-21],["spinner",0,-26],["piston",-3,-31],["spinner",0,-36],["crusher",3,-13],["fan",-3,-28],["pendulum",0,-42]],
  "crown-rush":[["pendulum",-3,-7],["spinner",3,-13],["crusher",-3,-19],["fan",3,-25],["laser",0,-31],["orbit",-3,-37],["gate",3,-42],["piston",0,-16],["wave",0,-28],["falling",3,-40]],
 };
-const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud"]);
+const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud","lift"]);
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4)])
  :(recipes[requestedLevel]||recipes["neon-run"]);
@@ -638,7 +779,7 @@ const direction=new THREE.Vector3();
 let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY=0;
 
 function reset(){
-  state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;
+  state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;state.ridingLift=null;
   state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
   player.position.set(0,0,7);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
@@ -817,7 +958,15 @@ function animate(){
       if(h.type==="seesaw")h.plank.rotation.z=Math.sin(t)*.28;
       if(h.type==="wave")h.wave.position.y=Math.sin(t)*1.15;
       if(h.type==="platform"){g.position.x=h.x+Math.sin(t)*h.range;g.position.y=.35+Math.sin(t*1.4)*.35;}
+       if(h.type==="lift"){const previousY=g.position.y;h.lastY=previousY;g.position.y=h.baseY+Math.sin(t*.82)*h.range;g.position.x=h.x+Math.sin(t*.43+h.phase)*.8;}
       if(h.type==="cloud"){g.position.x=h.x+Math.sin(t*.8)*1.1;g.position.y=.55+Math.sin(t*1.3)*.45;h.cloud.rotation.y=Math.sin(t)*.12;}
+       if(h.type==="lift"){
+         const top=g.position.y+.22;
+         const dx=state.x-g.position.x,dz=state.z-h.z;
+         if(state.ridingLift===h&&Math.abs(dx)<2&&Math.abs(dz)<2)state.y+=g.position.y-h.lastY;
+         if(Math.abs(dx)<1.72&&Math.abs(dz)<1.72&&state.vy<=0&&state.y>=top-.55&&state.y<=top+.28){state.y=top;state.vy=0;state.grounded=true;state.ridingLift=h;}
+         else if(state.ridingLift===h&&(Math.abs(dx)>1.9||Math.abs(dz)>1.9))state.ridingLift=null;
+       }
       if(h.type==="conveyor"&&Math.abs(state.z-h.z)<2&&Math.abs(state.x-h.x)<2.7)state.z-=h.direction*dt*3.2;
       let hit=false;
       if(h.type==="pendulum"){const hx=h.x+Math.sin(g.rotation.z)*2.1;if(Math.hypot(state.x-hx,state.z-h.z)<1.05&&state.y<2.2)hit=true;}
@@ -825,7 +974,8 @@ function animate(){
       else if(["crusher","falling","piston"].includes(h.type)){if(Math.abs(state.x-h.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.4)hit=true;}
       else if(h.type==="orbit"){if(Math.hypot(state.x-(h.x+h.orb.position.x),state.z-h.z)<1.2&&state.y<1.5)hit=true;}
       else if(h.type==="gate"||h.type==="door"){if(Math.abs(state.z-h.z)<.7&&Math.abs(state.x-h.x)<2.5&&g.position.y<1.8)hit=true;}
-      else if(h.type==="zigzag"){if(Math.abs(state.x-h.x)<.9&&Math.abs(state.z-h.z)<2.7&&state.y<1.8)hit=true;}
+      else if(h.type==="lift"){/* vertical platforms are rideable; their deck collision is handled above */}
+       else if(h.type==="zigzag"){if(Math.abs(state.x-h.x)<.9&&Math.abs(state.z-h.z)<2.7&&state.y<1.8)hit=true;}
       else if(h.type==="seesaw"&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
       else if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
       else if(h.type==="cloud"&&Math.abs(state.x-g.position.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.0&&state.vy<=0){state.y=1.0;state.vy=9.2;state.grounded=false;}
