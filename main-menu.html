@@ -17,7 +17,7 @@
         <a class="hub-nav-active" href="./main-menu.html">PLAY</a>
         <button data-panel="locker">LOCKER</button>
         <button data-panel="shop">SHOP</button>
-        <button data-panel="levels">LEVELS</button><button data-panel="party">PARTY</button>
+        <button data-panel="levels">LEVELS</button><a href="./level-editor.html">CREATE</a><button data-panel="party">PARTY</button>
       </nav>
       <div class="hub-account">
         <div class="hub-currency"><span class="coin-icon">✦</span><b>0</b><small>GUEST</small></div>
@@ -125,7 +125,7 @@
  function applyButtons(){document.documentElement.style.setProperty("--hub-accent",buttons.accent);document.documentElement.dataset.buttonShape=buttons.shape;document.documentElement.dataset.buttonFinish=buttons.finish}
  function openPanel(key){
   let p;
-  if(key==="levels")p=["CHOOSE YOUR CHALLENGE","LEVEL SELECT",'<p class="hub-dialog-note">18 courses · 4 challenge styles · 3 difficulty tiers. Pick a course and race for your personal best!</p><div class="level-filter-bar" role="group" aria-label="Filter levels">'+[["ALL","ALL COURSES"],["CLASSIC","CLASSIC"],["JUMP","JUMP"],["SPINNER","SPINNER"],["SPEED","SPEED"],["MIXED","MIXED"]].map(v=>'<button type="button" class="level-filter'+(v[0]==="ALL"?' active':'')+'" data-level-filter="'+v[0]+'">'+v[1]+'</button>').join("")+'</div><div class="level-select-grid">'+[
+  if(key==="levels")p=["CHOOSE YOUR CHALLENGE","LEVEL SELECT",'<p class="hub-dialog-note">18 courses · 4 challenge styles · 3 difficulty tiers. Pick a course and race for your personal best!</p><a class="hub-dialog-play" href="./level-editor.html">🛠 OPEN LEVEL CREATOR →</a><div class="level-filter-bar" role="group" aria-label="Filter levels">'+[["ALL","ALL COURSES"],["CLASSIC","CLASSIC"],["JUMP","JUMP"],["SPINNER","SPINNER"],["SPEED","SPEED"],["MIXED","MIXED"]].map(v=>'<button type="button" class="level-filter'+(v[0]==="ALL"?' active':'')+'" data-level-filter="'+v[0]+'">'+v[1]+'</button>').join("")+'</div><div class="level-select-grid">'+[
    ["neon-run","01","NEON RUN","EASY","Sprint to the finish against the clock.","#54f4ff","CLASSIC"],
    ["candy-canyon","02","CANDY CANYON","MEDIUM","Collect 8 candy gems to unlock the exit.","#ff79b8","JUMP"],
    ["skyline-shuffle","03","SKYLINE SHUFFLE","MEDIUM","Touch 5 rooftop checkpoints in order.","#83a7ff","SPINNER"],
