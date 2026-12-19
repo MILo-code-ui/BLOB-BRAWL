@@ -66,13 +66,21 @@ const cyanMat = new THREE.MeshStandardMaterial({color:0x54f4ff, emissive:0x087ca
 const pinkMat = new THREE.MeshStandardMaterial({color:0xff4c9a, emissive:0x8c1551, emissiveIntensity:1.3, roughness:.3});
 const goldMat = new THREE.MeshStandardMaterial({color:0xffd66e, emissive:0x9c5c10, emissiveIntensity:1.2, roughness:.3});
 
+// Reuse identical obstacle geometry instead of rebuilding it for every bar.
+const boxGeometryCache=new Map(), cylinderGeometryCache=new Map();
 function box(name, x,y,z, sx,sy,sz, material, cast=true) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), material);
-  mesh.name=name; mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=true; scene.add(mesh); return mesh;
+  const geometryKey=[sx,sy,sz].join(",");
+  let geometry=boxGeometryCache.get(geometryKey);
+  if(!geometry){geometry=new THREE.BoxGeometry(sx,sy,sz);boxGeometryCache.set(geometryKey,geometry);}
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name=name; mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=cast; scene.add(mesh); return mesh;
 }
 function cylinder(x,y,z,r1,r2,h,material,segments=24) {
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
-  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
+  const geometryKey=[r1,r2,h,segments].join(",");
+  let geometry=cylinderGeometryCache.get(geometryKey);
+  if(!geometry){geometry=new THREE.CylinderGeometry(r1,r2,h,segments);cylinderGeometryCache.set(geometryKey,geometry);}
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(x,y,z); mesh.castShadow=false; mesh.receiveShadow=false; scene.add(mesh); return mesh;
 }
 
 // A long floating course, built from chunky colored platforms.
@@ -144,8 +152,8 @@ for(let i=0;i<level.hurdles.length;i++){
   const z=level.hurdles[i];
   const lane=level.hurdleLanes?.[i]??0;
   const width=lane===0?7.2:5.4;
-  box("hurdle",lane,.36,z,width,.52,.34,i%2?pinkMat:platformMat);
-  for(const x of [lane-width/2-.35,lane+width/2+.35]) cylinder(x,.42,z,.27,.27,.84,cyanMat,20);
+  box("hurdle",lane,.36,z,width,.52,.34,i%2?pinkMat:platformMat,false);
+  for(const x of [lane-width/2-.35,lane+width/2+.35]) cylinder(x,.42,z,.27,.27,.84,cyanMat,12);
   // Lane markers make each course's route readable at a glance.
   box("hurdle-arrow",lane,.68,z,.7,.08,.42,goldMat,false);
 }
