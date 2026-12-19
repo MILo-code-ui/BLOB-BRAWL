@@ -53,6 +53,21 @@ try {
   if (Number.parseInt(result.progress, 10) <= 0) throw new Error("The player did not move when keyboard input was sent.");
   if (!result.mobileGrabButton) throw new Error("The mobile grab button is missing.");
 
+  // Representative courses must each build a different obstacle choreography.
+  const courseProfiles = [];
+  for (const level of ["candy-canyon", "lava-leap", "hexa-hop", "puzzle-passage", "final-floatdown"]) {
+    await page.goto(`http://127.0.0.1:4173/game.html?level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
+    courseProfiles.push(await page.evaluate(() => window.__BLOB_LEVEL_PROFILE));
+  }
+  const uniqueRecipes = new Set(courseProfiles.map(profile => profile.obstacleSignature));
+  if (uniqueRecipes.size !== courseProfiles.length) {
+    throw new Error("Different courses unexpectedly share an obstacle choreography.");
+  }
+  if (courseProfiles.some(profile => profile.obstacleCount !== 9)) {
+    throw new Error("A course did not receive its full nine-part obstacle sequence.");
+  }
+
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
