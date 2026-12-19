@@ -1,8 +1,16 @@
-import RAPIER from "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier.mjs";
+let RAPIER;
+try {
+  const rapierModule = await import("https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs");
+  RAPIER = rapierModule.default || rapierModule;
+} catch (primaryError) {
+  console.warn("Primary Rapier.js CDN failed; trying the ESM backup.", primaryError);
+  const rapierModule = await import("https://esm.sh/@dimforge/rapier3d-compat@0.21.0");
+  RAPIER = rapierModule.default || rapierModule;
+}
 
 let initialized = false;
 
-export async function createCoursePhysics({ route, routeCenterAt, terrainTiles = [], specialHazards = [] }) {
+export async function createCoursePhysics({ route, routeCenterAt, terrainTiles = [], specialHazards = [], customLevelData = null }) {
   if (!initialized) {
     await RAPIER.init();
     initialized = true;
@@ -43,9 +51,14 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   const qZ = (a) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
   // Segmented runway colliders follow the same curved centerline as the rendered course.
-  for (let z = 5; z >= -44; z -= 2.45) {
-    const center = routeCenterAt(z);
-    addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
+  if (!customLevelData) {
+    for (let z = 5; z >= -44; z -= 2.45) {
+      const center = routeCenterAt(z);
+      addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
+    }
+  } else {
+    addFixed(box(6.5, 0.275, 4), 0, 0, 1.5);
+    addFixed(box(6.5, 0.275, 2), 0, 0, -42.5);
   }
 
   // Custom-builder platforms use the same top heights as their Three.js meshes.
