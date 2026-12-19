@@ -25,6 +25,11 @@ try {
   // Verify Three.js + Rapier, movement, and action inputs in a real browser.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#stage canvas", { timeout: 45000 });
+  await page.waitForFunction(() => !!window.__BLOB_PHYSICS_PROFILE, null, { timeout: 45000 });
+  const physicsProfile = await page.evaluate(() => window.__BLOB_PHYSICS_PROFILE);
+  if (physicsProfile.model !== "accelerated-capsule-controller" || physicsProfile.groundAcceleration <= physicsProfile.airAcceleration || physicsProfile.collisionStumbleSeconds < 0.4) {
+    throw new Error("Fall Guys-style movement / stumble physics profile is missing or invalid.");
+  }
   await page.waitForFunction(
     () => document.querySelector("#engine-status")?.textContent.includes("RAPIER"),
     null,
@@ -93,7 +98,7 @@ try {
   }
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
-  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, ...result }));
+  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, physicsProfile, ...result }));
 } finally {
   await browser.close();
 }
