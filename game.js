@@ -1,4 +1,16 @@
-import * as THREE from "https://esm.sh/three@0.180.0";
+let THREE;
+try {
+  THREE = await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
+} catch (primaryError) {
+  console.warn("Primary Three.js CDN failed; trying the backup CDN.", primaryError);
+  THREE = await import("https://esm.sh/three@0.180.0");
+}
+let createCoursePhysics = null;
+try {
+  ({ createCoursePhysics } = await import("./physics.js"));
+} catch (physicsImportError) {
+  console.error("Rapier.js could not be loaded; the fallback movement controller will be used.", physicsImportError);
+}
 
 const stage = document.querySelector("#stage");
 const loading = document.querySelector("#loading");
@@ -942,6 +954,18 @@ function terrainGroundAt(x,z){
  return tile?tile.top:-100;
 }
 
+// Rapier supplies the real 3D capsule controller and narrow-phase obstacle hitboxes.
+let rapierCourse = null;
+try {
+  if (createCoursePhysics) {
+    rapierCourse = await createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData });
+  }
+} catch (physicsInitError) {
+  console.error("Rapier.js initialization failed; using the built-in fallback controller.", physicsInitError);
+}
+const engineStatus = document.querySelector("#engine-status");
+if (engineStatus) engineStatus.textContent = rapierCourse ? "THREE.JS + RAPIER" : "THREE.JS · FALLBACK";
+
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
@@ -1112,7 +1136,13 @@ function animate(){
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(worldUp,cameraYaw);
       const speed=state.dash>0?19:(state.diving>0?physics.speed*1.8:(state.boost>0?physics.speed*2.15:physics.speed));
-      state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
+      const wantedX=direction.x*speed*dt,wantedZ=direction.z*speed*dt;
+      if(rapierCourse){
+        const solved=rapierCourse.movePlayer(state.x,state.y,state.z,wantedX,wantedZ);
+        state.x+=solved.x;state.z+=solved.z;
+      }else{
+        state.x+=wantedX;state.z+=wantedZ;
+      }
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
     }
@@ -1223,11 +1253,30 @@ function animate(){
          else if(state.ridingLift===h&&(Math.abs(dx)>1.9||Math.abs(dz)>1.9))state.ridingLift=null;
        }
       if(h.type==="conveyor"&&Math.abs(state.z-h.z)<2&&Math.abs(state.x-h.x)<2.7)state.z-=h.direction*dt*3.2;
-      let hit=hazardCollision(h,t,g);
-      if(h.type==="seesaw"&&!hit&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
+      if(h.type==="seesaw"&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
       if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
       if(h.type==="cloud"&&Math.abs(state.x-g.position.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.0&&state.vy<=0){state.y=1.0;state.vy=9.2;state.grounded=false;}
-      if(hit&&state.hitCooldown===0){const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;state.x+=dx/len*1.15;state.z+=.75;state.vy=Math.max(state.vy,4.8);state.grounded=false;state.hitCooldown=.48;}
+    }
+
+    // Synchronize the Rapier world with the animated Three.js hazards, then use
+    // Rapier's actual capsule-vs-shape contacts for hit reactions.
+    if(rapierCourse){
+      rapierCourse.sync(state.x,state.y,state.z,dt);
+      for(const h of specialHazards){
+        if(rapierCourse.hit(h)&&state.hitCooldown===0){
+          const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;
+          state.x+=dx/len*1.05;state.z+=.62;
+          state.vy=Math.max(state.vy,4.6);state.grounded=false;state.hitCooldown=.48;
+        }
+      }
+    }else{
+      for(const h of specialHazards){
+        if(hazardCollision(h,now*h.speed+h.phase,h.group)&&state.hitCooldown===0){
+          const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;
+          state.x+=dx/len*1.15;state.z+=.75;
+          state.vy=Math.max(state.vy,4.8);state.grounded=false;state.hitCooldown=.48;
+        }
+      }
     }
 
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
