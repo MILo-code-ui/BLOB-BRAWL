@@ -413,3 +413,27 @@ footer{
   #controls-hint{bottom:145px;padding:7px 9px;font-size:9px}
   footer{padding:10px 12px}
 }
+
+
+/* Course progress HUD and clearer obstacle-bar styling */
+#hud{align-items:flex-start}
+.progress-card{
+  width:min(240px,27vw);
+  min-width:130px;
+  margin-left:4px;
+  padding:9px 11px;
+  border:1px solid #8396c044;
+  border-radius:9px;
+  background:#101a32ef;
+}
+.progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.progress-top small{color:#9eaddb;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.progress-top strong{color:#7df4df;font-size:11px;font-variant-numeric:tabular-nums}
+#progress-track{height:7px;overflow:hidden;border-radius:20px;background:#29375b}
+#progress-fill{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#54f4ff,#7dffb4);box-shadow:0 0 12px #54f4ff88;transition:width .12s linear}
+@media(max-width:600px){
+  #hud{flex-wrap:wrap;right:10px;left:10px;gap:6px}
+  .progress-card{order:4;width:100%;min-width:0;margin:0;padding:7px 9px}
+  .progress-top{margin-bottom:5px}
+  #progress-track{height:6px}
+}
