@@ -89,3 +89,60 @@ footer b{color:var(--cyan)}
 .touch-actions{flex-direction:row;gap:8px}
 #touch-controls .touch-actions button{width:58px;height:58px;border-radius:50%;font-size:10px}
 @media(hover:none),(pointer:coarse){#touch-controls{display:flex}#controls-hint{bottom:155px}#crosshair{display:none}}
+
+/* Refined account input fields */
+#auth-form input{
+  display:block;
+  min-width:0;
+  height:56px;
+  margin:0 0 20px;
+  padding:0 17px;
+  border:1px solid #465987;
+  border-radius:12px;
+  background:linear-gradient(135deg,#151f40,#101831);
+  color:#f7faff;
+  font:500 14px Inter,system-ui,sans-serif;
+  letter-spacing:.1px;
+  caret-color:var(--cyan);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#auth-form input:hover{
+  border-color:#7187bd;
+  background:#172344;
+}
+#auth-form input:focus{
+  outline:none;
+  border-color:var(--cyan);
+  background:#172344;
+  box-shadow:0 0 0 3px #5cf5ff24,0 8px 22px #0002;
+}
+#auth-form input::placeholder{
+  color:#8796bb;
+  opacity:1;
+}
+#auth-form input:focus::placeholder{
+  color:#aab8d8;
+}
+#auth-form input:-webkit-autofill,
+#auth-form input:-webkit-autofill:hover,
+#auth-form input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#f7faff;
+  box-shadow:0 0 0 1000px #172344 inset,0 0 0 3px #5cf5ff20;
+  transition:background-color 9999s ease-out;
+}
+#auth-form label{
+  margin-bottom:10px;
+  color:#e8efff;
+  font-size:12px;
+}
+#auth-form input:focus-visible{
+  outline:2px solid transparent;
+}
+@media(max-width:480px){
+  #auth-form input{
+    height:54px;
+    font-size:16px;
+    padding:0 15px;
+  }
+}
+
