@@ -810,7 +810,7 @@ function makeCourseRecipe(id){
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
  :makeCourseRecipe(requestedLevel);
-window.__BLOB_COURSE_ARCHETYPE=["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)?"hex-survival":["neon-night-shift","neon-run","prism-path"].includes(requestedLevel)?"data-streams":"obstacle-race";
+window.__BLOB_COURSE_ARCHETYPE=HEX_SURVIVAL_COURSES.includes(requestedLevel)?"hex-survival":DATA_STREAM_COURSES.includes(requestedLevel)?"data-streams":"obstacle-race";
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 window.__BLOB_LEVEL_PROFILE={
  id:requestedLevel,
@@ -1132,7 +1132,7 @@ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  }
 }
 function terrainGroundAt(x,z){
- if(["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
+ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
   if(z>4.5||z<-44.5)return 0;
   let best=null,bestD=Infinity;
   for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=x-tile.x,dz=z-tile.z,d=dx*dx+dz*dz;if(d<bestD){bestD=d;best=tile;}}
