@@ -368,6 +368,26 @@ const artColors={
 };
 const [trimColor,glowColor]=artColors[requestedLevel]||artColors["neon-run"];
 const trimMat=themedMat(trimColor),glowMat=themedMat(glowColor,glowColor);
+
+// Add a themed gateway sequence and one batched atmospheric particle field.
+for(let i=0;i<6;i++){
+ const z=2-i*9.1,x=routeCenterAt(z),side=i%2?1:-1;
+ artBox(x-6.1,1.7,z,.28,3.4,.34,trimMat);
+ artBox(x+6.1,1.7,z,.28,3.4,.34,trimMat);
+ artBox(x,3.35,z,12.4,.22,.34,glowMat);
+ artRing(x,3.05,z,1.15,glowMat);
+ const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.38,0),glowMat);
+ beacon.position.set(x+side*7.3,2.2,z);courseArt.add(beacon);
+}
+const ambiencePositions=[];
+for(let i=0;i<72;i++){
+ const z=8-(i*.83)%58,x=Math.sin(i*12.9898)*12.8,y=2.2+(i*7%13)*.72;
+ ambiencePositions.push(x,y,z);
+}
+const ambienceGeo=new THREE.BufferGeometry();
+ambienceGeo.setAttribute("position",new THREE.Float32BufferAttribute(ambiencePositions,3));
+const ambience=new THREE.Points(ambienceGeo,new THREE.PointsMaterial({color:glowColor,size:.16,transparent:true,opacity:.72,sizeAttenuation:true}));
+scene.add(ambience);
 switch(requestedLevel){
  case "neon-run": // clean sprint stadium with illuminated lane dividers
   for(let i=0;i<12;i++){const z=5-i*4.5;artBox(-4.5,.12,z,.12,.22,3.5,glowMat);artBox(4.5,.12,z,.12,.22,3.5,glowMat);}
