@@ -22,10 +22,16 @@ Some courses are inspired by familiar party-game obstacle ideas such as bouncing
 - **W A S D** or **Arrow keys** — move
 - **Space** — jump
 - **Shift** — dive
+- **F** — grab nearby objectives in front of your blob
 - **E** — dash
 - **Mouse drag** — rotate camera
 - **R** — restart
-- **Touch devices** — on-screen movement, jump, dive and dash buttons
+- **Touch devices** — on-screen movement, jump, dive, grab and dash buttons
+
+## Player actions
+- Bean-shaped customizable avatar with animated arms, feet, squash/stretch, jump, dive and grab poses
+- Grab reaches forward to collect nearby objectives when course rules allow it
+- Mobile action buttons for jump, dive, grab and dash
 
 ## Course features
 - 3D blob character with customizable color
