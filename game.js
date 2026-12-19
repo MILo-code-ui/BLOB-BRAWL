@@ -114,7 +114,7 @@ if(customLevelData){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
   const segment=box("route-segment",cx,-.29,(z+nz)/2,route.width,.58,3.55,i%2?platformMat:floorMat);segment.rotation.y=angle;
   for(const side of [-1,1]){
-   const rail=box("route-edge",cx+side*(route.width/2-.08),.13,(z+nz)/2,.16,.26,3.55,side<0?cyanMat:pinkMat,false);rail.rotation.y=angle;
+   const rail=box("route-edge",cx+Math.cos(angle)*side*(route.width/2-.08),.13,(z+nz)/2-Math.sin(angle)*side*(route.width/2-.08),.16,.26,3.55,side<0?cyanMat:pinkMat,false);rail.rotation.y=angle;
   }
   if(i%2===0){const stripe=box("route-marking",cx,.012,(z+nz)/2,route.width*.82,.035,.09,mat(i%4?0x7189bd:0xa1aee0),false);stripe.rotation.y=angle;}
  }
@@ -487,7 +487,7 @@ function updateTimer(){
   const progressLabel=document.querySelector("#progress-label");
   if(progressFill)progressFill.style.width=progress+"%";
   if(progressLabel)progressLabel.textContent=Math.round(progress)+"%";
-  const objectiveLabel=document.querySelector("#objective-label");if(objectiveLabel)objectiveLabel.textContent=mode.kind==="survive"?(Math.max(0,mode.goal-state.elapsed).toFixed(1)+"s left"):(objectiveCount+"/"+mode.goal);
+  const objectiveLabel=document.querySelector("#objective-label");if(objectiveLabel)objectiveLabel.textContent=mode.kind==="survive"?("SURVIVE · "+Math.max(0,mode.goal-state.elapsed).toFixed(1)+"s left"):mode.kind==="race"?"RACE TO FINISH":("RACE · "+mode.title+" · "+objectiveCount+"/"+mode.goal);
 }
 function finish(){
   state.finished=true;
