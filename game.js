@@ -1206,6 +1206,7 @@ function animate(){
   for(const b of movingBlocks)b.group.rotation.y=Math.sin(now*1.5+b.phase)*.08;
   // Static course decorations do not need per-frame rotation.
   if(!state.finished){
+    if(rapierCourse)rapierCourse.clearHits();
     const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
     const side=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
     direction.set(side,0,-forward);
