@@ -102,6 +102,88 @@ box("right-rail",7.35,.18,-19,.12,.36,64,cyanMat,false);
 box("start-pad",0,.03,7,13,.35,5,pinkMat);
 box("finish-pad",0,.05,-46,13,.4,5,goldMat);
 
+
+/* DISTINCT COURSE ARCHITECTURE
+   The playable floor stays safe while each course gets a genuinely different
+   silhouette, route language, and themed set of structures. */
+const courseArt=new THREE.Group();scene.add(courseArt);
+const themedMat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color,roughness:.72,emissive,emissiveIntensity:.45});
+const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;courseArt.add(o);return o;};
+const artRing=(x,y,z,r,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,28),m);o.position.set(x,y,z);courseArt.add(o);return o;};
+const artColors={
+ "neon-run":[0x17245d,0x42f5ff],"candy-canyon":[0x9d477b,0xffb6d8],
+ "skyline-shuffle":[0x293d70,0x9bd8ff],"turbo-tunnel":[0x222c55,0xffb45e],
+ "bubble-trouble":[0x493879,0xe6aaff],"final-frenzy":[0x783d4b,0xffd36c],
+ "lava-leap":[0x632d2a,0xff8a42],"frostbite-falls":[0x4b829c,0xd7fbff],
+ "jungle-jumble":[0x285b42,0x9ee66c],"clockwork-chaos":[0x66502e,0xffd36c],
+ "prism-path":[0x55427c,0xf5aaff],"rocket-raceway":[0x343b70,0xff9a68],
+ "crater-crash":[0x4b4268,0xffa0c8],"cloud-hop":[0x9bc8e5,0xffffff],
+ "tidal-tumble":[0x226d78,0x8efff0],"marble-mayhem":[0x80516c,0xffc4df],
+ "starfall-sprint":[0x252d69,0xffe58a],"champion-circuit":[0x673c59,0xffd16a]
+};
+const [trimColor,glowColor]=artColors[requestedLevel]||artColors["neon-run"];
+const trimMat=themedMat(trimColor),glowMat=themedMat(glowColor,glowColor);
+switch(requestedLevel){
+ case "neon-run": // clean sprint stadium with illuminated lane dividers
+  for(let i=0;i<12;i++){const z=5-i*4.5;artBox(-4.5,.12,z,.12,.22,3.5,glowMat);artBox(4.5,.12,z,.12,.22,3.5,glowMat);}
+  for(const x of [-6,6])for(let i=0;i<5;i++)artBox(x,1.8,-i*10,1.1,3.6,1.1,trimMat);
+  break;
+ case "candy-canyon": // candy canyon walls and gumdrop pillars
+  for(let i=0;i<10;i++){const z=3-i*5;artBox(-7,2,z,2.2,4+(i%3),4,trimMat);artBox(7,2,z,2.2,4+((i+1)%3),4,trimMat);const p=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),glowMat);p.position.set(Math.sin(i*1.7)*4,1.1,z);p.scale.y=1.25;courseArt.add(p);}
+  break;
+ case "skyline-shuffle": // rooftop stepping skyline
+  for(let i=0;i<9;i++){const x=i%2?5.8:-5.8,z=-i*5;artBox(x,1.1,z,3.5,2.2,4,trimMat);artBox(x,2.35,z,3.7,.18,4.2,glowMat);for(const dx of [-1.2,1.2])artBox(x+dx,2.8,z, .18,.9,.18,glowMat);}
+  break;
+ case "turbo-tunnel": // enclosed high-speed tunnel
+  for(let i=0;i<8;i++){const z=3-i*6;artBox(-6.4,2.8,z,.5,5.6,.6,trimMat);artBox(6.4,2.8,z,.5,5.6,.6,trimMat);artBox(0,5.5,z,13,.45,.6,glowMat);}
+  break;
+ case "bubble-trouble": // round arena with concentric rings
+  for(let i=0;i<5;i++){const ring=artRing(0,.25,-18,5+i*1.6,i%2?glowMat:trimMat);ring.rotation.x=Math.PI/2;}
+  for(let i=0;i<14;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.55+(i%3)*.18,14,10),glowMat);b.position.set(Math.sin(i*2.4)*6,1.2+(i%4),-18+Math.cos(i*2.4)*6);courseArt.add(b);}
+  break;
+ case "final-frenzy": // championship colonnade
+  for(let i=0;i<6;i++){const z=-i*8;for(const x of [-6,6])artBox(x,2.7,z,1,5.4,1,trimMat);artBox(0,5.35,z,13,.4,.7,glowMat);artRing(0,2.8,z,2.4,glowMat);}
+  break;
+ case "lava-leap": // volcanic ridges and glowing lava channels
+  for(let i=0;i<10;i++){const z=3-i*5,x=Math.sin(i*1.9)*5;artBox(x, -.05,z,3.8,.3,3.8,trimMat);artBox(-7,.45,z,2,1.1,4,glowMat);artBox(7,.45,z,2,1.1,4,glowMat);}
+  break;
+ case "frostbite-falls": // ice cavern stalactites
+  for(let i=0;i<18;i++){const x=(i%2?1:-1)*(5.5+(i%3)*.45),z=-i*2.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.75,3+(i%4),6),glowMat);ic.position.set(x,i%2?4.7:1.6,z);ic.rotation.z=i%2?Math.PI:0;courseArt.add(ic);}
+  for(const x of [-6.7,6.7])artBox(x,1.5,-18,.55,3,62,trimMat);
+  break;
+ case "jungle-jumble": // dense jungle trunks, broad canopies and vines
+  for(let i=0;i<18;i++){const x=(i%2?1:-1)*(5.5+(i%3)*.6),z=-i*2.6;artBox(x,2,z,.7,4,.7,trimMat);const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8,1),glowMat);leaf.position.set(x,4.2,z);leaf.scale.set(1.4,.65,1.2);courseArt.add(leaf);if(i%3===0)artRing(x*.75,3,z,1.15,glowMat);}
+  break;
+ case "clockwork-chaos": // giant clock gears and brass rails
+  for(let i=0;i<8;i++){const z=-i*5;const g=artRing(i%2?5.8:-5.8,2,z,1.6,glowMat);g.rotation.y=Math.PI/2;artBox(i%2?5.8:-5.8,.8,z,2,.3,2,trimMat);}
+  for(let i=0;i<7;i++)artBox(0,.15,-i*6,12,.2,.24,glowMat);
+  break;
+ case "prism-path": // crystal forest
+  for(let i=0;i<22;i++){const x=(i%2?1:-1)*(4.8+(i%4)*.6),z=-i*2.1;const c=new THREE.Mesh(new THREE.OctahedronGeometry(1.25+(i%3)*.25),i%2?glowMat:trimMat);c.position.set(x,1.7+(i%3)*.5,z);c.scale.y=1.7;courseArt.add(c);}
+  break;
+ case "rocket-raceway": // launch gantries and engine towers
+  for(let i=0;i<6;i++){const z=2-i*8;for(const x of [-6.2,6.2]){artBox(x,2.8,z,.7,5.6,.7,trimMat);const flame=new THREE.Mesh(new THREE.ConeGeometry(.55,1.8,12),glowMat);flame.position.set(x,5.8,z);courseArt.add(flame);}artBox(0,5.5,z,13,.35,.5,glowMat);}
+  break;
+ case "crater-crash": // broken asteroid field
+  for(let i=0;i<22;i++){const x=Math.sin(i*2.3)*7,z=-i*2.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+(i%4)*.25),trimMat);rock.position.set(x,.25,z);rock.scale.y=.55;courseArt.add(rock);if(i%3===0)artRing(x,.18,z,1.1,glowMat).rotation.x=Math.PI/2;}
+  break;
+ case "cloud-hop": // floating cloud banks and sky arches
+  for(let i=0;i<14;i++){const cloud=new THREE.Group();cloud.position.set(Math.sin(i*1.4)*6,1+(i%3)*.65,-i*3.4);for(let j=0;j<6;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.85+(j%2)*.2,12,10),glowMat);puff.position.set((j-2.5)*.65,Math.sin(j)*.18,0);cloud.add(puff);}courseArt.add(cloud);}
+  break;
+ case "tidal-tumble": // sea walls, buoys and wave markers
+  for(let i=0;i<16;i++){const z=-i*3.7;for(const x of [-6.8,6.8]){const buoy=new THREE.Mesh(new THREE.SphereGeometry(.48,14,10),glowMat);buoy.position.set(x,1.3,z);courseArt.add(buoy);artBox(x,.4,z,.2,.8,.2,trimMat);}const w=artRing(0,.35,z,5.8,glowMat);w.rotation.x=Math.PI/2;}
+  break;
+ case "marble-mayhem": // polished marble maze walls
+  for(let i=0;i<13;i++){const z=-i*3.8,x=(i%2?1:-1)*(2.5+(i%3));artBox(x,1.25,z,1.1,2.5,7,trimMat);artBox(-x,1.25,z-1.8,1.1,2.5,3.2,glowMat);}
+  break;
+ case "starfall-sprint": // night sky target corridor
+  for(let i=0;i<22;i++){const x=Math.sin(i*1.8)*6,z=-i*2.2;const star=new THREE.Mesh(new THREE.OctahedronGeometry(.55+(i%3)*.2),glowMat);star.position.set(x,3+(i%4),z);star.rotation.set(.5,.5,.5);courseArt.add(star);artRing(x,star.position.y,z,1.1,trimMat);}
+  break;
+ case "champion-circuit": // grand arena stadium
+  for(let i=0;i<10;i++){const z=-i*5.2;for(const x of [-7,7]){artBox(x,3,z,.9,6,1,trimMat);const orb=new THREE.Mesh(new THREE.SphereGeometry(.55,14,10),glowMat);orb.position.set(x,6.4,z);courseArt.add(orb);}if(i%2===0)artBox(0,5.8,z,14,.35,.6,glowMat);}
+  break;
+}
+
 // Course-specific recipes below provide the obstacle mechanics for each level.
 const lilyPads=[],movingBlocks=[],boostPads=[],bumpers=[];
 for(const x of [-4.7,4.7]){
@@ -477,6 +559,10 @@ function animate(){
     for(const item of objectiveItems){
       if(!item.active)continue;
       item.mesh.rotation.y+=dt*1.8;item.mesh.rotation.x+=dt*.65;
+      if((mode.kind==="checkpoints"||mode.kind==="doors")&&item.index!==objectiveCount)continue;
+      if(mode.kind==="rings"&&state.grounded)continue;
+      if(mode.kind==="targets"&&state.dash<=0)continue;
+      if(mode.kind==="islands"&&!state.grounded)continue;
       if(Math.hypot(state.x-item.mesh.position.x,state.z-item.mesh.position.z)<1.15&&Math.abs(state.y-item.mesh.position.y)<2.1){
         if(mode.kind==="break"&&state.dash<=0)continue;
         item.active=false;item.mesh.visible=false;objectiveCount++;
@@ -534,7 +620,6 @@ function animate(){
     body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
     if(state.started)state.elapsed+=dt;
     updateTimer();
-    if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
     if(state.z>13||state.y<-8){reset();}
   }
   const followYaw=cameraYaw;
