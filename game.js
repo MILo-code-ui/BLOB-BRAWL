@@ -1112,7 +1112,7 @@ function terrainGroundAt(x,z){
 let rapierCourse = null;
 try {
   if (createCoursePhysics) {
-    rapierCourse = await createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData });
+    rapierCourse = await createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData, courseId: requestedLevel, hexTiles });
   }
 } catch (physicsInitError) {
   console.error("Rapier.js initialization failed; using the built-in fallback controller.", physicsInitError);
