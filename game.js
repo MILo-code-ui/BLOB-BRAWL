@@ -404,6 +404,7 @@ if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"
 
 // Player-built 3D terrain: each saved tile is a real raised surface or a deliberate gap.
 const terrainTiles=[];
+if(customLevelData&&Array.isArray(customLevelData.terrain)){box("custom-start-ramp",0,.0,1.5,13,.55,8,platformMat);box("custom-finish-ramp",0,.0,-42.5,13,.55,4,platformMat);}
 const terrainPalette={grass:0x4cae75,rock:0x78869a,ice:0x8ce8ff,lava:0xf06a3c,bounce:0x9b75ef,cloud:0xe8f5ff};
 if(customLevelData&&Array.isArray(customLevelData.terrain)){
  for(const tile of customLevelData.terrain.slice(0,30)){
@@ -419,7 +420,11 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
  }
 }
 function terrainGroundAt(x,z){
- if(!customLevelData||!Array.isArray(customLevelData.terrain)||z>4.5||z<-44.5)return 0;
+ if(!customLevelData||!Array.isArray(customLevelData.terrain))return 0;
+ if(z>4.5)return 0;
+ if(z>=-2.5&&z<=4.5)return .275;
+ if(z<=-41&&z>=-44.5)return .275;
+ if(z<-44.5)return 0;
  const tile=terrainTiles.find(t=>Math.abs(x-t.x)<2.2&&Math.abs(z-t.z)<1.82);
  return tile?tile.top:-100;
 }
