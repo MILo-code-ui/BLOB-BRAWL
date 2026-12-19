@@ -160,7 +160,9 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
       world.timestep = Math.min(Math.max(dt, 1 / 120), 1 / 30);
       world.step();
     },
+    clearHits() { lastHits.clear(); },
     hit(h) {
+      if (["platform", "lift", "cloud", "conveyor", "bounce"].includes(h.type)) return false;
       for (const part of tracked.get(h) || []) {
         if (lastHits.has(part.collider.handle)) return true;
         if (world.intersectionPair(playerCollider, part.collider)) return true;
