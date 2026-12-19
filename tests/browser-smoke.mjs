@@ -75,20 +75,33 @@ try {
 
   // Hex survival and Data Streams must load as different game modes, not just themes.
   const specialProfiles = {};
-  for (const level of ["hexagon-havoc", "royal-rumble-run", "final-floatdown", "neon-night-shift", "neon-run", "prism-path"]) {
+  for (const level of ["hexagon-havoc", "hexa-hop", "block-party-bay", "neon-night-shift", "laser-lab", "rainbow-rallyway", "slime-slide", "slime-summit", "seesaw-skyway", "tilt-tideway", "wall-wave", "bubble-trouble", "cloud-hop", "cannon-cove", "jump-jam-junction", "springboard-springs", "conveyor-canyon", "conveyor-crossing"]) {
     await page.goto(`http://127.0.0.1:4173/game.html?level=${level}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
     specialProfiles[level] = await page.evaluate(() => window.__BLOB_LEVEL_PROFILE);
   }
-  for (const level of ["hexagon-havoc", "royal-rumble-run", "final-floatdown"]) {
+  for (const level of ["hexagon-havoc", "hexa-hop", "block-party-bay"]) {
     if (specialProfiles[level].archetype !== "hex-survival" || specialProfiles[level].hexTileCount < 400) {
       throw new Error(`${level} did not build its disappearing hex tile floor.`);
     }
   }
-  for (const level of ["neon-night-shift", "neon-run", "prism-path"]) {
+  for (const level of ["neon-night-shift", "laser-lab", "rainbow-rallyway"]) {
     if (specialProfiles[level].archetype !== "data-streams" || specialProfiles[level].dataStreamGateCount !== 4) {
       throw new Error(`${level} did not build its moving data gates.`);
     }
+  }
+
+
+  const expectedArchetypes = {
+    "slime-slide":"slime-climb","slime-summit":"slime-climb",
+    "seesaw-skyway":"seesaw-scramble","tilt-tideway":"seesaw-scramble",
+    "wall-wave":"roll-out-survival","bubble-trouble":"roll-out-survival",
+    "cloud-hop":"tiptoe-trail","cannon-cove":"tiptoe-trail",
+    "jump-jam-junction":"bounce-party","springboard-springs":"bounce-party",
+    "conveyor-canyon":"conveyor-chaos","conveyor-crossing":"conveyor-chaos"
+  };
+  for (const [level, expected] of Object.entries(expectedArchetypes)) {
+    if (specialProfiles[level]?.archetype !== expected) throw new Error(`${level} did not load its ${expected} round archetype.`);
   }
 
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
