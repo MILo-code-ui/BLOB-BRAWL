@@ -692,3 +692,73 @@ footer{
   .timer-card{margin-left:0;text-align:left}
   .progress-card{flex-basis:100%}
 }
+
+
+/* Mobile gameplay controls: visible by viewport size, not device detection. */
+@media (max-width: 900px), (pointer: coarse) {
+  #game-shell { min-height: 100svh; }
+  #stage {
+    height: calc(100svh - 118px);
+    min-height: 470px;
+    max-height: 860px;
+    touch-action: pan-y;
+  }
+  #touch-controls {
+    display: flex !important;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom));
+    align-items: end;
+    gap: 10px;
+    z-index: 8;
+    pointer-events: none;
+  }
+  .touch-pad, .touch-actions { pointer-events: auto; }
+  .touch-pad { gap: 8px; }
+  .touch-pad > div { gap: 8px; }
+  #touch-controls button {
+    width: clamp(48px, 12vw, 66px);
+    height: clamp(48px, 12vw, 66px);
+    border-radius: 16px;
+    font-size: 19px;
+    border: 2px solid #c6e7ff88;
+    background: #101a38ed;
+    box-shadow: 0 5px 16px #02081788;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  #touch-controls .touch-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(54px, 1fr));
+    gap: 8px;
+  }
+  #touch-controls .touch-actions button {
+    width: clamp(56px, 14vw, 72px);
+    height: clamp(56px, 14vw, 72px);
+    border-radius: 18px;
+    font-size: 10px;
+    letter-spacing: .4px;
+  }
+  #controls-hint { display: none; }
+  #crosshair { display: none; }
+  #hud { top: 8px; left: 8px; right: 8px; gap: 5px; flex-wrap: wrap; }
+  .hud-card { min-width: 0; padding: 7px 9px; border-radius: 9px; }
+  .hud-card small { font-size: 7px; letter-spacing: .8px; }
+  .hud-card strong { font-size: 12px; }
+  .timer-card { margin-left: auto; }
+  .progress-card { max-width: 100%; }
+}
+@media (max-width: 520px) {
+  #topbar { min-height: 54px; }
+  #stage { height: calc(100svh - 100px); min-height: 440px; }
+  #touch-controls { inset-inline: 8px; }
+  #touch-controls button { width: 52px; height: 52px; }
+  #touch-controls .touch-actions { grid-template-columns: repeat(2, 58px); }
+  #touch-controls .touch-actions button { width: 58px; height: 58px; }
+  footer { display: none; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #stage { height: calc(100svh - 56px); min-height: 300px; }
+  #touch-controls { inset: auto 10px 8px; }
+  #touch-controls button { width: 44px; height: 44px; }
+  #touch-controls .touch-actions { display: flex; }
+  #touch-controls .touch-actions button { width: 50px; height: 50px; }
+}
