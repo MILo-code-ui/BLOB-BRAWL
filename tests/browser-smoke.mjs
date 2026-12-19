@@ -10,6 +10,19 @@ try {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
+  // The hub should expose the full course catalogue and working help panel.
+  await page.goto("http://127.0.0.1:4173/main-menu.html", { waitUntil: "domcontentloaded" });
+  await page.locator('[data-panel="levels"]').first().click();
+  await page.waitForSelector(".level-card");
+  const levelCount = await page.locator(".level-card").count();
+  if (levelCount !== 100) throw new Error(`Expected 100 level cards, found ${levelCount}.`);
+  await page.locator("#hub-dialog-close").click();
+  await page.locator("#how-to-play").click();
+  if (!(await page.locator("#hub-dialog-content").innerText()).includes("Grab objectives")) {
+    throw new Error("The help panel does not explain the grab action.");
+  }
+
+  // Verify Three.js + Rapier, movement, and action inputs in a real browser.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#stage canvas", { timeout: 45000 });
   await page.waitForFunction(
@@ -17,26 +30,31 @@ try {
     null,
     { timeout: 60000 }
   );
-  await page.waitForTimeout(1200);
-
+  await page.waitForTimeout(900);
   await page.keyboard.down("w");
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(900);
   await page.keyboard.up("w");
+  for (const key of ["Space", "Shift", "KeyF", "KeyE"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(120);
+  }
 
   const result = await page.evaluate(() => ({
     engine: document.querySelector("#engine-status")?.textContent || "",
     course: document.querySelector("#course-name")?.textContent || "",
     canvasWidth: document.querySelector("#stage canvas")?.width || 0,
     canvasHeight: document.querySelector("#stage canvas")?.height || 0,
-    progress: document.querySelector("#progress-label")?.textContent || "0%"
+    progress: document.querySelector("#progress-label")?.textContent || "0%",
+    mobileGrabButton: !!document.querySelector("#touch-grab")
   }));
 
   if (!result.engine.includes("RAPIER")) throw new Error("Rapier.js did not initialize.");
   if (!result.canvasWidth || !result.canvasHeight) throw new Error("Three.js did not create a rendered canvas.");
   if (Number.parseInt(result.progress, 10) <= 0) throw new Error("The player did not move when keyboard input was sent.");
+  if (!result.mobileGrabButton) throw new Error("The mobile grab button is missing.");
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
-  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify(result));
+  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, ...result }));
 } finally {
   await browser.close();
 }
