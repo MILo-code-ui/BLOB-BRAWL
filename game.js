@@ -118,7 +118,8 @@ for(const x of [-.36,.36]){
   foot.scale.set(1,.55,1.15); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
 
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:null,diving:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem("blobBrawlBest"))||null,diving:0};
+if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
 const keys=new Set();
 const clock=new THREE.Clock();
 const direction=new THREE.Vector3();
@@ -139,7 +140,7 @@ function updateTimer(){
 function finish(){
   state.finished=true;
   const score=state.elapsed;
-  if(state.best===null||score<state.best){state.best=score;bestLabel.textContent=score.toFixed(1)+"s";}
+  if(state.best===null||score<state.best){state.best=score;localStorage.setItem("blobBrawlBest",String(score));bestLabel.textContent=score.toFixed(1)+"s";}
   message.innerHTML="COURSE CLEARED!<small>Time: "+score.toFixed(1)+" seconds · Press R or Restart to race again</small>";
   message.hidden=false;
 }
@@ -168,6 +169,16 @@ renderer.domElement.addEventListener("pointermove",e=>{
 });
 renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 restartButton.addEventListener("click",reset);
+// Touch controls use the same input system as the keyboard.
+document.querySelectorAll("[data-key]").forEach(button=>{
+  const code=button.dataset.key;
+  const press=e=>{e.preventDefault();keys.add(code);button.classList.add("pressed");};
+  const release=e=>{e.preventDefault();keys.delete(code);button.classList.remove("pressed");};
+  button.addEventListener("pointerdown",press);button.addEventListener("pointerup",release);
+  button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
+});
+const bindAction=(id,action)=>{const el=document.querySelector(id);el.addEventListener("pointerdown",e=>{e.preventDefault();action();el.classList.add("pressed");});el.addEventListener("pointerup",()=>el.classList.remove("pressed"));el.addEventListener("pointercancel",()=>el.classList.remove("pressed"));};
+bindAction("#touch-jump",jump);bindAction("#touch-dive",dive);
 
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
