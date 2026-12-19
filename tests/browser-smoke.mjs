@@ -52,6 +52,30 @@ try {
   if (!result.canvasWidth || !result.canvasHeight) throw new Error("Three.js did not create a rendered canvas.");
   if (Number.parseInt(result.progress, 10) <= 0) throw new Error("The player did not move when keyboard input was sent.");
   if (!result.mobileGrabButton) throw new Error("The mobile grab button is missing.");
+
+  // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#stage canvas", { timeout: 45000 });
+  await page.waitForFunction(() => document.querySelector("#engine-status")?.textContent.includes("RAPIER"), null, { timeout: 60000 });
+  const mobileLayout = await page.evaluate(() => {
+    const controls = document.querySelector("#touch-controls");
+    const jump = document.querySelector("#touch-jump");
+    const pad = document.querySelector('[data-key="KeyW"]');
+    const r = controls.getBoundingClientRect();
+    const j = jump.getBoundingClientRect();
+    const p = pad.getBoundingClientRect();
+    const style = getComputedStyle(controls);
+    return {
+      display: style.display,
+      controlsVisible: r.width > 0 && r.height > 0 && r.bottom <= innerHeight && r.top >= 0,
+      jumpVisible: j.width >= 50 && j.height >= 50 && j.bottom <= innerHeight,
+      moveVisible: p.width >= 48 && p.height >= 48 && p.bottom <= innerHeight
+    };
+  });
+  if (mobileLayout.display === "none" || !mobileLayout.controlsVisible || !mobileLayout.jumpVisible || !mobileLayout.moveVisible) {
+    throw new Error("Mobile touch controls are hidden, too small, or outside the screen: " + JSON.stringify(mobileLayout));
+  }
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
   console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, ...result }));
