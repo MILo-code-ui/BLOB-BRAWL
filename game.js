@@ -102,44 +102,8 @@ box("right-rail",7.35,.18,-19,.12,.36,64,cyanMat,false);
 box("start-pad",0,.03,7,13,.35,5,pinkMat);
 box("finish-pad",0,.05,-46,13,.4,5,goldMat);
 
-// Each show has a signature gameplay mechanic.
-const lilyPads=[], movingBlocks=[], boostPads=[], bumpers=[];
-const mechanic=level.mechanic||"boost";
-const featureZ=[-9,-20,-31,-40];
-if(mechanic==="lily"||mechanic==="mixed"){
-  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
-    const x=[-4,0,4,0][i];
-    const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.55,.34,12),new THREE.MeshStandardMaterial({color:0x63f2bb,emissive:0x12694e,emissiveIntensity:1.1,roughness:.35}));
-    pad.position.set(x,.22,z);pad.castShadow=true;pad.receiveShadow=true;scene.add(pad);
-    const flower=new THREE.Mesh(new THREE.TorusGeometry(.72,.09,8,24),goldMat);flower.rotation.x=Math.PI/2;flower.position.set(x,.42,z);scene.add(flower);
-    lilyPads.push({mesh:pad,x,z,cooldown:0});
-  });
-}
-if(mechanic==="moving"||mechanic==="mixed"){
-  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
-    const group=new THREE.Group();group.position.set(0,.95,z);scene.add(group);
-    const block=new THREE.Mesh(new THREE.BoxGeometry(2.35,1.9,2.1),i%2?goldMat:cyanMat);block.castShadow=true;block.receiveShadow=true;group.add(block);
-    const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.42,.16,2.16),pinkMat);stripe.position.y=.35;group.add(stripe);
-    movingBlocks.push({group,z,phase:i*1.7,amplitude:3.9,speed:1.05+i*.12});
-  });
-}
-if(mechanic==="boost"||mechanic==="mixed"){
-  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
-    const x=[0,-3,3,0][i];
-    const pad=box("boost-pad",x,.08,z,2.5,.16,2.4,goldMat,false);
-    for(let n=-1;n<=1;n++)box("boost-chevron",x+n*.65,.18,z,.12,.06,1.1,cyanMat,false);
-    boostPads.push({mesh:pad,x,z,cooldown:0});
-  });
-}
-if(mechanic==="bumper"||mechanic==="mixed"){
-  featureZ.slice(0,mechanic==="mixed"?2:4).forEach((z,i)=>{
-    const x=[-3.8,3.8,-3.8,3.8][i];
-    const orb=new THREE.Mesh(new THREE.SphereGeometry(1.05,24,20),new THREE.MeshStandardMaterial({color:0xff8b65,emissive:0x8c2a20,emissiveIntensity:1.25,roughness:.3}));
-    orb.position.set(x,1,z);orb.castShadow=true;scene.add(orb);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.12,.09,8,28),goldMat);ring.position.copy(orb.position);ring.rotation.x=Math.PI/2;scene.add(ring);
-    bumpers.push({mesh:orb,x,z,cooldown:0});
-  });
-}
+// Course-specific recipes below provide the obstacle mechanics for each level.
+const lilyPads=[],movingBlocks=[],boostPads=[],bumpers=[];
 for(const x of [-4.7,4.7]){
   box("gate-post",x,2.1,-46,.35,4.2,.45,cyanMat);
 }
@@ -147,27 +111,8 @@ box("gate-top",0,4.1,-46,9.8,.35,.45,cyanMat);
 const gateGlow = new THREE.PointLight(0x53f4ff, 35, 15);
 gateGlow.position.set(0,3,-46); scene.add(gateGlow);
 
-// Raised stepping blocks and a few low hurdles.
-for(let i=0;i<level.hurdles.length;i++){
-  const z=level.hurdles[i];
-  const lane=level.hurdleLanes?.[i]??0;
-  const width=lane===0?7.2:5.4;
-  box("hurdle",lane,.36,z,width,.52,.34,i%2?pinkMat:platformMat,false);
-  for(const x of [lane-width/2-.35,lane+width/2+.35]) cylinder(x,.42,z,.27,.27,.84,cyanMat,12);
-  // Lane markers make each course's route readable at a glance.
-  box("hurdle-arrow",lane,.68,z,.7,.08,.42,goldMat,false);
-}
-// Rotating sweepers: the player must jump or time a run through.
+// Shared hurdle and sweeper rows removed: each level uses its own signature hazards.
 const sweepers=[];
-for(let i=0;i<level.sweepers.length;i++){
-  const z=level.sweepers[i];
-  const pivot=new THREE.Group(); pivot.position.set(0,.85,z); scene.add(pivot);
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(10.2,.22,.38),pinkMat);
-  beam.castShadow=true; beam.receiveShadow=true; pivot.add(beam);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.58,24),goldMat);
-  hub.rotation.x=Math.PI/2; pivot.add(hub);
-  sweepers.push({pivot,speed:(i%2===1?-1.25:1.05)*level.speed});
-}
 
 // Every course gets its own large 3D landmark set and silhouette.
 const signatureGroup=new THREE.Group();scene.add(signatureGroup);
@@ -473,31 +418,7 @@ function animate(){
       if(hit&&state.hitCooldown===0){state.x+=Math.sign(state.x-h.x||1)*1.6;state.z+=.85;state.vy=Math.max(state.vy,3.5);state.grounded=false;state.hitCooldown=.55;}
     }
 
-    // Solid hurdle bars: jump over them or they push the player back.
-    for(let i=0;i<hurdleZones.length;i++){
-      const z=hurdleZones[i], lane=level.hurdleLanes?.[i]??0;
-      const width=lane===0?7.2:5.4;
-      const overlapsBar=Math.abs(state.z-z)<.48 && Math.abs(state.x-lane)<(width/2+.45);
-      if(overlapsBar && state.y<.82){
-        state.z=z+.52;
-        state.vy=Math.max(state.vy,1.2);
-        state.grounded=false;
-      }
-    }
-    // Sweeper beams knock the blob back if caught at ground level.
-    for(const s of sweepers){
-      const a=s.pivot.rotation.y;
-      const dx=Math.sin(a)*5.2,dz=Math.cos(a)*5.2;
-      const px=state.x, pz=state.z-s.pivot.position.z;
-      const cross=Math.abs(px*dz-pz*dx)/5.2;
-      const along=(px*dx+pz*dz)/5.2;
-      if(cross<.68&&Math.abs(along)<5.4&&state.y<.9){
-        state.x+=Math.sign(px-dx*.1||1)*.2;
-        state.z+=.42;
-        state.vy=Math.max(state.vy,1.5);
-        state.grounded=false;
-      }
-    }
+    // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
     player.position.set(state.x,state.y,state.z);
     body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
     if(state.started)state.elapsed+=dt;
