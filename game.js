@@ -269,6 +269,22 @@ if(customLevelData){
 box("start-pad",routeCenterAt(7),.03,7,route.width,.35,5,pinkMat);
 box("finish-pad",routeCenterAt(-46),.05,-46,route.width,.4,5,goldMat);
 
+// Molten underworld and three avoidable lava pools are present in every main course.
+const lavaOceanMat=new THREE.MeshStandardMaterial({color:0x7b210d,emissive:0xff3b08,emissiveIntensity:1.15,roughness:.32,metalness:.05});
+const lavaOcean=new THREE.Mesh(new THREE.PlaneGeometry(76,86),lavaOceanMat);
+lavaOcean.rotation.x=-Math.PI/2;lavaOcean.position.set(0,-2.55,-18);scene.add(lavaOcean);
+const lavaGlowMat=new THREE.MeshStandardMaterial({color:0xff8a25,emissive:0xff3d00,emissiveIntensity:2.2,roughness:.25});
+const lavaBubbleGeo=new THREE.SphereGeometry(.22,10,8);
+const lavaPatches=[];
+for(let i=0;i<3;i++){
+ const z=[-13,-27,-39][i],side=i%2===0?-1:1,x=routeCenterAt(z)+side*route.width*.29;
+ const pool=new THREE.Mesh(new THREE.CylinderGeometry(1.18,1.35,.1,20),lavaOceanMat);pool.position.set(x,.025,z);scene.add(pool);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(1.2,.12,8,24),goldMat);rim.rotation.x=Math.PI/2;rim.position.set(x,.105,z);scene.add(rim);
+ const bubbles=[];
+ for(let j=0;j<3;j++){const bubble=new THREE.Mesh(lavaBubbleGeo,lavaGlowMat);bubble.position.set(x+(j-1)*.42,.12,z+Math.sin(j*2)*.35);scene.add(bubble);bubbles.push(bubble);}
+ lavaPatches.push({x,z,radius:1.18,pool,rim,bubbles,phase:i*1.7});
+}
+
 
 /* DISTINCT COURSE ARCHITECTURE
    The playable floor stays safe while each course gets a genuinely different
