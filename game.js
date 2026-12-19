@@ -83,11 +83,13 @@ scene.fog.color.set(level.sky);
 
 const mat = (color, roughness=0.65, metalness=0) => new THREE.MeshStandardMaterial({color, roughness, metalness});
 const floorMat = mat(level.floor);
-const platformMat = mat(0x536ba8);
+const platformMat = mat(level.sky,.48,.08);
 const darkMat = mat(0x202b55);
 const cyanMat = new THREE.MeshStandardMaterial({color:0x54f4ff, emissive:0x087caa, emissiveIntensity:2, metalness:.2, roughness:.25});
 const pinkMat = new THREE.MeshStandardMaterial({color:0xff4c9a, emissive:0x8c1551, emissiveIntensity:1.3, roughness:.3});
 const goldMat = new THREE.MeshStandardMaterial({color:0xffd66e, emissive:0x9c5c10, emissiveIntensity:1.2, roughness:.3});
+const routeEdgeMat=new THREE.MeshStandardMaterial({color:level.sky,emissive:level.sky,emissiveIntensity:.18,roughness:.55});
+const routeEdgeAlt=mat(level.floor,.45,.12);
 
 // Reuse identical obstacle geometry instead of rebuilding it for every bar.
 const boxGeometryCache=new Map(), cylinderGeometryCache=new Map();
@@ -114,7 +116,7 @@ if(customLevelData){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
   const segment=box("route-segment",cx,-.29,(z+nz)/2,route.width,.58,3.55,i%2?platformMat:floorMat);segment.rotation.y=angle;
   for(const side of [-1,1]){
-   const rail=box("route-edge",cx+Math.cos(angle)*side*(route.width/2-.08),.13,(z+nz)/2-Math.sin(angle)*side*(route.width/2-.08),.16,.26,3.55,side<0?cyanMat:pinkMat,false);rail.rotation.y=angle;
+   const rail=box("route-edge",cx+Math.cos(angle)*side*(route.width/2-.08),.13,(z+nz)/2-Math.sin(angle)*side*(route.width/2-.08),.16,.26,3.55,side<0?routeEdgeMat:routeEdgeAlt,false);rail.rotation.y=angle;
   }
   if(i%2===0){const stripe=box("route-marking",cx,.012,(z+nz)/2,route.width*.82,.035,.09,mat(i%4?0x7189bd:0xa1aee0),false);stripe.rotation.y=angle;}
  }
