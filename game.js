@@ -981,6 +981,50 @@ function reset(){
   message.hidden=true;hud.hidden=false;
   updateTimer();
 }
+function pointSegmentDistance(px,py,ax,ay,bx,by){
+ const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+ const u=len?THREE.MathUtils.clamp(((px-ax)*dx+(py-ay)*dy)/len,0,1):0;
+ return Math.hypot(px-(ax+u*dx),py-(ay+u*dy));
+}
+function hazardBoxHit(cx,cz,hx,hz,bottom,top,angle=0){
+ const playerBottom=state.y+.12,playerTop=state.y+1.48;
+ if(playerTop<bottom||playerBottom>top)return false;
+ const dx=state.x-cx,dz=state.z-cz,c=Math.cos(angle),sn=Math.sin(angle);
+ const lx=c*dx+sn*dz,lz=-sn*dx+c*dz;
+ return Math.abs(lx)<hx+.43&&Math.abs(lz)<hz+.43;
+}
+function hazardCircleHit(cx,cy,cz,r){
+ const playerCenterY=state.y+.82;
+ return Math.hypot(state.x-cx,playerCenterY-cy,(state.z-cz)*1.15)<r+.48;
+}
+function hazardCollision(h,t,g){
+ const y=g.position.y,py=state.y;
+ if(h.type==="pendulum"){
+  const angle=g.rotation.z,bx=h.x+Math.sin(angle)*2.35,by=y-Math.cos(angle)*2.35;
+  return Math.abs(state.z-h.z)<.72&&hazardCircleHit(bx,by,h.z,.72);
+ }
+ if(h.type==="spinner")return hazardBoxHit(h.x,h.z,3.5,.24,y-.16,y+.16,g.rotation.y);
+ if(h.type==="fan"){
+  if(Math.abs(state.z-h.z)>.48)return false;
+  const a=h.blades.rotation.z,px=state.x,pyc=py+.82;
+  for(let i=0;i<4;i++){const angle=a+i*Math.PI/2,dx=Math.cos(angle)*1.55,dy=Math.sin(angle)*1.55;if(pointSegmentDistance(px,pyc,-dx,-dy,dx,dy)<.48)return true;}
+  return false;
+ }
+ if(h.type==="laser")return hazardBoxHit(h.x,h.z,5,.11,y-.12,y+.12);
+ if(h.type==="wave")return hazardBoxHit(h.x,h.z,5.5,.28,y+h.wave.position.y-.6,y+h.wave.position.y+.6);
+ if(h.type==="crusher")return hazardBoxHit(h.x,h.z,1.5,1.25,y+h.block.position.y-1.1,y+h.block.position.y+1.1);
+ if(h.type==="falling")return hazardBoxHit(h.x,h.z,1.1,1.1,y+h.rock.position.y-1.1,y+h.rock.position.y+1.1);
+ if(h.type==="piston")return hazardBoxHit(h.x,h.z,1.1,1.1,y+h.piston.position.y-.75,y+h.piston.position.y+.75);
+ if(h.type==="gate")return hazardBoxHit(h.x,h.z,2.5,.28,g.position.y-1.4,g.position.y+1.4);
+ if(h.type==="door"){
+  const gap=Math.abs(h.left.position.x);
+  return hazardBoxHit(h.x-gap,h.z,1.2,.28,y-1.4,y+1.4)||hazardBoxHit(h.x+gap,h.z,1.2,.28,y-1.4,y+1.4);
+ }
+ if(h.type==="orbit")return hazardCircleHit(h.x+h.orb.position.x,y,h.z,.85);
+ if(h.type==="zigzag")return hazardBoxHit(h.x,h.z,.6,2.5,y-1.1,y+1.1);
+ if(h.type==="seesaw")return hazardBoxHit(h.x,h.z,3,1.1,y-.2,y+.2);
+ return false;
+}
 function updateTimer(){
   const t=state.elapsed;
   const m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);
