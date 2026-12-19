@@ -61,3 +61,10 @@ Forty more original courses bring the main level select to 100 stages. They take
 The new set includes Whirly Walkway, Tilt Tideway, Doorway Dash, Fruit Fall Frenzy, Hexagon Havoc, Jump Jam Junction, Rollaway Ridges, Block Party Bay, Slime Summit, Tailwind Tag, Hoop Harbor, Ski Slope Sprint, Airtime Archipelago, Hoverboard Harbor, Track Trickery, Pipe Dream Plaza, Cloudy Causeway, Seesaw Skyway, Swinging Safari, Puzzle Passage, Cannonball Circus, Punchy Promenade, Bubble Bayou, Conveyor Crossing, Seaside Scramble, Starlight Stumble, Windy Window Walk, Cobweb Crossing, Frosty Fan Fair, Lava Lane Legs, Neon Night Shift, Royal Rumble Run, Marble Mountain, Springboard Springs, Shifting Shores, Piston Playground, Rainbow Rallyway, Midnight Maze, Cloudburst Climb and Final Floatdown.
 
 Each new stage has its own sky/floor palette, route profile, physics tuning, objective and obstacle recipe. The courses are original adaptations of broad obstacle-game ideas, not copies of Fall Guys levels or assets.
+
+
+## Visual, lava and collision upgrade
+
+The main courses now include an animated molten underworld beneath the route, three avoidable lava pools per course, bubbling lava details, and a small time penalty with a knockback bounce when a player touches a pool. Falling below the route returns the player to the start.
+
+Every course also receives a themed gateway sequence and a lightweight ambient particle field. Obstacle collision now uses shape-aware checks for rotating beams, fan blades, pendulums, doors, moving blocks, lasers, waves and other hazards rather than one broad rectangular test. These are source-level improvements; gameplay still needs a browser playtest across different devices.
