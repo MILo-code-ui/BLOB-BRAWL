@@ -1125,6 +1125,15 @@ function animate(){
     state.dash=Math.max(0,state.dash-dt);
     state.dashCooldown=Math.max(0,state.dashCooldown-dt);
     state.hitCooldown=Math.max(0,state.hitCooldown-dt);
+    for(const lava of lavaPatches){
+      const pulse=1+Math.sin(now*3+lava.phase)*.09;
+      lava.pool.scale.set(pulse,1,pulse);lava.rim.rotation.z=now*.18+lava.phase;
+      lava.bubbles.forEach((b,i)=>{b.position.y=.12+Math.max(0,Math.sin(now*3.2+i*2+lava.phase))*.34;b.scale.setScalar(.7+Math.max(0,Math.sin(now*2.4+i+lava.phase))*.55);});
+      if(state.hitCooldown===0&&state.y<.72&&Math.hypot(state.x-lava.x,state.z-lava.z)<lava.radius+.42){
+        const dx=state.x-lava.x,dz=state.z-lava.z,len=Math.hypot(dx,dz)||1;
+        state.x+=dx/len*1.05;state.z+=.65;state.vy=12.4;state.grounded=false;state.hitCooldown=1.05;state.elapsed+=2.5;
+      }
+    }
     for(const p of lilyPads){
       p.cooldown=Math.max(0,p.cooldown-dt);
       if(p.cooldown===0&&Math.hypot(state.x-p.x,state.z-p.z)<1.35&&state.y<.65){
@@ -1227,7 +1236,7 @@ function animate(){
     if(state.started)state.elapsed+=dt;
     hudAccumulator+=dt;
     if(hudAccumulator>=.1){updateTimer();hudAccumulator=0;}
-    if(state.z>13||state.y<-8){reset();}
+    if(state.z>13||state.y<-2.2){reset();}
   }
   const followYaw=cameraYaw;
   cameraBehind.set(Math.sin(followYaw)*9.2,5.1+cameraPitch*4,Math.cos(followYaw)*9.2);
