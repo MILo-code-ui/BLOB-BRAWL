@@ -675,3 +675,20 @@ footer{
 #touch-controls .touch-actions button{font-weight:900;letter-spacing:.3px;box-shadow:0 5px 16px #0005}
 #touch-controls #touch-dash{border-color:#ffe08a;background:linear-gradient(145deg,#ffe08a,#ff9b5e);color:#2b1c32}
 #touch-controls #touch-dash:active{transform:scale(.94)}
+
+
+/* Compact action layout for narrow phones. */
+@media(max-width:520px){
+  #touch-controls{inset:auto 8px 9px;gap:8px}
+  .touch-pad,.touch-actions{gap:5px}
+  #touch-controls button{width:40px;height:40px;border-radius:12px}
+  .touch-pad>div{gap:5px}
+  .touch-actions{gap:5px}
+  #touch-controls .touch-actions button{width:46px;height:46px;font-size:8px}
+  #controls-hint{max-width:calc(100% - 18px);white-space:normal;text-align:center;line-height:1.6;bottom:118px;font-size:9px}
+  #hud{top:8px;left:8px;right:8px;gap:5px;flex-wrap:wrap}
+  .hud-card{min-width:0;padding:7px 8px;flex:1}
+  .hud-card strong{font-size:12px}
+  .timer-card{margin-left:0;text-align:left}
+  .progress-card{flex-basis:100%}
+}
