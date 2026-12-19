@@ -189,7 +189,7 @@ for(const x of [-.36,.36]){
 }
 
 const bestKey="blobBrawlBest:"+requestedLevel;
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -202,7 +202,7 @@ let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY
 
 function reset(){
   state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;
-  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.boost=0;state.hitCooldown=0;
+  state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
   player.position.set(0,0,7);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
   updateTimer();
@@ -231,11 +231,17 @@ function dive(){
   if(state.grounded||state.finished||state.diving>0)return;
   state.diving=.42;state.vy=Math.min(state.vy,-2.5);state.started=true;
 }
+function dash(){
+  if(state.finished||state.dashCooldown>0)return;
+  state.dash=.34;state.dashCooldown=2.2;state.started=true;
+  if(state.grounded)state.vy=1.4;
+}
 window.addEventListener("keydown",e=>{
   if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();
   keys.add(e.code);
   if(e.code==="Space"&&!e.repeat)jump();
   if(e.code==="ShiftLeft"||e.code==="ShiftRight")dive();
+  if(e.code==="KeyE"&&!e.repeat)dash();
   if(e.code==="KeyR")reset();
 });
 window.addEventListener("keyup",e=>keys.delete(e.code));
@@ -258,7 +264,7 @@ document.querySelectorAll("[data-key]").forEach(button=>{
   button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
 });
 const bindAction=(id,action)=>{const el=document.querySelector(id);el.addEventListener("pointerdown",e=>{e.preventDefault();action();el.classList.add("pressed");});el.addEventListener("pointerup",()=>el.classList.remove("pressed"));el.addEventListener("pointercancel",()=>el.classList.remove("pressed"));};
-bindAction("#touch-jump",jump);bindAction("#touch-dive",dive);
+bindAction("#touch-jump",jump);bindAction("#touch-dive",dive);bindAction("#touch-dash",dash);
 
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
@@ -280,7 +286,7 @@ function animate(){
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);
-      const speed=state.diving>0?13:(state.boost>0?15.5:7.2);
+      const speed=state.dash>0?19:(state.diving>0?13:(state.boost>0?15.5:7.2));
       state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
@@ -290,6 +296,8 @@ function animate(){
     if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.boost=Math.max(0,state.boost-dt);
+    state.dash=Math.max(0,state.dash-dt);
+    state.dashCooldown=Math.max(0,state.dashCooldown-dt);
     state.hitCooldown=Math.max(0,state.hitCooldown-dt);
     for(const p of lilyPads){
       p.cooldown=Math.max(0,p.cooldown-dt);
