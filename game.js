@@ -504,7 +504,8 @@ if(extraStyle){
    else {const pad=new THREE.Mesh(new THREE.CylinderGeometry(extraStyle==="lily"?1.5:1.05,extraStyle==="lily"?1.7:1.1,.38,extraStyle==="lily"?16:8),i%2?railMat:baseMat);pad.position.set(x,.25,z);courseArt.add(pad);if(extraStyle==="lily")artRing(x,.48,z,1.1,railMat);}
   }
  }
- if(extraStyle==="track"||extraStyle==="disco"||extraStyle==="laser"){
+ if(extraStyle==="vertical"){for(let i=0;i<12;i++){const z=-i*3.8;const x=Math.sin(i*1.25)*4;artBox(x-2.3,2.5,z,.28,5,.28,baseMat);artBox(x+2.3,2.5,z,.28,5,.28,railMat);artRing(x,4.9,z,1.25,railMat);}}
+  if(extraStyle==="track"||extraStyle==="disco"||extraStyle==="laser"){
   for(let i=0;i<12;i++){const z=-i*4;for(const x of [-4.2,0,4.2])artBox(x,.05,z,.12,.1,3.4,i%2?railMat:baseMat);if(extraStyle!=="track")artRing(0,2.3,z,2.1,railMat);}
  }
  if(extraStyle==="wall"||extraStyle==="tower"||extraStyle==="robo"){
@@ -545,7 +546,7 @@ const addHazard=(type,x,z,opts={})=>{
   if(type==="piston"){data.piston=makeBox(0,0,0,2.2,1.5,2.2,pinkMat);}
   if(type==="wave"){data.wave=makeBox(0,0,0,11,1.2,.55,cyanMat);}
   if(type==="platform"){data.platform=makeBox(0,0,0,3.2,.35,3.2,goldMat);}
-   if(type==="lift"){data.lift=makeBox(0,0,0,3.5,.42,3.5,cyanMat);data.baseY=opts.y??.45;data.range=opts.range??1.65;data.lastY=data.baseY;g.position.y=data.baseY;}
+   if(type==="lift"){data.lift=makeBox(0,0,0,3.5,.42,3.5,cyanMat);data.baseY=opts.y??1.15;data.range=opts.range??.95;data.lastY=data.baseY;g.position.y=data.baseY;}
   if(type==="cloud"){data.cloud=new THREE.Group();g.add(data.cloud);for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.72,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((i-2)*.58,0,Math.abs(i-2)*.12);data.cloud.add(puff);}}
   specialHazards.push(data);return data;
 };
