@@ -3,78 +3,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090d1d">
-  <meta name="description" content="Choose your next BLOB BRAWL adventure.">
-  <title>BLOB BRAWL — Main Menu</title>
+  <meta name="theme-color" content="#10172e">
+  <meta name="description" content="BLOB BRAWL — jump into the wobble-filled arena.">
+  <title>BLOB BRAWL — Play Hub</title>
   <link rel="stylesheet" href="./style.css">
 </head>
-<body class="menu-body">
-  <main class="menu-shell">
-    <header class="menu-topbar">
-      <a class="brand menu-brand" href="./">BLOB<span>BRAWL</span></a>
-      <div class="menu-player"><span class="player-avatar">B</span><span>GUEST PLAYER</span><span class="guest-tag">GUEST</span></div>
+<body class="menu-body hub-body">
+  <main class="hub-shell">
+    <header class="hub-topbar">
+      <a class="hub-logo" href="./" aria-label="Blob Brawl home">BLOB<span>BRAWL</span><i>™</i></a>
+      <nav class="hub-nav" aria-label="Main navigation">
+        <a class="hub-nav-active" href="./main-menu.html">PLAY</a>
+        <button data-panel="locker">LOCKER</button>
+        <button data-panel="shop">SHOP</button>
+        <button data-panel="party">PARTY</button>
+      </nav>
+      <div class="hub-account">
+        <div class="hub-currency"><span class="coin-icon">✦</span><b>0</b><small>GUEST</small></div>
+        <div class="hub-profile"><span class="hub-avatar">B</span><span><b>GUEST PLAYER</b><small>ROOKIE</small></span><span class="profile-chevron">⌄</span></div>
+      </div>
     </header>
 
-    <section class="menu-hero">
-      <div class="menu-copy">
-        <p class="menu-eyebrow"><span class="live-dot"></span> THE ARENA IS WAITING</p>
-        <h1>READY.<br><span>SET.</span><br>WOBBLE!</h1>
-        <p class="menu-description">Run, jump, dodge, and wobble your way through ridiculous obstacle courses. Can you reach the finish?</p>
-        <a class="menu-play-button" href="./game.html"><span class="play-icon">▶</span><span><strong>PLAY NOW</strong><small>Jump into solo practice</small></span><b>→</b></a>
-        <p class="menu-version">BUILD 0.1.0 <span>•</span> FIRST PLAYABLE SEASON</p>
+    <section class="hub-hero">
+      <div class="hub-hero-copy">
+        <div class="season-chip"><span class="season-live"></span> SEASON 01 <b>·</b> THE GREAT WOBBLE</div>
+        <p class="hub-kicker">THE ARENA IS OPEN</p>
+        <h1>READY.<br><em>SET.</em><br>WOBBLE!</h1>
+        <p class="hub-lede">Big jumps. Wild courses. One tiny blob with a huge dream. Make your move!</p>
+        <a class="hub-queue-button" href="./game.html"><span class="queue-play">▶</span><span><b>PLAY</b><small>SOLO PRACTICE · NEON RUN</small></span><strong>→</strong></a>
+        <div class="hub-hero-meta"><span><i></i> 1 MODE PLAYABLE</span><span>BUILD 0.1.0</span></div>
       </div>
-      <div class="menu-character" aria-label="A mint-green blob character">
-        <div class="menu-orbit orbit-one"></div><div class="menu-orbit orbit-two"></div>
-        <div class="menu-platform"></div>
-        <div class="menu-blob">
-          <i class="menu-eye eye-one"></i><i class="menu-eye eye-two"></i>
-          <i class="menu-cheek cheek-one"></i><i class="menu-cheek cheek-two"></i>
-          <i class="menu-mouth"></i>
+      <div class="hub-stage-art" aria-label="Bouncy mint blob mascot on a floating arena">
+        <div class="stage-sun"></div><div class="stage-orbit stage-orbit-a"></div><div class="stage-orbit stage-orbit-b"></div>
+        <div class="stage-cloud cloud-a"></div><div class="stage-cloud cloud-b"></div>
+        <div class="stage-hoop hoop-a"></div><div class="stage-hoop hoop-b"></div>
+        <div class="stage-platform platform-back"></div><div class="stage-platform platform-front"></div>
+        <div class="stage-mascot"><span class="mascot-eye eye-a"></span><span class="mascot-eye eye-b"></span><span class="mascot-cheek cheek-a"></span><span class="mascot-cheek cheek-b"></span><span class="mascot-smile"></span><span class="mascot-shine"></span></div>
+        <span class="stage-spark spark-1">✦</span><span class="stage-spark spark-2">✧</span><span class="stage-spark spark-3">✦</span>
+        <div class="stage-caption">MEET YOUR NEXT CHAMPION</div>
+      </div>
+      <div class="hero-side-note"><span>01</span><i></i><span>NEON RUN</span></div>
+    </section>
+
+    <section class="hub-content">
+      <div class="hub-main-column">
+        <div class="hub-section-title"><div><p>CHOOSE YOUR CHAOS</p><h2>SHOW SELECT</h2></div><span class="hub-section-count">01 / 03 AVAILABLE</span></div>
+        <div class="show-grid">
+          <a class="show-tile show-featured" href="./game.html">
+            <div class="show-art art-neon"><span class="art-label">FEATURED</span><div class="mini-track"><i></i><i></i><i></i></div><div class="mini-runner"></div><span class="art-big-number">01</span></div>
+            <div class="show-tile-info"><div><h3>NEON RUN</h3><p>Learn the ropes. Beat your best time.</p></div><span class="tile-arrow">↗</span></div>
+            <div class="show-tile-bottom"><span class="mode-online-dot"></span> SOLO PRACTICE <b>PLAY NOW</b></div>
+          </a>
+          <article class="show-tile show-unavailable">
+            <div class="show-art art-party"><span class="art-label">MULTIPLAYER</span><div class="party-mascot p-one"></div><div class="party-mascot p-two"></div><div class="party-mascot p-three"></div><span class="art-big-number">02</span></div>
+            <div class="show-tile-info"><div><h3>PARTY PARADE</h3><p>Race together. Reach the final.</p></div><span class="tile-arrow">⌁</span></div>
+            <div class="show-tile-bottom"><span class="mode-lock">◆</span> ONLINE SHOW <b>COMING SOON</b></div>
+          </article>
+          <article class="show-tile show-unavailable">
+            <div class="show-art art-survival"><span class="art-label">SURVIVAL</span><div class="spin-ring"></div><div class="spin-beam"></div><div class="survivor"></div><span class="art-big-number">03</span></div>
+            <div class="show-tile-info"><div><h3>WOBBLE OUT</h3><p>Keep your balance. Stay in the game.</p></div><span class="tile-arrow">⌁</span></div>
+            <div class="show-tile-bottom"><span class="mode-lock">◆</span> LAST BLOB STANDING <b>COMING SOON</b></div>
+          </article>
         </div>
-        <span class="menu-star star-a">✦</span><span class="menu-star star-b">✧</span><span class="menu-star star-c">✦</span>
-        <div class="character-label">YOUR NEXT CHAMPION</div>
+
+        <div class="hub-lower-grid">
+          <article class="hub-news-card">
+            <div class="hub-section-title compact"><div><p>FROM THE ARENA</p><h2>WHAT'S NEW</h2></div><span class="news-tag">DEV UPDATE</span></div>
+            <div class="news-content"><div class="news-graphic"><span>✦</span><b>01</b></div><div><h3>WELCOME TO BLOB BRAWL</h3><p>Our first course is live. Jump in, dodge the bars, and set a personal best!</p><small>THE GREAT WOBBLE · BUILD 0.1.0</small></div></div>
+          </article>
+          <article class="hub-challenges">
+            <div class="hub-section-title compact"><div><p>YOUR NEXT GOAL</p><h2>QUICK CHALLENGES</h2></div><span class="challenge-refresh">DAILY</span></div>
+            <div class="challenge-row"><span class="challenge-icon">🏁</span><div><b>FINISH THE COURSE</b><small>Complete Neon Run once</small><div class="challenge-track"><i style="width:0%"></i></div></div><strong>0/1</strong></div>
+            <div class="challenge-row"><span class="challenge-icon">⚡</span><div><b>GET MOVING</b><small>Try a jump and a dive</small><div class="challenge-track"><i style="width:0%"></i></div></div><strong>0/2</strong></div>
+            <p class="challenge-footnote">Challenge tracking and rewards are coming in a future update.</p>
+          </article>
+        </div>
       </div>
+      <aside class="hub-side-column">
+        <div class="profile-card">
+          <div class="profile-card-top"><span>YOUR BLOB</span><span class="profile-level">LVL 01</span></div>
+          <div class="profile-mascot"><div class="profile-blob"><i></i><i></i><b></b></div><span class="profile-star">✦</span></div>
+          <h3>THE ROOKIE</h3><p>Every champion starts somewhere.</p>
+          <div class="profile-xp"><div><span>EXPERIENCE</span><b>0 / 100 XP</b></div><i><span></span></i></div>
+          <button class="outline-hub-button" data-panel="locker">CUSTOMIZE BLOB <span>↗</span></button>
+        </div>
+        <div class="hub-shortcuts">
+          <p>NEED A HAND?</p>
+          <button id="how-to-play"><span>⌨</span><b>HOW TO PLAY</b><i>→</i></button>
+          <button data-panel="settings"><span>⚙</span><b>SETTINGS</b><i>→</i></button>
+        </div>
+        <div class="hub-tip"><span>✦ TIP OF THE DAY</span><p>Time your jumps to sail over the neon hurdles. Keep moving!</p></div>
+      </aside>
     </section>
 
-    <section class="mode-section">
-      <div class="section-heading"><div><p class="menu-eyebrow">PICK YOUR ADVENTURE</p><h2>GAME MODES</h2></div><span class="mode-count">01 AVAILABLE</span></div>
-      <div class="mode-grid">
-        <a class="mode-card mode-available" href="./game.html">
-          <div class="mode-art practice-art"><span class="art-flag">★</span><span class="art-platform platform-a"></span><span class="art-platform platform-b"></span><span class="art-blob"></span></div>
-          <div class="mode-info"><div><h3>SOLO PRACTICE</h3><p>Learn the course. Beat your best time.</p></div><span class="mode-arrow">↗</span></div>
-          <span class="mode-status available-status">AVAILABLE NOW</span>
-        </a>
-        <article class="mode-card mode-locked">
-          <div class="mode-art party-art"><span class="party-blob blob-pink"></span><span class="party-blob blob-blue"></span><span class="party-blob blob-yellow"></span><span class="party-spark">✦</span></div>
-          <div class="mode-info"><div><h3>PARTY SHOW</h3><p>Race against other players online.</p></div><span class="mode-arrow">⌁</span></div>
-          <span class="mode-status soon-status">COMING SOON</span>
-        </article>
-        <article class="mode-card mode-locked">
-          <div class="mode-art survival-art"><span class="survival-ring"></span><span class="survival-bar"></span><span class="survival-blob"></span></div>
-          <div class="mode-info"><div><h3>LAST BLOB STANDING</h3><p>Stay on the platform as it gets wild.</p></div><span class="mode-arrow">⌁</span></div>
-          <span class="mode-status soon-status">COMING SOON</span>
-        </article>
-      </div>
-    </section>
-
-    <footer class="menu-footer"><span>© BLOB BRAWL <b>•</b> WOBBLE YOUR WAY TO VICTORY</span><button id="how-to-play" type="button">HOW TO PLAY</button><a href="./">SIGN OUT</a></footer>
+    <footer class="hub-footer"><span>© BLOB BRAWL <b>•</b> WOBBLE YOUR WAY TO VICTORY</span><span>MADE FOR THE LOVE OF THE GAME</span><a href="./">SIGN OUT ↗</a></footer>
   </main>
 
-  <dialog class="help-dialog" id="help-dialog">
-    <button class="dialog-close" id="close-help" aria-label="Close" type="button">×</button>
-    <p class="menu-eyebrow">QUICK START GUIDE</p><h2>HOW TO PLAY</h2>
-    <div class="help-row"><kbd>W A S D</kbd><span>Move your blob</span></div>
-    <div class="help-row"><kbd>SPACE</kbd><span>Jump over obstacles</span></div>
-    <div class="help-row"><kbd>SHIFT</kbd><span>Dive while airborne</span></div>
-    <div class="help-row"><kbd>R</kbd><span>Restart the course</span></div>
-    <p class="help-note">On touchscreens, use the on-screen buttons. Reach the glowing finish gate to complete Neon Run!</p>
-    <a class="dialog-play" href="./game.html">LET'S PLAY →</a>
+  <dialog class="hub-dialog" id="hub-dialog">
+    <button class="hub-dialog-close" id="hub-dialog-close" aria-label="Close">×</button>
+    <p class="hub-dialog-kicker" id="hub-dialog-kicker">BLOB BRAWL</p><h2 id="hub-dialog-title">HOW TO PLAY</h2>
+    <div id="hub-dialog-content">
+      <div class="hub-help-row"><kbd>W A S D</kbd><span>Move your blob</span></div>
+      <div class="hub-help-row"><kbd>SPACE</kbd><span>Jump over obstacles</span></div>
+      <div class="hub-help-row"><kbd>SHIFT</kbd><span>Dive while airborne</span></div>
+      <div class="hub-help-row"><kbd>R</kbd><span>Restart the course</span></div>
+      <p class="hub-dialog-note">On touchscreens, use the on-screen buttons. Reach the glowing finish gate to complete Neon Run!</p>
+      <a class="hub-dialog-play" href="./game.html">LET'S PLAY →</a>
+    </div>
   </dialog>
   <script>
-    const help = document.querySelector("#help-dialog");
-    document.querySelector("#how-to-play").addEventListener("click", () => help.showModal());
-    document.querySelector("#close-help").addEventListener("click", () => help.close());
-    help.addEventListener("click", event => { if (event.target === help) help.close(); });
+    const dialog = document.querySelector("#hub-dialog");
+    const title = document.querySelector("#hub-dialog-title");
+    const kicker = document.querySelector("#hub-dialog-kicker");
+    const content = document.querySelector("#hub-dialog-content");
+    const defaultHelp = content.innerHTML;
+    const panels = {
+      locker: ["YOUR LOCKER", "THE ROOKIE LOOK", "<p class='hub-dialog-note'>Your blob's first look is ready. More colors, costumes, patterns, and celebrations will arrive as the game grows.</p><div class='coming-panel'>✦ &nbsp; COSMETICS ARE IN DEVELOPMENT</div>"],
+      shop: ["BLOB BRAWL SHOP", "THE STYLE STALL", "<p class='hub-dialog-note'>A place for future outfits, colors, and fun extras. No purchases are available in this prototype.</p><div class='coming-panel'>✦ &nbsp; THE SHOP IS COMING SOON</div>"],
+      party: ["PLAY TOGETHER", "PARTY UP", "<p class='hub-dialog-note'>Online parties and multiplayer matchmaking are not connected yet. For now, jump into Solo Practice and master Neon Run.</p><a class='hub-dialog-play' href='./game.html'>PRACTICE NOW →</a>"],
+      settings: ["GAME OPTIONS", "SETTINGS", "<div class='settings-note'><p>GAME BUILD <b>0.1.0</b></p><p>DISPLAY <b>YOUR BROWSER DEFAULT</b></p><p>AUDIO <b>NOT AVAILABLE YET</b></p><p>ACCOUNT <b>GUEST SESSION</b></p></div><p class='hub-dialog-note'>More settings will be added as features are implemented.</p>"]
+    };
+    function openPanel(key) {
+      const panel = panels[key];
+      if (!panel) return;
+      kicker.textContent = panel[0]; title.textContent = panel[1]; content.innerHTML = panel[2]; dialog.showModal();
+    }
+    document.querySelector("#how-to-play").addEventListener("click", () => {
+      kicker.textContent = "QUICK START GUIDE"; title.textContent = "HOW TO PLAY"; content.innerHTML = defaultHelp; dialog.showModal();
+    });
+    document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click", () => openPanel(button.dataset.panel)));
+    document.querySelector("#hub-dialog-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   </script>
 </body>
 </html>
