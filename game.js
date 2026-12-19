@@ -230,7 +230,7 @@ const LEVELS={
  "track-trickery":{mechanic:"mixed",name:"TRACK TRICKERY",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.295,sky:15377352,floor:7421287},
  "pipe-dream-plaza":{mechanic:"mixed",name:"PIPE DREAM PLAZA",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.35,sky:9554413,floor:3956102},
  "cloudy-causeway":{mechanic:"mixed",name:"CLOUDY CAUSEWAY",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.405,sky:14808319,floor:7246261},
- " seesaw-skyway":{mechanic:"mixed",name:"SEESAW SKYWAY",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.46,sky:11716607,floor:4806029},
+ "seesaw-skyway":{mechanic:"mixed",name:"SEESAW SKYWAY",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.46,sky:11716607,floor:4806029},
  "swinging-safari":{mechanic:"mixed",name:"SWINGING SAFARI",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.02,sky:10345602,floor:4157509},
  "puzzle-passage":{mechanic:"mixed",name:"PUZZLE PASSAGE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.075,sky:12888303,floor:5850237},
  "cannonball-circus":{mechanic:"mixed",name:"CANNONBALL CIRCUS",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.1300000000000001,sky:15969660,floor:8670272},
