@@ -605,7 +605,7 @@ function animate(){
 
     // Level-specific objective interactions and win rules.
     if(state.started)objectiveClock+=dt;
-    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
+    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;tideSurface.position.x=routeCenterAt(tideZ);tideSurface.position.z=tideZ;if(state.z>tideZ-1.5){state.hitCooldown=Math.max(state.hitCooldown,.35);state.z+=dt*5;}}
     if(mode.kind==="survive"&&state.elapsed>=mode.goal)finish();
     for(const item of objectiveItems){
       if(!item.active)continue;
@@ -627,14 +627,14 @@ function animate(){
     }
     const objectiveComplete=objectiveCount>=mode.goal;
     if(mode.kind==="collect"||mode.kind==="crowns"||mode.kind==="gears"||mode.kind==="stars"||mode.kind==="targets"||mode.kind==="medals"){
-      if(objectiveComplete&&state.z<courseFinishZ+3&&Math.abs(state.x)<6)finish();
+      if(objectiveComplete&&state.z<courseFinishZ+3&&Math.abs(state.x-routeCenterAt(courseFinishZ))<6)finish();
     } else if(mode.kind==="survive"){
       // Survival courses end when the clock is beaten, not at a finish gate.
     } else if(mode.kind==="tide"){
-      if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
+      if(state.z<courseFinishZ&&Math.abs(state.x-routeCenterAt(courseFinishZ))<5.2)finish();
     } else if(mode.kind==="race"){
-      if(state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
-    } else if(objectiveComplete&&state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
+      if(state.z<courseFinishZ&&Math.abs(state.x-routeCenterAt(courseFinishZ))<5.2)finish();
+    } else if(objectiveComplete&&state.z<courseFinishZ&&Math.abs(state.x-routeCenterAt(courseFinishZ))<5.2)finish();
 
     // Unique course hazards: each recipe has its own movement and collision behavior.
     for(const h of specialHazards){
