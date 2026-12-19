@@ -1214,18 +1214,11 @@ function animate(){
          else if(state.ridingLift===h&&(Math.abs(dx)>1.9||Math.abs(dz)>1.9))state.ridingLift=null;
        }
       if(h.type==="conveyor"&&Math.abs(state.z-h.z)<2&&Math.abs(state.x-h.x)<2.7)state.z-=h.direction*dt*3.2;
-      let hit=false;
-      if(h.type==="pendulum"){const hx=h.x+Math.sin(g.rotation.z)*2.1;if(Math.hypot(state.x-hx,state.z-h.z)<1.05&&state.y<2.2)hit=true;}
-      else if(["spinner","fan","laser","wave"].includes(h.type)){if(Math.abs(state.z-h.z)<.65&&Math.abs(state.x-h.x)<(h.type==="spinner"?3.8:4.8)&&state.y<1)hit=true;}
-      else if(["crusher","falling","piston"].includes(h.type)){if(Math.abs(state.x-h.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.4)hit=true;}
-      else if(h.type==="orbit"){if(Math.hypot(state.x-(h.x+h.orb.position.x),state.z-h.z)<1.2&&state.y<1.5)hit=true;}
-      else if(h.type==="gate"||h.type==="door"){if(Math.abs(state.z-h.z)<.7&&Math.abs(state.x-h.x)<2.5&&g.position.y<1.8)hit=true;}
-      else if(h.type==="lift"){/* vertical platforms are rideable; their deck collision is handled above */}
-       else if(h.type==="zigzag"){if(Math.abs(state.x-h.x)<.9&&Math.abs(state.z-h.z)<2.7&&state.y<1.8)hit=true;}
-      else if(h.type==="seesaw"&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
-      else if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
-      else if(h.type==="cloud"&&Math.abs(state.x-g.position.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.0&&state.vy<=0){state.y=1.0;state.vy=9.2;state.grounded=false;}
-      if(hit&&state.hitCooldown===0){state.x+=Math.sign(state.x-h.x||1)*1.6;state.z+=.85;state.vy=Math.max(state.vy,3.5);state.grounded=false;state.hitCooldown=.55;}
+      let hit=hazardCollision(h,t,g);
+      if(h.type==="seesaw"&&!hit&&Math.abs(state.z-h.z)<1.1&&Math.abs(state.x-h.x)<2.8&&state.y<.8)state.x+=Math.sin(t)*dt*5;
+      if(h.type==="bounce"&&Math.hypot(state.x-h.x,state.z-h.z)<1.1&&state.y<.8&&state.grounded){state.vy=13.8;state.grounded=false;}
+      if(h.type==="cloud"&&Math.abs(state.x-g.position.x)<1.5&&Math.abs(state.z-h.z)<1.5&&state.y<1.0&&state.vy<=0){state.y=1.0;state.vy=9.2;state.grounded=false;}
+      if(hit&&state.hitCooldown===0){const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;state.x+=dx/len*1.15;state.z+=.75;state.vy=Math.max(state.vy,4.8);state.grounded=false;state.hitCooldown=.48;}
     }
 
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
