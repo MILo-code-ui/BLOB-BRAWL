@@ -308,7 +308,7 @@ const artColors={
  "rainbow-rapids":[0x6fc9c3,0x286e77],
  "meteor-mayhem":[0x6c75a9,0x303653],
  "robo-rumble":[0x8a9bb4,0x38435d],
- "crown-rush":[0xd7b36e,0x6a4c35],,
+ "crown-rush":[0xd7b36e,0x6a4c35],
  "whirly-walkway":[0x315b88,0x8bc9f5],
  "tilt-tideway":[0x246b78,0x5ed4cf],
  "doorway-dash":[0x613a80,0xe2a4f4],
