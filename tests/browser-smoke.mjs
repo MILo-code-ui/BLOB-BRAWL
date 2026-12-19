@@ -75,16 +75,20 @@ try {
 
   // Hex survival and Data Streams must load as different game modes, not just themes.
   const specialProfiles = {};
-  for (const level of ["hexagon-havoc", "neon-night-shift"]) {
+  for (const level of ["hexagon-havoc", "royal-rumble-run", "final-floatdown", "neon-night-shift", "neon-run", "prism-path"]) {
     await page.goto(`http://127.0.0.1:4173/game.html?level=${level}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
     specialProfiles[level] = await page.evaluate(() => window.__BLOB_LEVEL_PROFILE);
   }
-  if (specialProfiles["hexagon-havoc"].archetype !== "hex-survival" || specialProfiles["hexagon-havoc"].hexTileCount < 400) {
-    throw new Error("Hexagon survival did not build its disappearing hex tile floor.");
+  for (const level of ["hexagon-havoc", "royal-rumble-run", "final-floatdown"]) {
+    if (specialProfiles[level].archetype !== "hex-survival" || specialProfiles[level].hexTileCount < 400) {
+      throw new Error(`${level} did not build its disappearing hex tile floor.`);
+    }
   }
-  if (specialProfiles["neon-night-shift"].archetype !== "data-streams" || specialProfiles["neon-night-shift"].dataStreamGateCount !== 4) {
-    throw new Error("Data Streams course did not build its moving data gates.");
+  for (const level of ["neon-night-shift", "neon-run", "prism-path"]) {
+    if (specialProfiles[level].archetype !== "data-streams" || specialProfiles[level].dataStreamGateCount !== 4) {
+      throw new Error(`${level} did not build its moving data gates.`);
+    }
   }
 
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
