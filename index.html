@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10152d">
+  <meta name="description" content="BLOB BRAWL — a chaotic 3D obstacle-course party game.">
+  <title>BLOB BRAWL — Get to the goal!</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <div id="topbar">
+      <a class="brand" href="./">BLOB<span>BRAWL</span></a>
+      <div class="round-pill"><i></i> SOLO PRACTICE</div>
+      <button id="restart" class="small-button" type="button">↻ Restart</button>
+    </div>
+    <section id="stage" aria-label="3D game arena">
+      <div id="loading">BUILDING THE ARENA…</div>
+      <div id="hud" hidden>
+        <div class="hud-card"><small>COURSE</small><strong>NEON RUN</strong></div>
+        <div class="hud-card timer-card"><small>TIME</small><strong id="timer">00:00.0</strong></div>
+        <div class="hud-card"><small>BEST</small><strong id="best">—</strong></div>
+      </div>
+      <div id="center-message" hidden></div>
+      <div id="controls-hint">WASD move <b>SPACE</b> jump <b>SHIFT</b> dive</div>
+      <div id="crosshair">+</div>
+    </section>
+    <footer>
+      <span>FIRST PLAYABLE BUILD <b>0.1.0</b></span>
+      <span>Reach the glowing finish gate. Don't fall!</span>
+    </footer>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
