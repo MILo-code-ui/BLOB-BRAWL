@@ -230,6 +230,58 @@ const recipes={
 };
 for(const [type,x,z] of (recipes[requestedLevel]||recipes["neon-run"]))addHazard(type,x,z,{phase:Math.abs(z)*.17,direction:z%2?1:-1});
 
+
+/* DISTINCT GAMEPLAY OBJECTIVES — every course plays by its own rules. */
+const MODE={
+ "neon-run":{title:"SPRINT RACE",hint:"Reach the finish as fast as possible.",kind:"race",goal:1},
+ "candy-canyon":{title:"CANDY COLLECTOR",hint:"Collect 8 candy gems to open the exit.",kind:"collect",goal:8},
+ "skyline-shuffle":{title:"ROOFTOP CHECKPOINTS",hint:"Touch all 5 rooftop checkpoints in order.",kind:"checkpoints",goal:5},
+ "turbo-tunnel":{title:"TURBO TIME TRIAL",hint:"Activate 4 boost gates, then reach the finish.",kind:"boosts",goal:4},
+ "bubble-trouble":{title:"BUBBLE SURVIVOR",hint:"Stay in the arena until the 45-second timer ends.",kind:"survive",goal:45},
+ "final-frenzy":{title:"FINAL FRENZY",hint:"Collect 5 crowns and reach the finish.",kind:"crowns",goal:5},
+ "lava-leap":{title:"LAVA ISLAND HOP",hint:"Land on 6 safe islands to unlock the finish.",kind:"islands",goal:6},
+ "frostbite-falls":{title:"ICE BREAKER",hint:"Break 7 falling ice blocks by dashing into them.",kind:"break",goal:7},
+ "jungle-jumble":{title:"JUNGLE SWITCH HUNT",hint:"Find and touch all 4 jungle switches.",kind:"switches",goal:4},
+ "clockwork-chaos":{title:"GEAR GRAB",hint:"Collect 10 spinning gears before time runs out.",kind:"gears",goal:10},
+ "prism-path":{title:"PRISM RING RUN",hint:"Jump through 7 floating prism rings.",kind:"rings",goal:7},
+ "rocket-raceway":{title:"ROCKET CHARGE",hint:"Charge 5 rocket pads, then reach the finish.",kind:"charge",goal:5},
+ "crater-crash":{title:"CRATER SURVIVAL",hint:"Avoid the moving crater waves for 40 seconds.",kind:"survive",goal:40},
+ "cloud-hop":{title:"CLOUD STAR HUNT",hint:"Collect 6 stars across the floating clouds.",kind:"stars",goal:6},
+ "tidal-tumble":{title:"TIDAL ESCAPE",hint:"Outrun the rising tide and reach the finish.",kind:"tide",goal:1},
+ "marble-mayhem":{title:"MARBLE MAZE",hint:"Pass through 5 doors in the correct order.",kind:"doors",goal:5},
+ "starfall-sprint":{title:"STARFALL TARGETS",hint:"Dash through 9 falling star targets.",kind:"targets",goal:9},
+ "champion-circuit":{title:"CHAMPION GAUNTLET",hint:"Collect 3 medals and cross the finish line.",kind:"medals",goal:3}
+};
+const mode=MODE[requestedLevel]||MODE["neon-run"];
+let objectiveCount=0, objectiveClock=0, tideZ=15, gameWon=false;
+const objectiveItems=[];
+const objectiveMat=new THREE.MeshStandardMaterial({color:0xffdf62,emissive:0xa76b12,emissiveIntensity:1.6,metalness:.25,roughness:.22});
+const objectiveBlue=new THREE.MeshStandardMaterial({color:0x66f5ff,emissive:0x087caa,emissiveIntensity:1.5,roughness:.25});
+function addObjectiveItem(kind,x,y,z,index){
+ const geo=kind==="medal"?new THREE.TorusGeometry(.55,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.62);
+ const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveMat);mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);
+ objectiveItems.push({kind,mesh,x,y,z,index,active:true});
+}
+const itemLayouts={
+ collect:[[-4,1,-5],[3,1,-11],[-2,1,-17],[4,1,-23],[0,1,-29],[-4,1,-35],[3,1,-39],[0,2,-43]],
+ crowns:[[-4,1,-6],[4,1,-14],[-3,1,-22],[3,1,-31],[0,2,-40]],
+ gears:[[-4,2,-5],[3,2,-9],[-3,2,-14],[4,2,-18],[-4,2,-23],[3,2,-27],[-3,2,-32],[4,2,-36],[0,2,-40],[0,3,-44]],
+ stars:[[-4,2,-6],[4,3,-13],[-3,2,-20],[3,3,-27],[-4,2,-34],[0,3,-41]],
+ targets:[[-4,2,-5],[3,2,-9],[-3,2,-13],[4,2,-17],[-4,2,-21],[3,2,-25],[-3,2,-29],[4,2,-34],[0,3,-40]],
+ medals:[[-4,2,-10],[4,2,-25],[0,3,-40]]
+};
+if(itemLayouts[mode.kind])itemLayouts[mode.kind].forEach((p,i)=>addObjectiveItem(mode.kind,p[0],p[1],p[2],i));
+if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"].includes(mode.kind)){
+ const n=mode.goal;
+ for(let i=0;i<n;i++){
+  const x=[-4,4,0,-3,3,0][i%6],z=-5-i*(36/Math.max(1,n-1));
+  const kind=mode.kind==="switches"?"switch":mode.kind==="rings"?"ring":mode.kind==="break"?"break":mode.kind;
+  const geo=kind==="ring"?new THREE.TorusGeometry(1,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.65);
+  const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(x,kind==="ring"?2.3:1,z);mesh.castShadow=true;scene.add(mesh);
+  objectiveItems.push({kind,mesh,x,y:mesh.position.y,z,index:i,active:true});
+ }
+}
+
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
 const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
@@ -278,12 +330,13 @@ function updateTimer(){
   const progressLabel=document.querySelector("#progress-label");
   if(progressFill)progressFill.style.width=progress+"%";
   if(progressLabel)progressLabel.textContent=Math.round(progress)+"%";
+  const objectiveLabel=document.querySelector("#objective-label");if(objectiveLabel)objectiveLabel.textContent=mode.kind==="survive"?(Math.max(0,mode.goal-state.elapsed).toFixed(1)+"s left"):(objectiveCount+"/"+mode.goal);
 }
 function finish(){
   state.finished=true;
   const score=state.elapsed;
   if(state.best===null||score<state.best){state.best=score;localStorage.setItem(bestKey,String(score));bestLabel.textContent=score.toFixed(1)+"s";}
-  message.innerHTML="COURSE CLEARED!<small>Time: "+score.toFixed(1)+" seconds · Press R or Restart to race again</small>";
+  message.innerHTML="CHALLENGE COMPLETE!<small>"+mode.title+" · "+score.toFixed(1)+" seconds · Press R to play again</small>";
   message.hidden=false;
 }
 function jump(){
@@ -390,6 +443,34 @@ function animate(){
         state.vy=Math.max(state.vy,5.2);b.cooldown=.9;
       }
     }
+
+
+    // Level-specific objective interactions and win rules.
+    objectiveClock+=dt;
+    if(mode.kind==="tide"){tideZ=15-objectiveClock*1.25;if(state.z>tideZ){state.z+=dt*5;}}
+    if(mode.kind==="survive"&&state.elapsed>=mode.goal)finish();
+    for(const item of objectiveItems){
+      if(!item.active)continue;
+      item.mesh.rotation.y+=dt*1.8;item.mesh.rotation.x+=dt*.65;
+      if(Math.hypot(state.x-item.mesh.position.x,state.z-item.mesh.position.z)<1.15&&Math.abs(state.y-item.mesh.position.y)<2.1){
+        if(mode.kind==="break"&&state.dash<=0)continue;
+        item.active=false;item.mesh.visible=false;objectiveCount++;
+        if(mode.kind==="boosts"||mode.kind==="charge")state.boost=1.8;
+        if(mode.kind==="islands"||mode.kind==="rings")state.vy=Math.max(state.vy,9.5);
+        if(mode.kind==="break")state.dashCooldown=0;
+      }
+    }
+    if(mode.kind==="checkpoints"||mode.kind==="islands"||mode.kind==="switches"||mode.kind==="rings"||mode.kind==="boosts"||mode.kind==="charge"||mode.kind==="doors"||mode.kind==="break"){
+      for(const item of objectiveItems){if(!item.active)continue;}
+    }
+    const objectiveComplete=objectiveCount>=mode.goal;
+    if(mode.kind==="collect"||mode.kind==="crowns"||mode.kind==="gears"||mode.kind==="stars"||mode.kind==="targets"||mode.kind==="medals"){
+      if(objectiveComplete&&state.z<courseFinishZ+3&&Math.abs(state.x)<6)finish();
+    } else if(mode.kind==="survive"){
+      // Survival courses end when the clock is beaten, not at a finish gate.
+    } else if(mode.kind==="tide"){
+      if(mode.kind==="race"&&state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
+    } else if(objectiveComplete&&state.z<courseFinishZ&&Math.abs(state.x)<5.2)finish();
 
     // Unique course hazards: each recipe has its own movement and collision behavior.
     for(const h of specialHazards){
