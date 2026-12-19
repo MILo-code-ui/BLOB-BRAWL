@@ -253,6 +253,29 @@ const MODE={
  "champion-circuit":{title:"CHAMPION GAUNTLET",hint:"Collect 3 medals and cross the finish line.",kind:"medals",goal:3}
 };
 const mode=MODE[requestedLevel]||MODE["neon-run"];
+
+const PHYSICS={
+ "neon-run":{speed:7.2,jump:8.4,gravity:20,dash:2.2},
+ "candy-canyon":{speed:6.9,jump:10.8,gravity:18,dash:2.2},
+ "skyline-shuffle":{speed:7.1,jump:9.5,gravity:19,dash:2.0},
+ "turbo-tunnel":{speed:9.4,jump:8.2,gravity:21,dash:1.45},
+ "bubble-trouble":{speed:7.4,jump:9.4,gravity:14,dash:2.4},
+ "final-frenzy":{speed:8.2,jump:9.2,gravity:22,dash:1.7},
+ "lava-leap":{speed:6.8,jump:12.2,gravity:19,dash:2.3},
+ "frostbite-falls":{speed:6.2,jump:8.8,gravity:23,dash:2.5},
+ "jungle-jumble":{speed:7.8,jump:10.1,gravity:18,dash:2.0},
+ "clockwork-chaos":{speed:6.8,jump:8.7,gravity:20,dash:1.6},
+ "prism-path":{speed:7.1,jump:10.8,gravity:15,dash:2.2},
+ "rocket-raceway":{speed:10.2,jump:9.0,gravity:21,dash:1.25},
+ "crater-crash":{speed:6.5,jump:8.1,gravity:25,dash:2.6},
+ "cloud-hop":{speed:6.9,jump:11.5,gravity:13,dash:2.4},
+ "tidal-tumble":{speed:7.6,jump:9.0,gravity:18,dash:2.0},
+ "marble-mayhem":{speed:8.1,jump:8.6,gravity:19,dash:2.1},
+ "starfall-sprint":{speed:8.8,jump:10.4,gravity:20,dash:1.0},
+ "champion-circuit":{speed:8.4,jump:10.0,gravity:19,dash:1.4}
+};
+const physics=PHYSICS[requestedLevel]||PHYSICS["neon-run"];
+
 let objectiveCount=0, objectiveClock=0, tideZ=15, gameWon=false;
 const tideSurface=new THREE.Mesh(new THREE.BoxGeometry(14,.25,8),new THREE.MeshStandardMaterial({color:0x32d8e8,transparent:true,opacity:.58,emissive:0x087caa,emissiveIntensity:.8}));
 tideSurface.position.set(0,-.15,15);if(mode.kind==="tide")scene.add(tideSurface);
@@ -342,7 +365,7 @@ function finish(){
   message.hidden=false;
 }
 function jump(){
-  if(state.grounded&&!state.finished){state.vy=8.4;state.grounded=false;state.started=true;}
+  if(state.grounded&&!state.finished){state.vy=physics.jump;state.grounded=false;state.started=true;}
 }
 function dive(){
   if(state.grounded||state.finished||state.diving>0)return;
@@ -350,7 +373,7 @@ function dive(){
 }
 function dash(){
   if(state.finished||state.dashCooldown>0)return;
-  state.dash=.34;state.dashCooldown=2.2;state.started=true;
+  state.dash=.34;state.dashCooldown=physics.dash;state.started=true;
   if(state.grounded)state.vy=1.4;
 }
 window.addEventListener("keydown",e=>{
@@ -403,13 +426,13 @@ function animate(){
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw);
-      const speed=state.dash>0?19:(state.diving>0?13:(state.boost>0?15.5:7.2));
+      const speed=state.dash>0?19:(state.diving>0?physics.speed*1.8:(state.boost>0?physics.speed*2.15:physics.speed));
       state.x+=direction.x*speed*dt;state.z+=direction.z*speed*dt;
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
     }
     state.x=THREE.MathUtils.clamp(state.x,-6.9,6.9);
-    state.vy-=20*dt;state.y+=state.vy*dt;
+    state.vy-=physics.gravity*dt;state.y+=state.vy*dt;
     if(state.y<=0){state.y=0;state.vy=0;state.grounded=true;}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.boost=Math.max(0,state.boost-dt);
