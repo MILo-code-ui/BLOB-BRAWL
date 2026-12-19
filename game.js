@@ -767,6 +767,7 @@ function makeCourseRecipe(id){
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
  :makeCourseRecipe(requestedLevel);
+window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 window.__BLOB_LEVEL_PROFILE={
  id:requestedLevel,
  obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
@@ -1132,7 +1133,7 @@ const playerEnergyShell=new THREE.Mesh(new THREE.SphereGeometry(.79,18,14),new T
 playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0};
+const state={x:0,y:0,z:7,vx:0,vz:0,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0,stumble:0,stumbleSpin:0,hitX:0,hitZ:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -1144,7 +1145,7 @@ const direction=new THREE.Vector3();
 let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY=0;
 
 function reset(){
-  state.x=0;state.y=0;state.z=7;state.vy=0;state.grounded=true;state.ridingLift=null;
+  state.x=0;state.y=0;state.z=7;state.vx=0;state.vz=0;state.vy=0;state.grounded=true;state.ridingLift=null;state.stumble=0;state.stumbleSpin=0;state.hitX=0;state.hitZ=0;
   state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.grabbing=0;state.grabCooldown=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
   player.position.set(0,0,7);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
@@ -1345,13 +1346,25 @@ function animate(){
         state.slideX*=Math.pow(.965,dt*60);state.slideZ*=Math.pow(.965,dt*60);
         forceX+=state.slideX;forceZ+=state.slideZ;
       }
-      const wantedX=direction.x*speed*dt+forceX*dt,wantedZ=direction.z*speed*dt+forceZ*dt;
+      const controlScale=state.stumble>0?.28:1;
+      const targetVX=(direction.x*speed+forceX)*controlScale;
+      const targetVZ=(direction.z*speed+forceZ)*controlScale;
+      const acceleration=state.grounded?34:13;
+      const response=1-Math.exp(-acceleration*dt);
+      state.vx+=(targetVX-state.vx)*response;
+      state.vz+=(targetVZ-state.vz)*response;
+      if(state.dash>0){state.vx+=direction.x*18*dt;state.vz+=direction.z*18*dt;}
+      const wantedX=state.vx*dt,wantedZ=state.vz*dt;
       if(rapierCourse){
         const solved=rapierCourse.movePlayer(state.x,state.y,state.z,wantedX,wantedZ);
         state.x+=solved.x;state.z+=solved.z;
+        const movedX=Math.abs(solved.x),movedZ=Math.abs(solved.z);
+        if(movedX+0.0001<Math.abs(wantedX))state.vx*=.35;
+        if(movedZ+0.0001<Math.abs(wantedZ))state.vz*=.35;
       }else{
         state.x+=wantedX;state.z+=wantedZ;
       }
+      if(direction.lengthSq()===0){const drag=Math.exp(-(state.grounded?12:1.6)*dt);state.vx*=drag;state.vz*=drag;}
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
     }
@@ -1369,6 +1382,8 @@ function animate(){
     state.dash=Math.max(0,state.dash-dt);
     state.dashCooldown=Math.max(0,state.dashCooldown-dt);
     state.hitCooldown=Math.max(0,state.hitCooldown-dt);
+    state.stumble=Math.max(0,state.stumble-dt);
+    state.stumbleSpin*=Math.exp(-5.5*dt);
     state.portalCooldown=Math.max(0,state.portalCooldown-dt);
     for(const lava of lavaPatches){
       const pulse=1+Math.sin(now*3+lava.phase)*.09;
@@ -1485,24 +1500,30 @@ function animate(){
       for(const h of specialHazards){
         if(rapierCourse.hit(h)&&state.hitCooldown===0){
           const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;
-          state.x+=dx/len*1.05;state.z+=.62;
-          state.vy=Math.max(state.vy,4.6);state.grounded=false;state.hitCooldown=.48;
+          state.x+=dx/len*.28;state.z+=.12;
+          state.vx+=dx/len*7.2;state.vz+=Math.max(2.5,dz/len*5.5);
+          state.hitX=dx/len;state.hitZ=dz/len;state.stumble=.62;state.stumbleSpin=(dx>=0?1:-1)*5.5;
+          state.vy=Math.max(state.vy,5.2);state.grounded=false;state.hitCooldown=.58;
         }
       }
     }else{
       for(const h of specialHazards){
         if(hazardCollision(h,now*h.speed+h.phase,h.group)&&state.hitCooldown===0){
           const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;
-          state.x+=dx/len*1.15;state.z+=.75;
-          state.vy=Math.max(state.vy,4.8);state.grounded=false;state.hitCooldown=.48;
+          state.x+=dx/len*.28;state.z+=.12;
+          state.vx+=dx/len*7.2;state.vz+=Math.max(2.5,dz/len*5.5);
+          state.hitX=dx/len;state.hitZ=dz/len;state.stumble=.62;state.stumbleSpin=(dx>=0?1:-1)*5.5;
+          state.vy=Math.max(state.vy,5.2);state.grounded=false;state.hitCooldown=.58;
         }
       }
     }
 
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
     player.position.set(state.x,state.y,state.z);
-    const moving=direction.lengthSq()>.001&&state.grounded;
+    const moving=Math.hypot(state.vx,state.vz)>.55&&state.grounded;
     const runCycle=now*(state.boost>0?17:12);
+    const stumbleBlend=state.stumble>0?Math.sin((.62-state.stumble)*24)*Math.min(1,state.stumble*3):0;
+    const travelLean=THREE.MathUtils.clamp(state.vx*.055,-.42,.42);
     const jumpBlend=state.grounded?0:THREE.MathUtils.clamp(state.vy/11,-.65,1);
     const diveBlend=state.diving>0?1:0;
     const grabBlend=state.grabbing>0?1:0;
@@ -1510,7 +1531,10 @@ function animate(){
     body.scale.set(.78*(1+diveBlend*.18),.96+(jumpBlend>0?jumpBlend*.16:0)-diveBlend*.34,.74*(1+diveBlend*.24));
     body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,diveBlend*1.05+jumpBlend*.12,Math.min(1,dt*13));
     belly.rotation.x=body.rotation.x*.65;
-    player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,moving?Math.sin(runCycle)*.055:0,Math.min(1,dt*9));
+    player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,(moving?Math.sin(runCycle)*.055:0)-travelLean+stumbleBlend*.22,Math.min(1,dt*(state.stumble>0?5:9)));
+    player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,state.stumble>0?-.42+stumbleBlend*.18:(state.diving>0?.18:0),Math.min(1,dt*7));
+    player.rotation.y+=state.stumbleSpin*dt;
+    body.rotation.z=THREE.MathUtils.lerp(body.rotation.z,-travelLean*.7+stumbleBlend*.12,Math.min(1,dt*8));
     armPivots.forEach((arm,i)=>{
       const side=i===0?-1:1;
       const swing=moving?Math.sin(runCycle+side*Math.PI)*.62:0;
