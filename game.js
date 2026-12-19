@@ -285,6 +285,10 @@ box("finish-pad",routeCenterAt(-46),.05,-46,route.width,.4,5,goldMat);
 const lavaOceanMat=new THREE.MeshStandardMaterial({color:0x7b210d,emissive:0xff3b08,emissiveIntensity:1.15,roughness:.32,metalness:.05});
 const lavaOcean=new THREE.Mesh(new THREE.PlaneGeometry(76,86),lavaOceanMat);
 lavaOcean.rotation.x=-Math.PI/2;lavaOcean.position.set(0,-2.55,-18);scene.add(lavaOcean);
+const holographicGrid=new THREE.GridHelper(84,42,0x35eaff,0x24527e);
+holographicGrid.position.set(0,-2.48,-18);
+holographicGrid.material.transparent=true;holographicGrid.material.opacity=.2;holographicGrid.material.depthWrite=false;
+scene.add(holographicGrid);
 const lavaGlowMat=new THREE.MeshStandardMaterial({color:0xff8a25,emissive:0xff3d00,emissiveIntensity:2.2,roughness:.25});
 const lavaBubbleGeo=new THREE.SphereGeometry(.22,10,8);
 const lavaPatches=[];
@@ -895,6 +899,51 @@ const PHYSICS={
 };
 const physics=PHYSICS[requestedLevel]||PHYSICS["neon-run"];
 
+const COURSE_RULES={
+ "whirly-walkway":{kind:"crosswind",force:2.6,label:"CROSSWIND"},
+ "tilt-tideway":{kind:"tilt",force:2.1,label:"TILTING DECK"},
+ "doorway-dash":{kind:"pulse",force:1.4,label:"PHASE GATES"},
+ "fruit-fall-frenzy":{kind:"meteor",force:1.8,label:"FALLING FRUIT"},
+ "hexagon-havoc":{kind:"shrink",force:.055,label:"SHRINKING ARENA"},
+ "jump-jam-junction":{kind:"bounce",force:12,label:"SUPER BOUNCE"},
+ "rollaway-ridges":{kind:"ice",force:2.4,label:"LOW FRICTION"},
+ "block-party-bay":{kind:"crusher",force:1.7,label:"MOVING BLOCKS"},
+ "slime-summit":{kind:"slime",force:.68,label:"SLIME ZONES"},
+ "tailwind-tag":{kind:"tailwind",force:2.2,label:"TAILWIND"},
+ "hoop-harbor":{kind:"lowgrav",force:.58,label:"LOW GRAVITY"},
+ "ski-slope-sprint":{kind:"ice",force:2.8,label:"ICE PHYSICS"},
+ "airtime-archipelago":{kind:"float",force:.4,label:"FLOAT MODE"},
+ "hoverboard-harbor":{kind:"hover",force:1.5,label:"HOVER BOOST"},
+ "track-trickery":{kind:"switch",force:1,label:"SWITCHING LANES"},
+ "pipe-dream-plaza":{kind:"portal",force:1,label:"PORTAL ROUTE"},
+ "cloudy-causeway":{kind:"gust",force:3.1,label:"CLOUD GUSTS"},
+ "seesaw-skyway":{kind:"tilt",force:2.6,label:"TILTING DECK"},
+ "swinging-safari":{kind:"swing",force:1.8,label:"SWINGING ROUTE"},
+ "puzzle-passage":{kind:"switch",force:1,label:"SWITCH PUZZLE"},
+ "cannonball-circus":{kind:"launch",force:15,label:"LAUNCH PADS"},
+ "punchy-promenade":{kind:"push",force:2.4,label:"PUSH ZONES"},
+ "bubble-bayou":{kind:"float",force:.46,label:"BUBBLE GRAVITY"},
+ "conveyor-crossing":{kind:"conveyor",force:3.4,label:"MOVING BELTS"},
+ "seaside-scramble":{kind:"tide",force:1.4,label:"RISING TIDE"},
+ "starlight-stumble":{kind:"lowgrav",force:.52,label:"MOON GRAVITY"},
+ "windy-window-walk":{kind:"crosswind",force:3.4,label:"CROSSWIND"},
+ "cobweb-crossing":{kind:"sticky",force:.72,label:"STICKY WEB"},
+ "frosty-fan-fair":{kind:"ice",force:2.2,label:"ICE PHYSICS"},
+ "lava-lane-legs":{kind:"lava",force:1,label:"LAVA SURGES"},
+ "neon-night-shift":{kind:"pulse",force:1.55,label:"ENERGY SURGES"},
+ "royal-rumble-run":{kind:"shrink",force:.075,label:"SHRINKING ARENA"},
+ "marble-mountain":{kind:"ice",force:2.6,label:"MARBLE SLIDE"},
+ "springboard-springs":{kind:"bounce",force:13.5,label:"SUPER SPRINGS"},
+ "shifting-shores":{kind:"tide",force:1.8,label:"MOVING TIDE"},
+ "piston-playground":{kind:"pulse",force:1.25,label:"PISTON RHYTHM"},
+ "rainbow-rallyway":{kind:"switch",force:1,label:"COLOR LANES"},
+ "midnight-maze":{kind:"maze",force:1,label:"DYNAMIC MAZE"},
+ "cloudburst-climb":{kind:"float",force:.48,label:"CLOUD GRAVITY"},
+ "final-floatdown":{kind:"float",force:.42,label:"FLOAT FINALE"}
+};
+const courseRule=COURSE_RULES[requestedLevel]||null;
+
+
 let objectiveCount=0, objectiveClock=0, tideZ=15, gameWon=false;
 const tideSurface=new THREE.Mesh(new THREE.BoxGeometry(14,.25,8),new THREE.MeshStandardMaterial({color:0x32d8e8,transparent:true,opacity:.58,emissive:0x087caa,emissiveIntensity:.8}));
 tideSurface.position.set(0,-.15,15);if(mode.kind==="tide")scene.add(tideSurface);
@@ -965,6 +1014,7 @@ try {
 }
 const engineStatus = document.querySelector("#engine-status");
 if (engineStatus) engineStatus.textContent = rapierCourse ? "THREE.JS + RAPIER" : "THREE.JS · FALLBACK";
+if(rapierCourse&&loading)loading.textContent="THREE.JS + RAPIER ONLINE · BUILDING ARENA…";
 
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
@@ -985,9 +1035,13 @@ for(const x of [-.36,.36]){
   const foot=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),bodyMat);
   foot.scale.set(.9,.48,1.02); foot.position.set(x,.19,.03); foot.castShadow=true; player.add(foot);
 }
+const playerHalo=new THREE.Mesh(new THREE.TorusGeometry(.82,.045,8,48),new THREE.MeshBasicMaterial({color:0x4df5ff,transparent:true,opacity:.88}));
+playerHalo.rotation.x=Math.PI/2;playerHalo.position.y=.13;player.add(playerHalo);
+const playerEnergyShell=new THREE.Mesh(new THREE.SphereGeometry(.79,18,14),new THREE.MeshBasicMaterial({color:0x54eaff,wireframe:true,transparent:true,opacity:.12}));
+playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
-const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0};
+const state={x:0,y:0,z:7,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0};
 const courseStartZ=7, courseFinishZ=-43;
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
@@ -1135,8 +1189,23 @@ function animate(){
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(worldUp,cameraYaw);
-      const speed=state.dash>0?19:(state.diving>0?physics.speed*1.8:(state.boost>0?physics.speed*2.15:physics.speed));
-      const wantedX=direction.x*speed*dt,wantedZ=direction.z*speed*dt;
+      let speed=state.dash>0?19:(state.diving>0?physics.speed*1.8:(state.boost>0?physics.speed*2.15:physics.speed));
+      if(courseRule?.kind==="slime"&&state.z<-12&&state.z>-38)speed*=courseRule.force;
+      if(courseRule?.kind==="sticky"&&state.z<-10&&state.z>-40)speed*=courseRule.force;
+      if(courseRule?.kind==="pulse"&&Math.sin(now*1.7)>0.35)speed*=courseRule.force;
+      if(courseRule?.kind==="hover"&&state.boost>0)speed*=courseRule.force;
+      let forceX=0,forceZ=0;
+      if(courseRule?.kind==="crosswind"||courseRule?.kind==="gust"||courseRule?.kind==="tilt")forceX=Math.sin(now*(courseRule.kind==="tilt"?.85:1.8)+state.z*.19)*courseRule.force;
+      if(courseRule?.kind==="tailwind")forceZ=-courseRule.force;
+      if(courseRule?.kind==="conveyor"&&state.z<-5&&state.z>-42)forceZ=-courseRule.force;
+      if(courseRule?.kind==="push"&&Math.sin(now*2.1+state.z*.35)>.65)forceX=Math.sign(Math.sin(now*3.2))*courseRule.force;
+      if(courseRule?.kind==="ice"){
+        state.slideX+=direction.x*courseRule.force*dt;
+        state.slideZ+=direction.z*courseRule.force*dt;
+        state.slideX*=Math.pow(.965,dt*60);state.slideZ*=Math.pow(.965,dt*60);
+        forceX+=state.slideX;forceZ+=state.slideZ;
+      }
+      const wantedX=direction.x*speed*dt+forceX*dt,wantedZ=direction.z*speed*dt+forceZ*dt;
       if(rapierCourse){
         const solved=rapierCourse.movePlayer(state.x,state.y,state.z,wantedX,wantedZ);
         state.x+=solved.x;state.z+=solved.z;
@@ -1146,10 +1215,13 @@ function animate(){
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
     }
-    state.x=THREE.MathUtils.clamp(state.x,customLevelData?-6.9:routeCenterAt(state.z)-6.4,customLevelData?6.9:routeCenterAt(state.z)+6.4);
-    state.vy-=physics.gravity*dt;state.y+=state.vy*dt;
+    const shrinkAmount=courseRule?.kind==="shrink"?Math.min(3.8,Math.max(0,state.elapsed)*courseRule.force):0;
+    const routeHalfWidth=(customLevelData?6.9:6.4)-shrinkAmount;
+    state.x=THREE.MathUtils.clamp(state.x,customLevelData?-routeHalfWidth:routeCenterAt(state.z)-routeHalfWidth,customLevelData?routeHalfWidth:routeCenterAt(state.z)+routeHalfWidth);
+    const gravityScale=courseRule?.kind==="lowgrav"||courseRule?.kind==="float"?(courseRule.force||.5):1;
+    state.vy-=physics.gravity*gravityScale*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
-    if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const bounced=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");state.vy=bounced?(landed.kind==="launch-pad"?19:13.5):0;state.grounded=!bounced;}else{state.grounded=false;}}
+    if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const padBounce=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");const ruleBounce=state.vy<0&&courseRule?.kind==="bounce";const bounced=padBounce||ruleBounce;state.vy=padBounce?(landed.kind==="launch-pad"?19:13.5):ruleBounce?courseRule.force:0;state.grounded=!bounced;}else{state.grounded=false;}}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.boost=Math.max(0,state.boost-dt);
     state.dash=Math.max(0,state.dash-dt);
@@ -1282,6 +1354,7 @@ function animate(){
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
     player.position.set(state.x,state.y,state.z);
     body.scale.y=1.05+(state.grounded?Math.sin(now*10)*.025:0);
+    playerHalo.rotation.z=now*1.45;playerHalo.scale.setScalar(1+Math.sin(now*2.2)*.055);playerEnergyShell.rotation.y=-now*.48;playerEnergyShell.rotation.x=Math.sin(now*.7)*.12;
     if(state.started)state.elapsed+=dt;
     hudAccumulator+=dt;
     if(hudAccumulator>=.1){updateTimer();hudAccumulator=0;}
