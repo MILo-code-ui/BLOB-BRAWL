@@ -2,9 +2,9 @@
 
 An original browser-playable 3D obstacle-course game built with Three.js.
 
-## 60 main courses
+## 100 main courses
 
-BLOB BRAWL now has 60 selectable main courses. The original 18 courses have been joined by 42 new stages with distinct themes, route shapes, color palettes, objectives and obstacle combinations.
+BLOB BRAWL now has 100 selectable main courses. The original 18 courses have been joined by 82 new stages with distinct themes, route shapes, color palettes, objectives and obstacle combinations.
 
 New course highlights:
 - **Lily Lagoon** — bounce-pad hopping across a winding route.
@@ -52,3 +52,12 @@ The project uses original placeholder art and course geometry, not Fall Guys ass
 ## New vertical courses (41–60)
 
 Twenty additional stages introduce rideable 3D lift platforms. Each lift travels up and down on its own timed motion, and players can land on the moving deck and ride it before jumping to the next platform. The new stages include Sky Lift Summit, Tidal Elevators, Volcano Ascent, Cloudline Climb, Gearshaft Gauntlet, Moonbase Elevators, Jungle Canopy Rise, Icefall Elevator, Neon Shaft, Candy Cake Climb, Robot Rise, Rainbow Tower, Crystal Elevator, Desert Dune Lifts, Sky Pirate Ports, Disco Floor Rise, Haunted House Hoist, Toybox Tower, Storm Cloud Stairs and Crown of the Clouds.
+
+
+## New party-course collection (61–100)
+
+Forty more original courses bring the main level select to 100 stages. They take inspiration from broad party-platformer challenge types—rotating hazards, tilting bridges, door puzzles, survival arenas, bouncing routes, icy races, moving belts and finales—while using BLOB BRAWL names, layouts, obstacle combinations and color palettes.
+
+The new set includes Whirly Walkway, Tilt Tideway, Doorway Dash, Fruit Fall Frenzy, Hexagon Havoc, Jump Jam Junction, Rollaway Ridges, Block Party Bay, Slime Summit, Tailwind Tag, Hoop Harbor, Ski Slope Sprint, Airtime Archipelago, Hoverboard Harbor, Track Trickery, Pipe Dream Plaza, Cloudy Causeway, Seesaw Skyway, Swinging Safari, Puzzle Passage, Cannonball Circus, Punchy Promenade, Bubble Bayou, Conveyor Crossing, Seaside Scramble, Starlight Stumble, Windy Window Walk, Cobweb Crossing, Frosty Fan Fair, Lava Lane Legs, Neon Night Shift, Royal Rumble Run, Marble Mountain, Springboard Springs, Shifting Shores, Piston Playground, Rainbow Rallyway, Midnight Maze, Cloudburst Climb and Final Floatdown.
+
+Each new stage has its own sky/floor palette, route profile, physics tuning, objective and obstacle recipe. The courses are original adaptations of broad obstacle-game ideas, not copies of Fall Guys levels or assets.
