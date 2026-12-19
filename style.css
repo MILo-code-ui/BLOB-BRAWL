@@ -618,3 +618,21 @@ footer{
 :root[data-button-finish="outline"] .hub-queue-button .queue-play{background:var(--hub-accent);color:#10233a}
 @media(max-width:760px){.hub-topbar{padding-bottom:5px}.hub-account{margin-left:auto}.hub-hero{border-radius:0 0 16px 16px}.hub-content{gap:18px}.hub-stage-art{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.hub-nav a,.hub-nav button,.hub-shortcuts button,.outline-hub-button,.hub-queue-button,.hub-dialog-play,.studio-preview-button,.studio-reset{transition:none}}
+
+/* Functional menu panels and saved player cosmetics */
+:root{--blob-color:#5df2d0}
+.hub-profile[role=button]{cursor:pointer;border-radius:9px;padding:5px 8px}.hub-profile[role=button]:hover{background:#ffffff0b}
+.show-unavailable{cursor:pointer}.show-unavailable:focus-visible{outline:3px solid var(--hub-accent);outline-offset:3px}
+.profile-blob,.stage-mascot,.locker-blob{background:radial-gradient(circle at 30% 18%,#f5fffb 0 3%,color-mix(in srgb,var(--blob-color),white 25%) 18%,var(--blob-color) 58%,color-mix(in srgb,var(--blob-color),#092d3d 45%) 100%)}
+.locker-preview{display:grid;justify-items:center;gap:8px;padding:15px;margin:0 0 14px;border:1px solid #ffffff1c;border-radius:12px;background:radial-gradient(ellipse,#344b70,#18243e 72%)}
+.locker-blob{width:82px;height:88px;border-radius:48% 48% 43% 43%;box-shadow:inset -8px -10px 14px #0004,0 10px 22px #0005}
+.locker-preview b{font:900 15px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.studio-field-label{display:block;margin:12px 0 7px;color:#91a6d1;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.studio-text-input{width:100%;padding:11px 12px;border:1px solid #465b83;border-radius:8px;background:#1a2947;color:white;font:700 12px Inter,sans-serif}
+.locker-swatches{margin:12px 0 17px}.studio-swatch{background:var(--swatch)!important}
+.shop-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.shop-style{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;padding:10px;border:1px solid #ffffff1b;border-radius:9px;background:#1a2947}
+.shop-color{width:30px;height:30px;border-radius:50%;background:var(--swatch);box-shadow:inset -4px -4px 7px #0003}
+.shop-style b{font-size:8px;letter-spacing:.6px}.shop-style button{grid-column:1/-1;padding:8px;border:1px solid #6cebd755;border-radius:6px;background:#203b50;color:#8effe5;font-size:8px;font-weight:900;cursor:pointer}
+.shop-status{min-height:18px;color:#8effe5;font-size:9px}.motion-setting{display:flex;align-items:center;gap:9px;color:#cbd6ed;font-size:10px}.motion-setting input{accent-color:var(--hub-accent)}
+.hub-reduced-motion *, .hub-reduced-motion *:before,.hub-reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
