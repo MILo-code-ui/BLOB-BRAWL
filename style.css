@@ -227,3 +227,106 @@ footer b{color:var(--cyan)}
 @media(max-width:800px){.menu-shell{padding:0 25px}.menu-hero{grid-template-columns:1fr 1fr;min-height:410px;padding-inline:0}.menu-copy h1{font-size:clamp(58px,9vw,82px)}.menu-character{transform:scale(.85)}.mode-grid{gap:10px}.mode-info{padding-inline:10px}.mode-status{margin-left:10px}}
 @media(max-width:600px){.menu-shell{padding:0 17px}.menu-topbar{height:68px}.menu-brand{font-size:28px}.menu-player{font-size:8px;gap:7px}.menu-hero{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:36px 3% 8px}.menu-copy h1{font-size:76px}.menu-description{max-width:100%}.menu-play-button{margin-top:20px}.menu-character{height:260px;margin-top:-5px;transform:scale(.78);transform-origin:center top;margin-bottom:-45px}.menu-platform{bottom:22px}.character-label{bottom:-4px}.mode-section{padding:10px 0 22px}.mode-grid{grid-template-columns:1fr}.mode-card{display:grid;grid-template-columns:120px 1fr;grid-template-rows:1fr auto;min-height:112px}.mode-art{height:100%;min-height:112px;grid-row:1/3}.mode-info{align-self:end;padding:14px 12px 4px}.mode-info h3{font-size:10px}.mode-status{margin:5px 12px 12px}.section-heading h2{font-size:27px}.menu-footer{flex-wrap:wrap;gap:12px;padding:15px 0}.menu-footer span{width:100%;font-size:8px}.menu-footer button{margin-left:0}.menu-footer a{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.menu-blob{animation:none}.menu-play-button,.mode-card{transition:none}}
+
+
+/* Main menu polish: sharper surfaces, tighter layout, calmer effects */
+.menu-body{
+  background:#0b1020;
+  background-image:radial-gradient(ellipse at 78% 18%,#1b2a50 0%,transparent 34%),linear-gradient(135deg,#0b1020,#0d1226 65%,#111329);
+}
+.menu-shell{
+  width:min(1120px,100%);
+  padding:0 38px;
+  background:transparent;
+}
+.menu-topbar{height:70px;border-bottom-color:#ffffff12}
+.menu-brand{font-size:30px;letter-spacing:.5px}
+.menu-hero{
+  min-height:365px;
+  grid-template-columns:1.05fr .95fr;
+  gap:12px;
+  padding:20px 2% 8px;
+}
+.menu-eyebrow{letter-spacing:1.8px}
+.menu-copy h1{
+  font-size:clamp(58px,6.8vw,82px);
+  line-height:.84;
+  margin:14px 0;
+  text-shadow:none;
+}
+.menu-copy h1 span{text-shadow:none}
+.menu-description{font-size:12px;line-height:1.65;color:#aebbd8}
+.menu-play-button{
+  width:min(300px,100%);
+  min-height:58px;
+  margin-top:19px;
+  padding:9px 13px;
+  border-radius:10px;
+  box-shadow:0 5px 16px #0003;
+}
+.menu-play-button:hover{transform:translateY(-2px)}
+.play-icon{width:32px;height:32px}
+.menu-play-button strong{font-size:12px}
+.menu-play-button small{font-size:9px}
+.menu-version{margin-top:13px;font-size:8px}
+.menu-character{
+  height:315px;
+  transform:scale(.88);
+}
+.menu-blob{
+  width:176px;height:190px;
+  box-shadow:inset -12px -15px 20px #005e6644,inset 8px 8px 16px #ffffff88,0 13px 24px #02081755;
+  animation:blob-bob 3.8s ease-in-out infinite;
+}
+.menu-eye{top:70px;width:14px;height:18px}
+.eye-one{left:55px}.eye-two{right:55px}
+.menu-cheek{top:99px;width:19px;height:8px}
+.cheek-one{left:29px}.cheek-two{right:29px}
+.menu-mouth{top:103px}
+.menu-platform{width:225px;height:40px;bottom:32px;box-shadow:0 0 16px #5cf5ff22}
+.menu-orbit{width:260px;height:95px;border-color:#5cf5ff22}
+.orbit-two{width:285px;height:135px;border-color:#ff4fa322}
+.menu-star{text-shadow:none;font-size:25px}
+.character-label{font-size:8px;letter-spacing:1.5px}
+.mode-section{padding:4px 2% 22px}
+.section-heading{margin-bottom:12px}
+.section-heading h2{font-size:25px}
+.mode-count{font-size:8px}
+.mode-grid{gap:12px}
+.mode-card{
+  border-radius:10px;
+  border-color:#ffffff20;
+  background:#151e37;
+  box-shadow:none;
+}
+.mode-available:hover{transform:translateY(-2px);border-color:#5cf5ff99}
+.mode-art{height:86px}
+.mode-info{padding:10px 11px 4px}
+.mode-info h3{font-size:10px}
+.mode-info p{font-size:9px;line-height:1.4}
+.mode-status{margin:4px 11px 10px;font-size:7px}
+.menu-footer{
+  min-height:48px;
+  border-top-color:#ffffff12;
+  font-size:8px;
+}
+.help-dialog{
+  border-radius:12px;
+  box-shadow:0 14px 45px #0009;
+}
+.help-dialog::backdrop{background:#050817dd;backdrop-filter:none}
+@media(max-width:800px){
+  .menu-shell{padding:0 24px}
+  .menu-hero{min-height:340px}
+  .menu-character{transform:scale(.78)}
+}
+@media(max-width:600px){
+  .menu-shell{padding:0 16px}
+  .menu-hero{padding-top:27px}
+  .menu-copy h1{font-size:68px}
+  .menu-character{height:230px;transform:scale(.72);margin-bottom:-35px}
+  .mode-art{min-height:92px}
+  .mode-card{grid-template-columns:100px 1fr}
+  .menu-footer{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.menu-blob{animation:none}}
