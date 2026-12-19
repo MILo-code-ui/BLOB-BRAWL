@@ -52,6 +52,28 @@ const LEVELS={
  "marble-mayhem":{mechanic:"mixed",name:"MARBLE MAYHEM",hurdles:[-2.5,-8,-14,-20,-26,-32,-38],hurdleLanes:[-4,3,-3,4,-4,3,-3],sweepers:[-11,-18,-25,-32,-39],speed:1.3,sky:0xd99fbd,floor:0x76516f},
  "starfall-sprint":{mechanic:"boost",name:"STARFALL SPRINT",hurdles:[-2,-5.8,-9.6,-13.4,-17.2,-21,-24.8,-28.6,-32.4,-36.2,-40],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-15,-30],speed:1.52,sky:0x5f70b8,floor:0x303c70},
  "champion-circuit":{mechanic:"mixed",name:"CHAMPION CIRCUIT",hurdles:[-3,-7.5,-12,-16.5,-21,-25.5,-30,-34.5,-39],hurdleLanes:[-4,4,-4,4,-4,4,-4,4,-4],sweepers:[-5,-11,-17,-23,-29,-35,-40],speed:1.58,sky:0xb97892,floor:0x633d63}
+ "lily-lagoon":{mechanic:"lily",name:"LILY LAGOON",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.05,sky:0x7bcbdc,floor:0x276b76},
+ "velocity-vault":{mechanic:"track",name:"VELOCITY VAULT",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.52,sky:0x7189df,floor:0x263a79},
+ "wall-wave":{mechanic:"wall",name:"WALL WAVE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1,sky:0xb58be5,floor:0x49336f},
+ "slime-slide":{mechanic:"slide",name:"SLIME SLIDE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.22,sky:0x8acb8a,floor:0x315d4c},
+ "pinball-panic":{mechanic:"pinball",name:"PINBALL PANIC",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.15,sky:0xd58ac0,floor:0x62365f},
+ "skybridge-scramble":{mechanic:"bridge",name:"SKYBRIDGE SCRAMBLE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.12,sky:0x86b7e9,floor:0x344d77},
+ "magnet-mayhem":{mechanic:"magnet",name:"MAGNET MAYHEM",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.16,sky:0x8aa2b8,floor:0x35475b},
+ "conveyor-canyon":{mechanic:"conveyor",name:"CONVEYOR CANYON",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.08,sky:0xd4a16e,floor:0x795239},
+ "hexa-hop":{mechanic:"hex",name:"HEXA HOP",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1,sky:0x83c5aa,floor:0x315f56},
+ "cannon-cove":{mechanic:"cannon",name:"CANNON COVE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.2,sky:0x79b9d6,floor:0x315c78},
+ "windmill-works":{mechanic:"windmill",name:"WINDMILL WORKS",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.12,sky:0xc5b879,floor:0x655b35},
+ "crystal-climb":{mechanic:"crystal",name:"CRYSTAL CLIMB",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.08,sky:0x9b8be0,floor:0x453c79},
+ "disco-dash":{mechanic:"disco",name:"DISCO DASH",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.35,sky:0xb57be0,floor:0x38285f},
+ "tumble-towers":{mechanic:"tower",name:"TUMBLE TOWERS",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.28,sky:0xe09a79,floor:0x6d4050},
+ "bubble-barrage":{mechanic:"bubble",name:"BUBBLE BARRAGE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1,sky:0x79c8e2,floor:0x356e91},
+ "glacier-glide":{mechanic:"glacier",name:"GLACIER GLIDE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.28,sky:0x9dd8ee,floor:0x416c8b},
+ "jungle-jumps":{mechanic:"jungle",name:"JUNGLE JUMPS",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.1,sky:0x7cbd76,floor:0x315d3e},
+ "laser-lab":{mechanic:"laser",name:"LASER LAB",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.36,sky:0x7887c8,floor:0x303a70},
+ "rainbow-rapids":{mechanic:"rapids",name:"RAINBOW RAPIDS",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.18,sky:0x6fc9c3,floor:0x286e77},
+ "meteor-mayhem":{mechanic:"meteor",name:"METEOR MAYHEM",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1,sky:0x6c75a9,floor:0x303653},
+ "robo-rumble":{mechanic:"robo",name:"ROBO RUMBLE",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.32,sky:0x8a9bb4,floor:0x38435d},
+ "crown-rush":{mechanic:"crown",name:"CROWN RUSH",hurdles:[-5,-12,-19,-26,-33,-40],hurdleLanes:[-3,3,-3,3,-3,3],sweepers:[-10,-22,-34],speed:1.42,sky:0xd7b36e,floor:0x6a4c35},
 };
 const urlParams=new URLSearchParams(location.search);
 let customLevelData=null;
@@ -75,9 +97,33 @@ const ROUTES={
  "crater-crash":{amp:3.5,period:14,phase:2.1,width:10.8},"cloud-hop":{amp:4.8,period:20,phase:.9,width:8.4},
  "tidal-tumble":{amp:2.7,period:16,phase:1.9,width:11.8},"marble-mayhem":{amp:4.1,period:12.5,phase:2.7,width:9.4},
  "starfall-sprint":{amp:2.2,period:8.8,phase:1.2,width:10.2},"champion-circuit":{amp:3.2,period:18,phase:.4,width:11.2}
+ "lily-lagoon":{amp:3.8,period:18,phase:0.3,width:9.4,pattern:"sine"},
+ "velocity-vault":{amp:1.4,period:11,phase:1.1,width:11.8,pattern:"switchback"},
+ "wall-wave":{amp:1.2,period:15,phase:1.7,width:12.4,pattern:"zigzag"},
+ "slime-slide":{amp:4.4,period:24,phase:0.7,width:10.1,pattern:"scurve"},
+ "pinball-panic":{amp:3.2,period:16,phase:2.2,width:11.1,pattern:"arc"},
+ "skybridge-scramble":{amp:4.8,period:27,phase:1.4,width:9.2,pattern:"sine"},
+ "magnet-mayhem":{amp:2.8,period:13,phase:2.4,width:10.2,pattern:"switchback"},
+ "conveyor-canyon":{amp:3.5,period:20,phase:0.9,width:10.7,pattern:"zigzag"},
+ "hexa-hop":{amp:4.6,period:22,phase:2.3,width:8.8,pattern:"scurve"},
+ "cannon-cove":{amp:2.5,period:14,phase:0.2,width:11.3,pattern:"arc"},
+ "windmill-works":{amp:3.1,period:17,phase:1.9,width:10.4,pattern:"sine"},
+ "crystal-climb":{amp:4.2,period:30,phase:2.7,width:9.1,pattern:"switchback"},
+ "disco-dash":{amp:2,period:9.8,phase:0.4,width:11.5,pattern:"zigzag"},
+ "tumble-towers":{amp:3.8,period:21,phase:1.5,width:9.8,pattern:"scurve"},
+ "bubble-barrage":{amp:3.4,period:16,phase:2.6,width:12.1,pattern:"arc"},
+ "glacier-glide":{amp:2.4,period:12,phase:1.1,width:10.8,pattern:"sine"},
+ "jungle-jumps":{amp:4.5,period:25,phase:0.5,width:9.7,pattern:"switchback"},
+ "laser-lab":{amp:1.8,period:10.2,phase:2.8,width:10.5,pattern:"zigzag"},
+ "rainbow-rapids":{amp:3.7,period:19,phase:1.2,width:11.6,pattern:"scurve"},
+ "meteor-mayhem":{amp:3.3,period:14.5,phase:1.6,width:11.3,pattern:"arc"},
+ "robo-rumble":{amp:2.9,period:12,phase:2.1,width:10.3,pattern:"sine"},
+ "crown-rush":{amp:2.7,period:17,phase:0.8,width:10.9,pattern:"switchback"},
 };
-const route=ROUTES[requestedLevel]||ROUTES["neon-run"],routeStartWave=Math.sin(route.phase);
-function routeCenterAt(z){return customLevelData?0:route.amp*.5*(Math.sin((z-7)*Math.PI*2/route.period+route.phase)-routeStartWave);}
+const route=ROUTES[requestedLevel]||ROUTES["neon-run"];
+function routeWave(a){const p=a;if(route.pattern==="switchback")return Math.asin(Math.sin(p))*2/Math.PI;if(route.pattern==="zigzag")return Math.sin(p)+.28*Math.sin(p*2.6);if(route.pattern==="scurve")return Math.sin(p)+.22*Math.sin(p*2);if(route.pattern==="arc")return Math.sin(p*.72);return Math.sin(p);}
+const routeStartWave=routeWave(route.phase);
+function routeCenterAt(z){if(customLevelData)return 0;const p=(z-7)*Math.PI*2/route.period+route.phase;return route.amp*.5*(routeWave(p)-routeStartWave);}
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
 
@@ -142,6 +188,28 @@ const artColors={
  "crater-crash":[0x4b4268,0xffa0c8],"cloud-hop":[0x9bc8e5,0xffffff],
  "tidal-tumble":[0x226d78,0x8efff0],"marble-mayhem":[0x80516c,0xffc4df],
  "starfall-sprint":[0x252d69,0xffe58a],"champion-circuit":[0x673c59,0xffd16a]
+ "lily-lagoon":[0x7bcbdc,0x276b76],
+ "velocity-vault":[0x7189df,0x263a79],
+ "wall-wave":[0xb58be5,0x49336f],
+ "slime-slide":[0x8acb8a,0x315d4c],
+ "pinball-panic":[0xd58ac0,0x62365f],
+ "skybridge-scramble":[0x86b7e9,0x344d77],
+ "magnet-mayhem":[0x8aa2b8,0x35475b],
+ "conveyor-canyon":[0xd4a16e,0x795239],
+ "hexa-hop":[0x83c5aa,0x315f56],
+ "cannon-cove":[0x79b9d6,0x315c78],
+ "windmill-works":[0xc5b879,0x655b35],
+ "crystal-climb":[0x9b8be0,0x453c79],
+ "disco-dash":[0xb57be0,0x38285f],
+ "tumble-towers":[0xe09a79,0x6d4050],
+ "bubble-barrage":[0x79c8e2,0x356e91],
+ "glacier-glide":[0x9dd8ee,0x416c8b],
+ "jungle-jumps":[0x7cbd76,0x315d3e],
+ "laser-lab":[0x7887c8,0x303a70],
+ "rainbow-rapids":[0x6fc9c3,0x286e77],
+ "meteor-mayhem":[0x6c75a9,0x303653],
+ "robo-rumble":[0x8a9bb4,0x38435d],
+ "crown-rush":[0xd7b36e,0x6a4c35],
 };
 const [trimColor,glowColor]=artColors[requestedLevel]||artColors["neon-run"];
 const trimMat=themedMat(trimColor),glowMat=themedMat(glowColor,glowColor);
@@ -282,6 +350,36 @@ switch(requestedLevel){
 }
 
 
+
+/* NEW ORIGINAL COURSE SILHOUETTES — each expansion level gets a signature structure. */
+const EXTRA_STYLE={"lily-lagoon":"lily","velocity-vault":"track","wall-wave":"wall","slime-slide":"slide","pinball-panic":"pinball","skybridge-scramble":"bridge","magnet-mayhem":"magnet","conveyor-canyon":"conveyor","hexa-hop":"hex","cannon-cove":"cannon","windmill-works":"windmill","crystal-climb":"crystal","disco-dash":"disco","tumble-towers":"tower","bubble-barrage":"bubble","glacier-glide":"glacier","jungle-jumps":"jungle","laser-lab":"laser","rainbow-rapids":"rapids","meteor-mayhem":"meteor","robo-rumble":"robo","crown-rush":"crown"};
+const extraStyle=EXTRA_STYLE[requestedLevel];
+if(extraStyle){
+ const railMat=glowMat,baseMat=trimMat;
+ if(extraStyle==="lily"||extraStyle==="hex"||extraStyle==="bridge"||extraStyle==="jungle"||extraStyle==="crystal"){
+  for(let i=0;i<12;i++){const z=-i*3.8-2,x=Math.sin(i*1.55)*4.1;
+   if(extraStyle==="hex"){const h=new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.65,.3,6),i%2?railMat:baseMat);h.position.set(x,.1,z);h.rotation.y=i*.18;courseArt.add(h);}
+   else if(extraStyle==="crystal"){const c=new THREE.Mesh(new THREE.OctahedronGeometry(1.15+(i%3)*.25),i%2?railMat:baseMat);c.position.set(x,1.1,z);c.scale.y=1.8;courseArt.add(c);}
+   else if(extraStyle==="jungle"){artBox(x,2,z,.55,4,.55,baseMat);const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),railMat);leaf.position.set(x,4,z);leaf.scale.y=.65;courseArt.add(leaf);}
+   else {const pad=new THREE.Mesh(new THREE.CylinderGeometry(extraStyle==="lily"?1.5:1.05,extraStyle==="lily"?1.7:1.1,.38,extraStyle==="lily"?16:8),i%2?railMat:baseMat);pad.position.set(x,.25,z);courseArt.add(pad);if(extraStyle==="lily")artRing(x,.48,z,1.1,railMat);}
+  }
+ }
+ if(extraStyle==="track"||extraStyle==="disco"||extraStyle==="laser"){
+  for(let i=0;i<12;i++){const z=-i*4;for(const x of [-4.2,0,4.2])artBox(x,.05,z,.12,.1,3.4,i%2?railMat:baseMat);if(extraStyle!=="track")artRing(0,2.3,z,2.1,railMat);}
+ }
+ if(extraStyle==="wall"||extraStyle==="tower"||extraStyle==="robo"){
+  for(let i=0;i<10;i++){const z=-i*4.5;const x=i%2?4.8:-4.8;artBox(x,1.65,z,extraStyle==="wall"?2.8:1.2,3.3,extraStyle==="wall"?1.1:1.2,baseMat);if(extraStyle==="wall")artBox(-x,1.65,z-2.1,2.8,3.3,1.1,railMat);else artRing(x,2.8,z,1.2,railMat);}
+ }
+ if(extraStyle==="slide"||extraStyle==="rapids"||extraStyle==="conveyor"||extraStyle==="glacier"){
+  for(let i=0;i<14;i++){const z=-i*3.2,x=Math.sin(i*.8)*4;const rail=artBox(x+(i%2?4.7:-4.7),.35,z,.35,.7,3.8,railMat);rail.rotation.y=Math.sin(i*.8)*.12;if(extraStyle==="glacier"){const ic=new THREE.Mesh(new THREE.ConeGeometry(.8,2.8,6),baseMat);ic.position.set(x,1.3,z);courseArt.add(ic);}}
+ }
+ if(extraStyle==="pinball"||extraStyle==="magnet"||extraStyle==="bubble"||extraStyle==="meteor"){
+  for(let i=0;i<18;i++){const x=Math.sin(i*2.1)*5.8,z=-i*2.5;const r=extraStyle==="bubble"?new THREE.SphereGeometry(.7+(i%3)*.18,16,12):new THREE.DodecahedronGeometry(.75+(i%3)*.2);const o=new THREE.Mesh(r,i%2?railMat:baseMat);o.position.set(x,1+(i%3)*.6,z);courseArt.add(o);if(extraStyle==="pinball"||extraStyle==="magnet")artRing(x,1.2,z,1.15,railMat);}
+ }
+ if(extraStyle==="cannon"||extraStyle==="windmill"||extraStyle==="crown"){
+  for(let i=0;i<8;i++){const z=-i*5.5,x=Math.sin(i*1.4)*4;artRing(x,2.2,z,extraStyle==="cannon"?1.7:2.1,railMat);if(extraStyle==="cannon"){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,3,12),baseMat);tube.position.set(x,1.2,z);tube.rotation.x=Math.PI/2;courseArt.add(tube);}else{artBox(x,2.2,z,extraStyle==="windmill"?4.4:.35,.25,.35,baseMat);artBox(x,2.2,z,.25,4.4,.35,railMat);}}
+ }
+}
 // COURSE-SPECIFIC OBSTACLE SYSTEMS
 // Each course has a different obstacle recipe and a different route rhythm.
 const specialHazards=[];
@@ -329,6 +427,28 @@ const recipes={
  "marble-mayhem":[["door",0,-8],["door",0,-17],["door",0,-27],["door",0,-37],["orbit",-3,-12],["spinner",3,-22],["piston",-2,-32],["pendulum",2,-42]],
  "starfall-sprint":[["piston",-3,-8],["piston",3,-17],["piston",-3,-27],["piston",3,-37],["laser",0,-12],["fan",-2,-22],["orbit",2,-32],["crusher",0,-42]],
  "champion-circuit":[["pendulum",-3,-7],["seesaw",3,-15],["fan",-3,-23],["crusher",3,-31],["spinner",0,-39],["laser",-2,-11],["orbit",2,-20],["piston",-2,-29],["wave",2,-37],["gate",0,-44]]
+ "lily-lagoon":undefined,
+ "velocity-vault":undefined,
+ "wall-wave":undefined,
+ "slime-slide":undefined,
+ "pinball-panic":undefined,
+ "skybridge-scramble":undefined,
+ "magnet-mayhem":undefined,
+ "conveyor-canyon":undefined,
+ "hexa-hop":undefined,
+ "cannon-cove":undefined,
+ "windmill-works":undefined,
+ "crystal-climb":undefined,
+ "disco-dash":undefined,
+ "tumble-towers":undefined,
+ "bubble-barrage":undefined,
+ "glacier-glide":undefined,
+ "jungle-jumps":undefined,
+ "laser-lab":undefined,
+ "rainbow-rapids":undefined,
+ "meteor-mayhem":undefined,
+ "robo-rumble":undefined,
+ "crown-rush":undefined,
 };
 const customTypes=new Set(["pendulum","conveyor","crusher","fan","spinner","gate","bounce","seesaw","zigzag","falling","orbit","laser","door","piston","wave","platform","cloud"]);
 const activeRecipe=customLevelData
@@ -357,6 +477,28 @@ const MODE={
  "marble-mayhem":{title:"MARBLE MAZE",hint:"Pass through 5 doors in the correct order.",kind:"doors",goal:5},
  "starfall-sprint":{title:"STARFALL TARGETS",hint:"Dash through 9 falling star targets.",kind:"targets",goal:9},
  "champion-circuit":{title:"CHAMPION GAUNTLET",hint:"Collect 3 medals and cross the finish line.",kind:"medals",goal:3}
+ "lily-lagoon":{title:"LILY LAGOON",hint:"bounce,-3,-6,bounce,3,-11,bounce,-2,-16,bounce,4,-22,bounce,-4,-28,bounce,2,-34,bounce,0,-40,pendulum,2,-18,spinner,-3,-30,falling,3,-38 — JUMP.",kind:"islands",goal:7},
+ "velocity-vault":{title:"VELOCITY VAULT",hint:"gate,0,-6,gate,-3,-12,gate,3,-18,gate,0,-24,gate,-3,-31,gate,3,-38,spinner,0,-10,laser,-2,-20,piston,2,-29,fan,0,-41 — SPEED.",kind:"boosts",goal:6},
+ "wall-wave":{title:"WALL WAVE",hint:"Survive for 35 seconds without falling.",kind:"survive",goal:35},
+ "slime-slide":{title:"SLIME SLIDE",hint:"bounce,-3,-7,bounce,3,-14,seesaw,0,-20,bounce,-3,-27,spinner,3,-34,bounce,0,-41,orbit,-2,-12,pendulum,2,-24,falling,-3,-34,fan,2,-42 — JUMP.",kind:"race",goal:1},
+ "pinball-panic":{title:"PINBALL PANIC",hint:"orbit,-3,-7,orbit,3,-13,bounce,0,-18,spinner,0,-23,orbit,-3,-29,bounce,3,-34,orbit,0,-40,pendulum,-3,-16,fan,3,-28,crusher,0,-43 — SPINNER.",kind:"collect",goal:8},
+ "skybridge-scramble":{title:"SKYBRIDGE SCRAMBLE",hint:"platform,-4,-7,platform,4,-13,platform,-3,-20,platform,3,-27,platform,-4,-34,platform,0,-41,pendulum,2,-11,crusher,-2,-23,laser,2,-34,fan,0,-42 — JUMP.",kind:"checkpoints",goal:6},
+ "magnet-mayhem":{title:"MAGNET MAYHEM",hint:"orbit,-3,-7,orbit,3,-12,gate,0,-17,orbit,-3,-23,crusher,3,-28,orbit,0,-34,spinner,-2,-40,pendulum,3,-15,laser,-3,-30,piston,2,-43 — MIXED.",kind:"gears",goal:8},
+ "conveyor-canyon":{title:"CONVEYOR CANYON",hint:"Survive for 40 seconds without falling.",kind:"survive",goal:40},
+ "hexa-hop":{title:"HEXA HOP",hint:"Survive for 45 seconds without falling.",kind:"survive",goal:45},
+ "cannon-cove":{title:"CANNON COVE",hint:"falling,-3,-7,falling,3,-13,bounce,0,-18,falling,-3,-24,falling,3,-30,bounce,0,-36,orbit,-3,-12,spinner,3,-25,pendulum,0,-34,crusher,2,-42 — JUMP.",kind:"stars",goal:6},
+ "windmill-works":{title:"WINDMILL WORKS",hint:"fan,-3,-7,fan,3,-14,spinner,0,-20,fan,-3,-27,fan,3,-34,spinner,0,-41,pendulum,-2,-12,wave,2,-24,crusher,-3,-34,piston,3,-43 — SPINNER.",kind:"race",goal:1},
+ "crystal-climb":{title:"CRYSTAL CLIMB",hint:"platform,-3,-7,platform,3,-13,platform,-4,-19,platform,4,-25,platform,-3,-31,platform,3,-37,platform,0,-43,bounce,0,-16,pendulum,2,-29,falling,-2,-40 — JUMP.",kind:"rings",goal:7},
+ "disco-dash":{title:"DISCO DASH",hint:"Survive for 35 seconds without falling.",kind:"survive",goal:35},
+ "tumble-towers":{title:"TUMBLE TOWERS",hint:"crusher,-3,-7,platform,3,-13,pendulum,-3,-19,platform,3,-25,falling,-3,-31,platform,3,-37,crusher,0,-42,spinner,2,-16,laser,-2,-29,fan,0,-40 — MIXED.",kind:"race",goal:1},
+ "bubble-barrage":{title:"BUBBLE BARRAGE",hint:"Survive for 40 seconds without falling.",kind:"survive",goal:40},
+ "glacier-glide":{title:"GLACIER GLIDE",hint:"falling,-3,-7,falling,3,-14,spinner,0,-20,falling,-3,-27,falling,3,-34,laser,0,-40,conveyor,-3,-12,pendulum,3,-25,crusher,0,-35,fan,2,-43 — SPEED.",kind:"race",goal:1},
+ "jungle-jumps":{title:"JUNGLE JUMPS",hint:"bounce,-3,-7,platform,3,-13,bounce,-3,-19,platform,3,-25,bounce,-3,-31,platform,0,-37,pendulum,2,-12,orbit,-2,-24,falling,3,-34,spinner,0,-42 — JUMP.",kind:"islands",goal:6},
+ "laser-lab":{title:"LASER LAB",hint:"laser,0,-6,laser,-3,-11,laser,3,-16,piston,0,-21,laser,-3,-26,laser,3,-31,piston,0,-36,spinner,-2,-14,fan,2,-28,crusher,0,-42 — SPEED.",kind:"targets",goal:9},
+ "rainbow-rapids":{title:"RAINBOW RAPIDS",hint:"wave,0,-7,conveyor,-3,-13,wave,0,-19,conveyor,3,-25,wave,0,-31,spinner,0,-37,bounce,-3,-12,pendulum,3,-24,fan,-2,-34,crusher,2,-43 — MIXED.",kind:"race",goal:1},
+ "meteor-mayhem":{title:"METEOR MAYHEM",hint:"Survive for 45 seconds without falling.",kind:"survive",goal:45},
+ "robo-rumble":{title:"ROBO RUMBLE",hint:"spinner,0,-6,piston,-3,-11,spinner,0,-16,piston,3,-21,spinner,0,-26,piston,-3,-31,spinner,0,-36,crusher,3,-13,fan,-3,-28,pendulum,0,-42 — SPINNER.",kind:"gears",goal:10},
+ "crown-rush":{title:"CROWN RUSH",hint:"pendulum,-3,-7,spinner,3,-13,crusher,-3,-19,fan,3,-25,laser,0,-31,orbit,-3,-37,gate,3,-42,piston,0,-16,wave,0,-28,falling,3,-40 — MIXED.",kind:"medals",goal:3},
 };
 const mode=customLevelData?{title:"CUSTOM COURSE",hint:"Build your own route and reach the finish.",kind:"race",goal:1}:(MODE[requestedLevel]||MODE["neon-run"]);
 
@@ -379,6 +521,28 @@ const PHYSICS={
  "marble-mayhem":{speed:8.1,jump:8.6,gravity:19,dash:2.1},
  "starfall-sprint":{speed:8.8,jump:10.4,gravity:20,dash:1.0},
  "champion-circuit":{speed:8.4,jump:10.0,gravity:19,dash:1.4}
+ "lily-lagoon":{speed:6.625,jump:10.04,gravity:21,dash:1.7},
+ "velocity-vault":{speed:7.8,jump:9.52,gravity:19,dash:1.5},
+ "wall-wave":{speed:6.5,jump:9.26,gravity:18,dash:2.0999999999999996},
+ "slime-slide":{speed:7.05,jump:9.52,gravity:22,dash:2.0999999999999996},
+ "pinball-panic":{speed:6.875,jump:9.26,gravity:19,dash:1.6},
+ "skybridge-scramble":{speed:6.800000000000001,jump:10.04,gravity:20,dash:1.7999999999999998},
+ "magnet-mayhem":{speed:6.8999999999999995,jump:10.04,gravity:21,dash:1.7999999999999998},
+ "conveyor-canyon":{speed:6.7,jump:9.65,gravity:18,dash:2.3},
+ "hexa-hop":{speed:6.5,jump:9.78,gravity:20,dash:1.6999999999999997},
+ "cannon-cove":{speed:7,jump:9.65,gravity:22,dash:1.5999999999999999},
+ "windmill-works":{speed:6.800000000000001,jump:9.13,gravity:20,dash:2.3},
+ "crystal-climb":{speed:6.7,jump:9.26,gravity:18,dash:2.1},
+ "disco-dash":{speed:7.375,jump:9,gravity:22.8,dash:1.7999999999999998},
+ "tumble-towers":{speed:7.2,jump:10.04,gravity:19,dash:1.9},
+ "bubble-barrage":{speed:6.5,jump:9.52,gravity:19,dash:2},
+ "glacier-glide":{speed:7.2,jump:9.52,gravity:20,dash:1.5},
+ "jungle-jumps":{speed:6.75,jump:9.65,gravity:18,dash:1.9},
+ "laser-lab":{speed:7.4,jump:10.04,gravity:18.2,dash:2.1999999999999997},
+ "rainbow-rapids":{speed:6.95,jump:9.91,gravity:22,dash:1.5999999999999999},
+ "meteor-mayhem":{speed:6.5,jump:9.39,gravity:22.5,dash:2},
+ "robo-rumble":{speed:7.3,jump:10.17,gravity:20,dash:1.5},
+ "crown-rush":{speed:7.55,jump:9.91,gravity:20,dash:2.2},
 };
 const physics=PHYSICS[requestedLevel]||PHYSICS["neon-run"];
 
