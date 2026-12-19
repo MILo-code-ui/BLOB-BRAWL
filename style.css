@@ -18,7 +18,7 @@ body{min-height:100vh;display:grid;place-items:center;padding:18px;background:ra
 .hud-card{min-width:100px;padding:10px 14px;border-radius:12px;background:#111a35c9;border:1px solid #6475a066;backdrop-filter:blur(8px)}
 .hud-card small{display:block;color:#9eaddb;font-size:9px;font-weight:800;letter-spacing:1.5px;margin-bottom:4px}
 .hud-card strong{font-size:15px;letter-spacing:.5px}
-.timer-card{margin-left:auto;text-align:right}
+.objective-card strong{color:#ffe18a}.timer-card{margin-left:auto;text-align:right}
 #controls-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 15px;border:1px solid #a9baff44;border-radius:30px;background:#111a35c9;color:#dce5ff;font-size:11px;white-space:nowrap;backdrop-filter:blur(8px)}
 #controls-hint b{display:inline-block;margin-left:8px;padding:3px 6px;border-radius:5px;background:#354779;color:white;font-size:9px}
 #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff9;font-size:20px;pointer-events:none}
