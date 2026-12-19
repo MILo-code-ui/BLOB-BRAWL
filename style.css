@@ -79,3 +79,13 @@ footer b{color:var(--cyan)}
 .auth-status{margin:25px 0 0;text-align:center;color:#8292bd;font-size:10px}
 .status-dot{width:6px;height:6px;background:#ffd66e;box-shadow:0 0 10px #ffd66e}
 @media(max-width:850px){.auth-layout{grid-template-columns:1fr}.auth-showcase{display:none}.auth-panel{min-height:100vh;padding:30px 22px}.mobile-brand{display:block;margin-bottom:50px}.mobile-brand .brand{font-size:30px}.auth-card{max-width:420px}}
+
+/* Mobile-friendly controls */
+#touch-controls{display:none;position:absolute;inset:auto 14px 14px;z-index:3;justify-content:space-between;align-items:end;pointer-events:none;touch-action:none}
+.touch-pad,.touch-actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.touch-pad>div{display:flex;gap:7px}
+#touch-controls button{width:47px;height:47px;border:1px solid #b5caff66;border-radius:14px;background:#101a38c9;color:#fff;font-weight:900;backdrop-filter:blur(8px);touch-action:none;user-select:none}
+#touch-controls button.pressed{background:#56dfe0;color:#0c1830;transform:scale(.95)}
+.touch-actions{flex-direction:row;gap:8px}
+#touch-controls .touch-actions button{width:58px;height:58px;border-radius:50%;font-size:10px}
+@media(hover:none),(pointer:coarse){#touch-controls{display:flex}#controls-hint{bottom:155px}#crosshair{display:none}}
