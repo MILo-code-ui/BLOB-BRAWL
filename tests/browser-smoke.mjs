@@ -73,6 +73,20 @@ try {
     throw new Error("A course did not receive its full nine-part obstacle sequence.");
   }
 
+  // Hex survival and Data Streams must load as different game modes, not just themes.
+  const specialProfiles = {};
+  for (const level of ["hexagon-havoc", "neon-night-shift"]) {
+    await page.goto(`http://127.0.0.1:4173/game.html?level=${level}`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
+    specialProfiles[level] = await page.evaluate(() => window.__BLOB_LEVEL_PROFILE);
+  }
+  if (specialProfiles["hexagon-havoc"].archetype !== "hex-survival" || specialProfiles["hexagon-havoc"].hexTileCount < 400) {
+    throw new Error("Hexagon survival did not build its disappearing hex tile floor.");
+  }
+  if (specialProfiles["neon-night-shift"].archetype !== "data-streams" || specialProfiles["neon-night-shift"].dataStreamGateCount !== 4) {
+    throw new Error("Data Streams course did not build its moving data gates.");
+  }
+
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
@@ -98,7 +112,7 @@ try {
   }
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
-  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, physicsProfile, ...result }));
+  console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, physicsProfile, specialProfiles, ...result }));
 } finally {
   await browser.close();
 }
