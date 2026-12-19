@@ -268,7 +268,7 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 // Each main course is a segmented ribbon that physically bends through the arena.
 if(customLevelData){
  box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
-}else if(requestedLevel!=="hexagon-havoc"){
+}else if(!["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
 
  for(let i=0;i<17;i++){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
@@ -311,7 +311,7 @@ const themedMat=(color,emissive=0x000000)=>new THREE.MeshStandardMaterial({color
 const artBox=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;courseArt.add(o);return o;};
 const artRing=(x,y,z,r,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.22,8,28),m);o.position.set(x,y,z);courseArt.add(o);return o;};
 const dataStreamGates=[];
-if(requestedLevel==="neon-night-shift"){
+if(["neon-night-shift","neon-run","prism-path"].includes(requestedLevel)){
  const beamMat=new THREE.MeshStandardMaterial({color:0x42f5ff,emissive:0x00baff,emissiveIntensity:2.4,metalness:.25,roughness:.2});
  const pinkBeam=new THREE.MeshStandardMaterial({color:0xff48d8,emissive:0xb800a7,emissiveIntensity:2.1,metalness:.2,roughness:.2});
  for(let i=0;i<4;i++){
@@ -780,7 +780,7 @@ function makeCourseRecipe(id){
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
  :makeCourseRecipe(requestedLevel);
-window.__BLOB_COURSE_ARCHETYPE=requestedLevel==="hexagon-havoc"?"hex-survival":requestedLevel==="neon-night-shift"?"data-streams":"obstacle-race";
+window.__BLOB_COURSE_ARCHETYPE=["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)?"hex-survival":["neon-night-shift","neon-run","prism-path"].includes(requestedLevel)?"data-streams":"obstacle-race";
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 window.__BLOB_LEVEL_PROFILE={
  id:requestedLevel,
@@ -970,6 +970,8 @@ const COURSE_RULES={
  "fruit-fall-frenzy":{kind:"meteor",force:1.8,label:"FALLING FRUIT"},
  "hexagon-havoc":{kind:"hexagon",force:0,label:"DISAPPEARING HEX TILES"},
  "neon-night-shift":{kind:"datastream",force:3.8,label:"DATA STREAMS"},
+ "neon-run":{kind:"datastream",force:3.2,label:"DATA STREAMS"},
+ "prism-path":{kind:"datastream",force:4.1,label:"PRISM DATA STREAMS"},
  "jump-jam-junction":{kind:"bounce",force:12,label:"SUPER BOUNCE"},
  "rollaway-ridges":{kind:"ice",force:2.4,label:"LOW FRICTION"},
  "block-party-bay":{kind:"crusher",force:1.7,label:"MOVING BLOCKS"},
@@ -1082,7 +1084,7 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
  }
 }
 const hexTiles=[];
-if(requestedLevel==="hexagon-havoc"){
+if(["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
  const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
@@ -1096,7 +1098,7 @@ if(requestedLevel==="hexagon-havoc"){
  }
 }
 function terrainGroundAt(x,z){
- if(requestedLevel==="hexagon-havoc"){
+ if(["hexagon-havoc","royal-rumble-run","final-floatdown"].includes(requestedLevel)){
   if(z>4.5||z<-44.5)return 0;
   let best=null,bestD=Infinity;
   for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=x-tile.x,dz=z-tile.z,d=dx*dx+dz*dz;if(d<bestD){bestD=d;best=tile;}}
