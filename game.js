@@ -1210,7 +1210,7 @@ document.querySelectorAll("[data-key]").forEach(button=>{
   button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
 });
 const bindAction=(id,action)=>{const el=document.querySelector(id);el.addEventListener("pointerdown",e=>{e.preventDefault();action();el.classList.add("pressed");});el.addEventListener("pointerup",()=>el.classList.remove("pressed"));el.addEventListener("pointercancel",()=>el.classList.remove("pressed"));};
-bindAction("#touch-jump",jump);bindAction("#touch-dive",dive);bindAction("#touch-dash",dash);
+bindAction("#touch-jump",jump);bindAction("#touch-dive",dive);bindAction("#touch-grab",grab);bindAction("#touch-dash",dash);
 
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;
