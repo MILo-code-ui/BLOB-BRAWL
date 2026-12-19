@@ -411,7 +411,7 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
   if(!tile)continue;
   const x=THREE.MathUtils.clamp(Number(tile.x)||0,-4.6,4.6),z=THREE.MathUtils.clamp(Number(tile.z)||-5,-42,-5),height=THREE.MathUtils.clamp(Number(tile.height)||0,0,3);
   const kind=["platform","block","bounce-pad","launch-pad"].includes(tile.kind)?tile.kind:"platform",type=Object.hasOwn(terrainPalette,tile.type)?tile.type:"grass";
-  const block=kind==="block",thickness=block?1.8:.55,top=height+thickness;
+  const block=kind==="block",thickness=block?1.8:.55,top=height+thickness-.275;
   const material=new THREE.MeshStandardMaterial({color:terrainPalette[type],roughness:type==="ice"?.22:.82,metalness:type==="ice"?.18:0,emissive:kind==="bounce-pad"?0x4620a0:kind==="launch-pad"?0x9b4b10:type==="lava"?0x9b2608:0x000000,emissiveIntensity:kind==="platform"?.0:.65});
   const tileMesh=new THREE.Mesh(new THREE.BoxGeometry(block?3.7:4.45,thickness,3.68),material);
   tileMesh.position.set(x,height+thickness/2-.275,z);tileMesh.castShadow=true;tileMesh.receiveShadow=true;scene.add(tileMesh);
@@ -556,7 +556,7 @@ function animate(){
     state.x=THREE.MathUtils.clamp(state.x,-6.9,6.9);
     state.vy-=physics.gravity*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
-    if(state.y<=groundY){if(groundY>-50){state.y=groundY;state.vy=0;state.grounded=true;}else{state.grounded=false;}}
+    if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const bounced=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");state.vy=bounced?(landed.kind==="launch-pad"?19:13.5):0;state.grounded=!bounced;}else{state.grounded=false;}}
     if(state.diving>0)state.diving=Math.max(0,state.diving-dt);
     state.boost=Math.max(0,state.boost-dt);
     state.dash=Math.max(0,state.dash-dt);
