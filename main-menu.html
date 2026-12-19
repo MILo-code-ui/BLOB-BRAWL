@@ -32,7 +32,7 @@
         <h1>READY.<br><em>SET.</em><br>WOBBLE!</h1>
         <p class="hub-lede">Big jumps. Wild courses. One tiny blob with a huge dream. Make your move!</p>
         <a class="hub-queue-button" href="#level-select" data-panel="levels"><span class="queue-play">▶</span><span><b>PLAY</b><small>SOLO PRACTICE · NEON RUN</small></span><strong>→</strong></a>
-        <div class="hub-hero-meta"><span><i></i> 3 GAME MODES</span><span>BUILD 0.1.0</span></div>
+        <div class="hub-hero-meta"><span><i></i> 40 MAIN LEVELS</span><span>BUILD 0.1.0</span></div>
       </div>
       <div class="hub-stage-art" aria-label="Bouncy mint blob mascot on a floating arena">
         <div class="stage-sun"></div><div class="stage-orbit stage-orbit-a"></div><div class="stage-orbit stage-orbit-b"></div>
@@ -48,7 +48,7 @@
 
     <section class="hub-content">
       <div class="hub-main-column">
-        <div class="hub-section-title"><div><p>CHOOSE YOUR CHAOS</p><h2>SHOW SELECT</h2></div><span class="hub-section-count">03 / 03 PLAYABLE</span></div>
+        <div class="hub-section-title"><div><p>CHOOSE YOUR CHAOS</p><h2>SHOW SELECT</h2></div><span class="hub-section-count">40 COURSES AVAILABLE</span></div>
         <div class="show-grid">
           <a class="show-tile show-featured" href="#level-select" data-panel="levels">
             <div class="show-art art-neon"><span class="art-label">FEATURED</span><div class="mini-track"><i></i><i></i><i></i></div><div class="mini-runner"></div><span class="art-big-number">01</span></div>
@@ -143,7 +143,29 @@
    ["tidal-tumble","15","TIDAL TUMBLE","MEDIUM","Escape the rising tide before it catches you.","#54d9c8","SPINNER"],
    ["marble-mayhem","16","MARBLE MAYHEM","HARD","Navigate 5 timed doors in order.","#f2a7d0","MIXED"],
    ["starfall-sprint","17","STARFALL SPRINT","EXPERT","Dash through 9 falling star targets.","#ffe27a","SPEED"],
-   ["champion-circuit","18","CHAMPION CIRCUIT","EXPERT","Earn 3 medals to complete the champion gauntlet.","#ff657f","MIXED"]
+   ["champion-circuit","18","CHAMPION CIRCUIT","EXPERT","Earn 3 medals to complete the champion gauntlet.","#ff657f","MIXED"],
+   ["lily-lagoon","19","LILY LAGOON","Bounce across giant lily pads and floating stepping stones.","MEDIUM","#69e9c5","JUMP"],
+   ["velocity-vault","20","VELOCITY VAULT","Chain boost lanes, split tracks and tight racing gates.","HARD","#ffca69","SPEED"],
+   ["wall-wave","21","WALL WAVE","Dodge sliding wall panels and timed moving barriers.","Survive for 35 seconds in this arena.","#e5b5ff","MIXED"],
+   ["slime-slide","22","SLIME SLIDE","Ride a twisting slime chute through bouncing hazards.","MEDIUM","#9aff8d","JUMP"],
+   ["pinball-panic","23","PINBALL PANIC","Bounce between bumpers while giant paddles sweep the arena.","HARD","#ff8fc7","SPINNER"],
+   ["skybridge-scramble","24","SKYBRIDGE SCRAMBLE","Cross suspended bridges, narrow turns and moving platforms.","HARD","#a6d9ff","JUMP"],
+   ["magnet-mayhem","25","MAGNET MAYHEM","Navigate magnetic-looking moving orbs and steel gates.","HARD","#b5e9ff","MIXED"],
+   ["conveyor-canyon","26","CONVEYOR CANYON","Fight moving belts, rollers and shifting platforms.","Survive for 40 seconds in this arena.","#ffd18b","SPEED"],
+   ["hexa-hop","27","HEXA HOP","Keep hopping across a disappearing-looking hex arena.","Survive for 45 seconds in this arena.","#8dffe0","JUMP"],
+   ["cannon-cove","28","CANNON COVE","Dodge cannonball lanes and launch-pad jumps across the bay.","HARD","#8de8ff","JUMP"],
+   ["windmill-works","29","WINDMILL WORKS","Weave through giant rotating windmills and turning beams.","MEDIUM","#ffe18a","SPINNER"],
+   ["crystal-climb","30","CRYSTAL CLIMB","Scale a winding crystal route with narrow platforms and jumps.","HARD","#d5baff","JUMP"],
+   ["disco-dash","31","DISCO DASH","Race across a neon dance floor as spinning beams sweep by.","Survive for 35 seconds in this arena.","#ff82d2","SPEED"],
+   ["tumble-towers","32","TUMBLE TOWERS","Thread through tall towers, swinging bridges and falling blocks.","EXPERT","#ffb08a","MIXED"],
+   ["bubble-barrage","33","BUBBLE BARRAGE","Stay upright while giant bouncing bubbles crowd the arena.","Survive for 40 seconds in this arena.","#a8f4ff","SPINNER"],
+   ["glacier-glide","34","GLACIER GLIDE","Slide through icy turns and dodge falling glacier chunks.","HARD","#c9f5ff","SPEED"],
+   ["jungle-jumps","35","JUNGLE JUMPS","Leap between jungle platforms, bounce drums and vine swings.","MEDIUM","#9be878","JUMP"],
+   ["laser-lab","36","LASER LAB","Cross a high-tech maze of timed laser gates and moving pistons.","EXPERT","#ff6fae","SPEED"],
+   ["rainbow-rapids","37","RAINBOW RAPIDS","Follow a twisting river route through rolling water gates.","MEDIUM","#8effd8","MIXED"],
+   ["meteor-mayhem","38","METEOR MAYHEM","Survive a meteor shower and sweeping crater hazards.","Survive for 45 seconds in this arena.","#ffb477","MIXED"],
+   ["robo-rumble","39","ROBO RUMBLE","Avoid robot arms, piston presses and rotating gear hazards.","EXPERT","#b8d4ff","SPINNER"],
+   ["crown-rush","40","CROWN RUSH","Grab the medals and sprint through the final royal gauntlet.","EXPERT","#ffe28a","MIXED"]
   ].map(v=>'<a class="level-card" data-level-type="'+v[6]+'" href="./game.html?level='+v[0]+'" style="--level-color:'+v[5]+'"><span class="level-card-top"><b>'+v[1]+'</b><small>'+v[3]+'</small></span><span class="level-card-art"><i></i><i></i><i></i></span><strong>'+v[2]+'</strong><span>'+v[4]+'</span><em>'+v[6]+' · PLAY →</em></a>').join("")+'</div>'];
  if(key==="locker")p=["YOUR LOCKER","CUSTOMIZE YOUR BLOB",
    '<p class="hub-dialog-note">Choose a color and name. Your look is saved on this device and used in Solo Practice.</p><div class="locker-preview"><div class="locker-blob" id="locker-blob"></div><b id="locker-preview-name"></b></div><label class="studio-field-label" for="blob-name">PLAYER NAME</label><input class="studio-text-input" id="blob-name" maxlength="16"><p class="studio-field-label">CHOOSE YOUR COLOR</p><div class="studio-swatches locker-swatches">'+["#5df2d0","#ff79b8","#83a7ff","#ffc96b","#bd91ff","#ff805e","#f3f4ff"].map(v=>'<button type="button" class="studio-swatch" data-blob-color="'+v+'" style="--swatch:'+v+'" aria-label="Blob color '+v+'"></button>').join("")+'</div><button type="button" class="studio-preview-button" id="save-blob-look">SAVE LOOK ✓</button>'];
