@@ -258,6 +258,18 @@ const ROUTES={
  "cloudburst-climb":{amp:2.96,period:23.6,phase:1.6600000000000001,width:9.9,pattern:"scurve"},
  "final-floatdown":{amp:3.48,period:25.700000000000003,phase:2.0299999999999994,width:10.450000000000001,pattern:"arc"}
 };
+// The 20 lift stages get individual curved routes instead of silently reusing Neon Run.
+const liftStageEntries=Object.entries(LEVELS).filter(([,profile])=>profile.mechanic==="lift");
+const liftRoutePatterns=["arc","zigzag","switchback","scurve"];
+for(const [index,[id]] of liftStageEntries.entries()){
+ ROUTES[id]={
+  amp:2.25+(index%4)*.48,
+  period:15+(index%5)*2.4,
+  phase:(index*.73)%(Math.PI*2),
+  width:9.4+(index%3)*.45,
+  pattern:liftRoutePatterns[index%liftRoutePatterns.length]
+ };
+}
 const route=ROUTES[requestedLevel]||ROUTES["neon-run"];
 function routeWave(a){const p=a;if(route.pattern==="switchback")return Math.asin(Math.sin(p))*2/Math.PI;if(route.pattern==="zigzag")return Math.sin(p)+.28*Math.sin(p*2.6);if(route.pattern==="scurve")return Math.sin(p)+.22*Math.sin(p*2);if(route.pattern==="arc")return Math.sin(p*.72);return Math.sin(p);}
 const routeStartWave=routeWave(route.phase);
@@ -909,6 +921,12 @@ const MODE={
  "cloudburst-climb":{title:"CLOUDBURST CLIMB",hint:"Climb cloud platforms through gusts and bouncing pads.",kind:"race",goal:1},
  "final-floatdown":{title:"FINAL FLOATDOWN",hint:"A finale of floating decks, timed jumps and sweeping hazards.",kind:"race",goal:1}
 };
+// Every lift stage has a real multi-step objective, not the generic sprint fallback.
+for(const [id,profile] of Object.entries(LEVELS)){
+ if(profile.mechanic==="lift"&&!MODE[id]){
+  MODE[id]={title:"VERTICAL LIFT RACE",hint:"Ride four moving lift decks, collect their beacons, then reach the finish.",kind:"lift",goal:4};
+ }
+}
 const mode=customLevelData?{title:"CUSTOM COURSE",hint:"Build your own route and reach the finish.",kind:"race",goal:1}:{...(MODE[requestedLevel]||MODE["neon-run"])};
 if(COURSE_ARCHETYPE_BY_ID[requestedLevel]==="hex-survival"){mode.title="HEX SURVIVAL";mode.hint="Keep moving across disappearing tiles. Stay above the slime!";mode.kind="survive";mode.goal=45;}
 if(COURSE_ARCHETYPE_BY_ID[requestedLevel]==="roll-out-survival"){mode.title="ROLL OUT SURVIVAL";mode.hint="Avoid the rotating hazards until the round timer ends.";mode.kind="survive";mode.goal=40;}
@@ -995,6 +1013,15 @@ const PHYSICS={
  "cloudburst-climb":{speed:7.82,jump:10.36,gravity:19,dash:1.9},
  "final-floatdown":{speed:8.04,jump:10.78,gravity:20,dash:2.1}
 };
+// Give lift stages tuned movement profiles rather than inheriting Neon Run physics.
+for(const [index,[id]] of liftStageEntries.entries()){
+ PHYSICS[id]={
+  speed:6.55+(index%5)*.3,
+  jump:9.2+(index%4)*.45,
+  gravity:17.5+(index%4)*1.25,
+  dash:1.55+(index%3)*.2
+ };
+}
 const physics=PHYSICS[requestedLevel]||PHYSICS["neon-run"];
 
 const COURSE_RULES={
@@ -1124,13 +1151,13 @@ const itemLayouts={
  medals:[[-4,2,-10],[4,2,-25],[0,3,-40]]
 };
 if(itemLayouts[mode.kind])itemLayouts[mode.kind].forEach((p,i)=>addObjectiveItem(mode.kind,p[0],p[1],p[2],i));
-if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"].includes(mode.kind)){
+if(["checkpoints","islands","switches","rings","boosts","charge","doors","break","lift"].includes(mode.kind)){
  const n=mode.goal;
  for(let i=0;i<n;i++){
   const x=[-4,4,0,-3,3,0][i%6],z=-5-i*(36/Math.max(1,n-1));
   const kind=mode.kind==="switches"?"switch":mode.kind==="rings"?"ring":mode.kind==="break"?"break":mode.kind;
   const geo=kind==="ring"?new THREE.TorusGeometry(1,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.65);
-  const worldX=x+routeCenterAt(z);const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(worldX,kind==="ring"?2.3:1,z);mesh.castShadow=true;scene.add(mesh);
+  const worldX=x+routeCenterAt(z),itemY=kind==="ring"?2.3:mode.kind==="lift"?2.15+(i%2)*.3:1;const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(worldX,itemY,z);mesh.castShadow=true;scene.add(mesh);
   objectiveItems.push({kind,mesh,x:worldX,y:mesh.position.y,z,index:i,active:true});
  }
 }
@@ -1187,6 +1214,12 @@ window.__BLOB_LEVEL_PROFILE={
  mechanicLabel:courseRule?.label||"STANDARD COURSE",
  mechanicHazards:specialHazards.map(h=>h.type),
  objectiveKind:mode.kind,
+ routePattern:route.pattern,
+ routeAmplitude:route.amp,
+ routePeriod:route.period,
+ movementSpeed:physics.speed,
+ jumpImpulse:physics.jump,
+ gravity:physics.gravity,
  layoutSeed:courseSeed(requestedLevel)
 };
 
