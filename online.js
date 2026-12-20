@@ -20,8 +20,8 @@
     $("#connection span").textContent = message;
   };
   const feedback = message => { $("#feedback").textContent = message; };
-  const baseUrl = () => serverInput.value.trim().replace(/\\/$/, "");
-  const validServer = () => /^https:\\/\\/[a-z0-9.-]+(?::\\d+)?$/i.test(baseUrl()) && !baseUrl().includes("YOUR-WORKER");
+  const baseUrl = () => serverInput.value.trim().replace(/\/$/, "");
+  const validServer = () => /^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(baseUrl()) && !baseUrl().includes("YOUR-WORKER");
   const cleanName = () => nameInput.value.replace(/[<>]/g, "").trim().slice(0,16) || "BLOB PLAYER";
   const send = data => { if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data)); };
   function renderPlayers() {
