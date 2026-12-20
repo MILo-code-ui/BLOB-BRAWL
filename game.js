@@ -1282,7 +1282,8 @@ if(urlParams.get("bot")==="1"){
  window.__BLOB_BOT_PROBE=()=>({
   x:state.x,y:state.y,z:state.z,vx:state.vx,vz:state.vz,grounded:state.grounded,finished:state.finished,
   progress:Math.max(0,Math.min(100,(courseStartZ-state.z)/(courseStartZ-courseFinishZ)*100)),
-  hazards:specialHazards.map(h=>({type:h.type,x:h.group.position.x,z:h.group.position.z}))
+  hazards:specialHazards.map(h=>({type:h.type,x:h.group.position.x,z:h.group.position.z})),
+  inputs:[...keys]
  });
 }
 const hurdleZones=level.hurdles;
@@ -1390,6 +1391,8 @@ window.addEventListener("keydown",e=>{
   if(e.code==="KeyR")reset();
 });
 window.addEventListener("keyup",e=>keys.delete(e.code));
+// Clear held controls if the browser loses focus so movement cannot get stuck.
+window.addEventListener("blur",()=>keys.clear());
 renderer.domElement.addEventListener("pointerdown",e=>{pointerDown=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener("pointerup",()=>pointerDown=false);
 renderer.domElement.addEventListener("pointermove",e=>{
