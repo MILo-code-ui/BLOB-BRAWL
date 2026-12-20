@@ -1918,6 +1918,8 @@ function animate(){
 
     // No one-size-fits-all hurdle or sweeper collision: this course's recipe handles it.
     player.position.set(state.x,state.y,state.z);
+    if(multiplayerRoom&&multiplayerSocket?.readyState===WebSocket.OPEN){multiplayerSendClock+=dt;if(multiplayerSendClock>=1/15){multiplayerSendClock=0;sendMultiplayer({type:"state",x:state.x,y:state.y,z:state.z});}}
+    for(const remote of remoteBlobs.values()){remote.group.position.x=THREE.MathUtils.lerp(remote.group.position.x,remote.target.x,Math.min(1,dt*14));remote.group.position.y=THREE.MathUtils.lerp(remote.group.position.y,remote.target.y,Math.min(1,dt*14));remote.group.position.z=THREE.MathUtils.lerp(remote.group.position.z,remote.target.z,Math.min(1,dt*14));}
     const moving=Math.hypot(state.vx,state.vz)>.55&&state.grounded;
     const runCycle=now*(state.boost>0?17:12);
     const stumbleBlend=state.stumble>0?Math.sin((.62-state.stumble)*24)*Math.min(1,state.stumble*3):0;
