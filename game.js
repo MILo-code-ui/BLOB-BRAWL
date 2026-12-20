@@ -1544,6 +1544,7 @@ function updateTimer(){
 }
 function finish(){
   state.finished=true;
+  if(multiplayerRoom&&!multiplayerFinished){multiplayerFinished=true;sendMultiplayer({type:"finished",time:state.elapsed});}
   const score=state.elapsed;
   if(state.best===null||score<state.best){state.best=score;localStorage.setItem(bestKey,String(score));bestLabel.textContent=score.toFixed(1)+"s";}
   message.innerHTML="CHALLENGE COMPLETE!<small>"+mode.title+" · "+score.toFixed(1)+" seconds · Press R to play again</small>";
@@ -1666,8 +1667,11 @@ function animate(){
   // Static course decorations do not need per-frame rotation.
   if(!state.finished){
     if(rapierCourse)rapierCourse.clearHits();
-    const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
-    const side=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
+    const raceLocked=!!(multiplayerRoom&&multiplayerStartAt&&Date.now()<multiplayerStartAt);
+    if(multiplayerRoom&&multiplayerStartAt&&!raceLocked&&!state.started){state.started=true;multiplayerHud.textContent="GO! GO! GO!";}
+    const forward=raceLocked?0:(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
+    const side=raceLocked?0:(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
+    if(raceLocked)multiplayerHud.textContent="RACE STARTS IN "+Math.max(1,Math.ceil((multiplayerStartAt-Date.now())/1000));
     direction.set(side,0,-forward);
     if(direction.lengthSq()>0){
       direction.normalize().applyAxisAngle(worldUp,cameraYaw);
