@@ -1044,6 +1044,22 @@ const COURSE_RULES={
 };
 for(const id of DATA_STREAM_COURSES){if(!COURSE_RULES[id])COURSE_RULES[id]={kind:"datastream",force:2.7,label:"DATA STREAMS"};}
 for(const id of HEX_SURVIVAL_COURSES){if(!COURSE_RULES[id])COURSE_RULES[id]={kind:"hexagon",force:0,label:"DISAPPEARING HEX TILES"};}
+
+// Every named round family receives a real gameplay modifier, not just a visual theme.
+// Hand-authored course rules above take priority over these family defaults.
+const ARCHETYPE_RULES={
+ "slime-climb":{kind:"slime",force:.72,label:"SLIPPERY SLIME"},
+ "seesaw-scramble":{kind:"tilt",force:2.25,label:"TILTING PLATFORMS"},
+ "door-dash":{kind:"maze",force:1,label:"SHIFTING DOORWAYS"},
+ "roll-out-survival":{kind:"push",force:1.65,label:"SWEEPING PUSH WAVES"},
+ "tiptoe-trail":{kind:"float",force:.52,label:"FLOATING ISLANDS"},
+ "big-fans":{kind:"gust",force:2.6,label:"GIANT FAN GUSTS"},
+ "bounce-party":{kind:"bounce",force:13,label:"SUPER BOUNCE PADS"},
+ "conveyor-chaos":{kind:"conveyor",force:3.1,label:"MOVING CONVEYORS"}
+};
+for(const [id,archetype] of Object.entries(COURSE_ARCHETYPE_BY_ID)){
+ if(!COURSE_RULES[id]&&ARCHETYPE_RULES[archetype])COURSE_RULES[id]={...ARCHETYPE_RULES[archetype]};
+}
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
 const courseMechanicHazards={
@@ -1051,8 +1067,15 @@ const courseMechanicHazards={
  meteor:[["falling",-3,-10],["falling",3,-18],["falling",-2,-27],["falling",3,-36]],
  crusher:[["crusher",-3,-12],["crusher",3,-24],["crusher",0,-36]],
  launch:[["bounce",-3,-10],["bounce",3,-20],["bounce",-3,-30],["bounce",3,-40]],
+ bounce:[["bounce",-3,-10],["bounce",3,-20],["bounce",-3,-30],["bounce",3,-40]],
  swing:[["pendulum",-3,-12],["pendulum",3,-25],["pendulum",0,-38]],
  lava:[["wave",0,-12],["wave",0,-25],["wave",0,-38]],
+ slime:[["crusher",-3,-12],["wave",3,-24],["piston",0,-36]],
+ tilt:[["seesaw",-3,-12],["seesaw",3,-25],["seesaw",0,-38]],
+ push:[["wave",-3,-12],["crusher",3,-25],["wave",0,-38]],
+ float:[["cloud",-3,-12],["platform",3,-25],["cloud",0,-38]],
+ gust:[["fan",-3,-12],["fan",3,-25],["pendulum",0,-38]],
+ conveyor:[["conveyor",-3,-12],["conveyor",3,-25],["piston",0,-38]],
  maze:[["door",0,-10],["door",0,-19],["door",0,-29],["door",0,-39]]
 };
 for(const [type,x,z] of (courseMechanicHazards[courseRule?.kind]||[])){
@@ -1150,6 +1173,10 @@ window.__BLOB_LEVEL_PROFILE={
  dataStreamGateCount:dataStreamGates.length,
  obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
  obstacleCount:activeRecipe.length,
+ mechanic:courseRule?.kind||"standard",
+ mechanicLabel:courseRule?.label||"STANDARD COURSE",
+ mechanicHazards:specialHazards.map(h=>h.type),
+ objectiveKind:mode.kind,
  layoutSeed:courseSeed(requestedLevel)
 };
 
