@@ -1277,6 +1277,14 @@ playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
 const state={x:0,y:0,z:7,vx:0,vz:0,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0,stumble:0,stumbleSpin:0,hitX:0,hitZ:0};
 const courseStartZ=7, courseFinishZ=-43;
+// A read-only state probe is enabled only for the automated browser playtester.
+if(urlParams.get("bot")==="1"){
+ window.__BLOB_BOT_PROBE=()=>({
+  x:state.x,y:state.y,z:state.z,grounded:state.grounded,finished:state.finished,
+  progress:Math.max(0,Math.min(100,(courseStartZ-state.z)/(courseStartZ-courseFinishZ)*100)),
+  hazards:specialHazards.map(h=>({type:h.type,x:h.group.position.x,z:h.group.position.z}))
+ });
+}
 const hurdleZones=level.hurdles;
 if(state.best!==null)bestLabel.textContent=state.best.toFixed(1)+"s";
 const courseName=document.querySelector("#course-name");if(courseName)courseName.textContent=level.name;
