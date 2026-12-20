@@ -50,16 +50,40 @@ export async function createCoursePhysics({ route, routeCenterAt, routeFrameAt, 
   const qY = (a) => ({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) });
   const qZ = (a) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
-  // Segmented runway colliders follow the same curved centerline as the rendered course.
-  if (!customLevelData && !["hexagon-havoc","hexa-hop","royal-rumble-run","final-floatdown","block-party-bay","shifting-shores","marble-mountain","midnight-maze","bubble-bayou","seaside-scramble"].includes(courseId)) {
+  // Physical runway segments must use the exact direction of the visible track.
+  // Without this rotation, curved courses have invisible collision lips at every bend.
+  const hexCourseIds = ["hexagon-havoc","hexa-hop","royal-rumble-run","final-floatdown","block-party-bay","shifting-shores","marble-mountain","midnight-maze","bubble-bayou","seaside-scramble"];
+  if (!customLevelData && !hexCourseIds.includes(courseId)) {
     for (let z = 5; z >= -44; z -= 2.45) {
       const center = routeCenterAt(z);
-      addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
+      const frame = routeFrameAt ? routeFrameAt(z) : null;
+      const rotation = frame ? qY(Math.atan2(frame.fx, frame.fz)) : undefined;
+      addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z, rotation);
     }
   } else if (customLevelData && Array.isArray(customLevelData.routePoints) && customLevelData.routePoints.length > 1) {
-    const first=customLevelData.routePoints[0],last=customLevelData.routePoints[customLevelData.routePoints.length-1];
-    addFixed(box(6.5,0.275,4),routeCenterAt(first.z),0,first.z-1.5);
-    addFixed(box(6.5,0.275,2),routeCenterAt(last.z-2),0,last.z-2);
+    const points = customLevelData.routePoints
+      .map(point => ({ x: Number(point.x) || 0, z: Number(point.z) || 0 }))
+      .sort((a, b) => b.z - a.z);
+    // Match the 14.4-unit visual ribbon with a continuous, slightly overlapping floor.
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const length = Math.hypot(dx, dz);
+      if (length < 0.05) continue;
+      const angle = Math.atan2(dx, dz);
+      addFixed(
+        box(7.2, 0.29, length / 2 + 0.1),
+        (a.x + b.x) / 2,
+        -0.29,
+        (a.z + b.z) / 2,
+        qY(angle)
+      );
+    }
+    const first = points[0], last = points[points.length - 1];
+    const startFrame = routeFrameAt ? routeFrameAt(first.z) : null;
+    const finishFrame = routeFrameAt ? routeFrameAt(last.z) : null;
+    addFixed(box(6.5, 0.175, 2.5), first.x, 0.03, first.z, startFrame ? qY(Math.atan2(startFrame.fx, startFrame.fz)) : undefined);
+    addFixed(box(6.5, 0.2, 2.5), routeCenterAt(last.z - 2), 0.05, last.z - 2, finishFrame ? qY(Math.atan2(finishFrame.fx, finishFrame.fz)) : undefined);
   } else {
     addFixed(box(6.5,0.275,4),0,0,1.5);
     addFixed(box(6.5,0.275,2),0,0,-42.5);
