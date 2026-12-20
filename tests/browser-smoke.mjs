@@ -77,6 +77,18 @@ try {
     throw new Error("Menu settings did not apply their selected values.");
   }
   await page.locator("#hub-dialog-close").click();
+  await page.reload();
+  const persistedProfile = await page.evaluate(() => ({
+    name: document.querySelector(".hub-profile b")?.textContent,
+    color: getComputedStyle(document.documentElement).getPropertyValue("--blob-color").trim(),
+    shape: document.documentElement.dataset.buttonShape,
+    finish: document.documentElement.dataset.buttonFinish,
+    reducedMotion: document.documentElement.classList.contains("hub-reduced-motion")
+  }));
+  if (persistedProfile.name !== "TEST BLOB" || persistedProfile.color.toLowerCase() !== "#83a7ff" ||
+      persistedProfile.shape !== "pill" || persistedProfile.finish !== "solid" || !persistedProfile.reducedMotion) {
+    throw new Error("Saved player appearance or menu settings did not persist after reloading the hub.");
+  }
 
   await page.locator('[data-panel="party"]').click();
   if (!(await page.locator(".coming-panel").innerText()).includes("IN DEVELOPMENT")) {
