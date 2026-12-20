@@ -271,11 +271,11 @@ for(const [index,[id]] of liftStageEntries.entries()){
  };
 }
 const route=ROUTES[requestedLevel]||ROUTES["neon-run"];
-function routeWave(a){const p=a;if(route.pattern==="switchback")return Math.asin(Math.sin(p))*2/Math.PI;if(route.pattern==="zigzag")return Math.sin(p)+.28*Math.sin(p*2.6);if(route.pattern==="scurve")return Math.sin(p)+.22*Math.sin(p*2);if(route.pattern==="arc")return Math.sin(p*.72);return Math.sin(p);}
+function routeWave(a){const p=a;if(route.pattern==="switchback")return Math.tanh(2.35*Math.sin(p));if(route.pattern==="zigzag")return Math.sin(p)+.42*Math.sin(p*2.6);if(route.pattern==="scurve")return Math.sin(p)+.38*Math.sin(p*2);if(route.pattern==="arc")return Math.sin(p*.58);return Math.sin(p)+.16*Math.sin(p*3);}
 const routeStartWave=routeWave(route.phase);
 const customRoutePoints=customLevelData&&Array.isArray(customLevelData.routePoints)&&customLevelData.routePoints.length>1?customLevelData.routePoints.map(p=>({x:Number(p.x)||0,z:Number(p.z)||0})).sort((a,b)=>b.z-a.z):[{x:0,z:7},{x:0,z:-43}];
 const customRouteStartZ=customRoutePoints[0].z,customRouteFinishZ=customRoutePoints[customRoutePoints.length-1].z;
-function routeCenterAt(z){if(customLevelData){if(z>=customRouteStartZ)return customRoutePoints[0].x;if(z<=customRouteFinishZ)return customRoutePoints[customRoutePoints.length-1].x;let i=1;while(i<customRoutePoints.length&&customRoutePoints[i].z>z)i++;const a=customRoutePoints[i-1],b=customRoutePoints[i],t=(a.z-z)/Math.max(.001,a.z-b.z);return a.x+(b.x-a.x)*t;}const p=(z-7)*Math.PI*2/route.period+route.phase;return route.amp*.5*(routeWave(p)-routeStartWave);}
+function routeCenterAt(z){if(customLevelData){if(z>=customRouteStartZ)return customRoutePoints[0].x;if(z<=customRouteFinishZ)return customRoutePoints[customRoutePoints.length-1].x;let i=1;while(i<customRoutePoints.length&&customRoutePoints[i].z>z)i++;const a=customRoutePoints[i-1],b=customRoutePoints[i],t=(a.z-z)/Math.max(.001,a.z-b.z);return a.x+(b.x-a.x)*t;}const p=(z-7)*Math.PI*2/route.period+route.phase;return route.amp*.72*(routeWave(p)-routeStartWave);}
 function routeFrameAt(z){const c=routeCenterAt(z),slope=(routeCenterAt(z+.35)-routeCenterAt(z-.35))/.7,len=Math.hypot(1,slope);return{cx:c,fx:-slope/len,fz:-1/len,rx:1/len,rz:-slope/len};}
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
