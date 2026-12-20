@@ -34,7 +34,7 @@ camera.position.set(0, 7, 12);
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
 // Cap render resolution: high-DPI screens can otherwise draw several times too many pixels.
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 0.8));
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -654,8 +654,8 @@ const specialHazards=[];
 const addHazard=(type,x,z,opts={})=>{
   const g=new THREE.Group();x+=routeCenterAt(z);g.position.set(x,opts.y??.8,z);scene.add(g);
   const primary=opts.color??pinkMat;
-  const makeBox=(px,py,pz,sx,sy,sz,m=primary)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
-  const makeBall=(px,py,pz,r,m=primary)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
+  const makeBox=(px,py,pz,sx,sy,sz,m=primary)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(px,py,pz);o.castShadow=false;o.receiveShadow=false;g.add(o);return o;};
+  const makeBall=(px,py,pz,r,m=primary)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(px,py,pz);o.castShadow=false;o.receiveShadow=false;g.add(o);return o;};
   const data={type,x,z,group:g,phase:opts.phase??0,speed:opts.speed??1.5,range:opts.range??3,hit:opts.hit??1.5};
   if(type==="pendulum"){data.arm=makeBox(0,-1.1,0,.22,2.4,.22,goldMat);data.weight=makeBall(0,-2.35,0,.72,pinkMat);}
   if(type==="conveyor"){data.deck=makeBox(0,0,0,5,.28,3,cyanMat);data.direction=opts.direction??1;}
@@ -1148,12 +1148,27 @@ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  scene.add(hexInstances);
  for(const tile of hexTiles)tile.instanceMesh=hexInstances;
 }
+function nearestHexTile(x,z){
+ const row=Math.round((3.8-z)/.99);
+ if(row<0||row>=48)return null;
+ const offset=row%2?.575:0;
+ const col=Math.round((x-(routeCenterAt(z)-5.75+offset))/1.15);
+ let best=null,bestD=Infinity;
+ for(let rr=Math.max(0,row-1);rr<=Math.min(47,row+1);rr++){
+  const off=rr%2?.575:0;
+  for(let cc=Math.max(0,col-1);cc<=Math.min(10,col+1);cc++){
+   const tile=hexTiles[rr*11+cc];if(!tile||!tile.mesh.visible)continue;
+   const dx=x-tile.x,dz=z-tile.z,d=dx*dx+dz*dz;
+   if(d<bestD){bestD=d;best=tile;}
+  }
+ }
+ return best&&bestD<.72*.72?best:null;
+}
 function terrainGroundAt(x,z){
  if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
   if(z>4.5||z<-44.5)return 0;
-  let best=null,bestD=Infinity;
-  for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=x-tile.x,dz=z-tile.z,d=dx*dx+dz*dz;if(d<bestD){bestD=d;best=tile;}}
-  return best&&bestD<.72*.72?best.top:-100;
+  const tile=nearestHexTile(x,z);
+  return tile?tile.top:-100;
  }
  if(!customLevelData||!Array.isArray(customLevelData.terrain)){if(z>4.5||z<-44.5)return 0;return Math.abs(x-routeCenterAt(z))<=route.width/2-.45?0:-100;}
  if(z>4.5)return 0;
@@ -1403,6 +1418,7 @@ const worldUp=new THREE.Vector3(0,1,0);
 const lilyRestScale=new THREE.Vector3(1,1,1);
 let hudAccumulator=0;
 let renderAccumulator=0;
+let rapierAccumulator=0;
 function animate(){
   requestAnimationFrame(animate);
   if(document.hidden)return;
@@ -1471,8 +1487,8 @@ function animate(){
     state.vy-=physics.gravity*gravityScale*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
     if(HEX_SURVIVAL_COURSES.includes(requestedLevel)&&state.y<=groundY+.28&&state.vy<=0){
-      let stepped=null,best=Infinity;for(const tile of hexTiles){if(!tile.mesh.visible)continue;const dx=state.x-tile.x,dz=state.z-tile.z,d=dx*dx+dz*dz;if(d<best){best=d;stepped=tile;}}
-      if(stepped&&best<.72*.72&&stepped.stepAt<0){stepped.stepAt=now;stepped.respawnAt=now+4.8;}
+      const stepped=nearestHexTile(state.x,state.z);
+      if(stepped&&stepped.stepAt<0){stepped.stepAt=now;stepped.respawnAt=now+4.8;}
     }
     for(const tile of hexTiles){
       if(tile.stepAt>=0){
@@ -1620,7 +1636,11 @@ function animate(){
     // Synchronize the Rapier world with the animated Three.js hazards, then use
     // Rapier's actual capsule-vs-shape contacts for hit reactions.
     if(rapierCourse){
-      rapierCourse.sync(state.x,state.y,state.z,dt);
+      rapierAccumulator+=dt;
+      if(rapierAccumulator>=1/30){
+        rapierCourse.sync(state.x,state.y,state.z,rapierAccumulator);
+        rapierAccumulator%=1/30;
+      }
       for(const h of specialHazards){
         if(rapierCourse.hit(h)&&state.hitCooldown===0){
           const dx=state.x-h.x,dz=state.z-h.z,len=Math.hypot(dx,dz)||1;
@@ -1683,8 +1703,8 @@ function animate(){
   camera.lookAt(cameraTarget);
   // Keep the simulation responsive while avoiding needless GPU submissions on fast displays.
   renderAccumulator+=dt;
-  if(renderAccumulator>=1/50){
-    renderAccumulator%=1/50;
+  if(renderAccumulator>=1/40){
+    renderAccumulator%=1/40;
     renderer.render(scene,camera);
   }
 }
