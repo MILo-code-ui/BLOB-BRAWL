@@ -3,7 +3,7 @@
   const saved = key => { try { return localStorage.getItem(key) || ""; } catch { return ""; } };
   const profile = (() => { try { return JSON.parse(localStorage.getItem("blobBrawlPlayer") || "{}"); } catch { return {}; } })();
   let color = /^#[0-9a-f]{6}$/i.test(profile.color || "") ? profile.color : "#5df2d0";
-  let socket = null, room = "", playerId = "", players = new Map(), ready = false, pingTimer = 0;
+  let socket = null, room = "", playerId = "", hostId = "", players = new Map(), ready = false, pingTimer = 0;
   const nameInput = $("#player-name"), serverInput = $("#server-url");
   nameInput.value = (profile.name || saved("blobBrawlOnlineName") || "BLOB PLAYER").slice(0,16);
   serverInput.value = saved("blobBrawlServer");
@@ -36,6 +36,7 @@
     ).join("");
     const readyCount = Array.from(players.values()).filter(player => player.ready).length;
     $("#ready-status").textContent = readyCount + " / " + players.size + " ready";
+    $("#start-race").disabled = !(playerId && playerId === hostId && players.size > 0 && readyCount === players.size);
   }
   function escapeText(value) {
     return String(value).replace(/[&<>"']/g, character => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[character]));
@@ -44,11 +45,11 @@
     if (pingTimer) clearInterval(pingTimer);
     pingTimer = 0;
     if (socket) { socket.onclose = null; socket.close(); }
-    socket = null; room = ""; playerId = ""; players.clear(); ready = false;
+    socket = null; room = ""; playerId = ""; hostId = ""; players.clear(); ready = false;
     $("#room-title").textContent = "NO ROOM YET";
     $("#room-code-display").textContent = "------";
     $("#copy-code").disabled = true; $("#leave-room").disabled = true; $("#ready-button").disabled = true;
-    $("#ready-button").textContent = "MARK READY";
+    $("#ready-button").textContent = "MARK READY"; $("#start-race").disabled = true;
     renderPlayers();
   }
   function connect(code) {
@@ -68,13 +69,15 @@
     socket.onmessage = event => {
       let message; try { message = JSON.parse(event.data); } catch { return; }
       if (message.type === "welcome") {
-        playerId = message.id;
+        playerId = message.id; hostId = message.hostId || message.id;
         (message.players || []).forEach(player => players.set(player.id, player));
         renderPlayers();
       } else if (message.type === "player-joined" || message.type === "player-updated") {
         players.set(message.player.id, message.player); renderPlayers();
       } else if (message.type === "player-left") {
         players.delete(message.id); renderPlayers();
+      } else if (message.type === "lobby-status") { hostId = message.hostId || hostId; $("#ready-status").textContent = message.ready + " / " + message.total + " ready"; renderPlayers();
+      } else if (message.type === "race-start") { feedback("Race starting! Loading the course…"); location.href = "./game.html?level=neon-run&room=" + encodeURIComponent(room);
       } else if (message.type === "error") feedback(message.message || "Room error.");
     };
     socket.onerror = () => feedback("Connection error. Check the Worker URL and try again.");
@@ -107,6 +110,7 @@
   $("#join-room").addEventListener("click", joinRoom);
   $("#room-code").addEventListener("input", event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6); });
   $("#leave-room").addEventListener("click", () => { closeRoom(); feedback("You left the room."); setStatus("NOT CONNECTED", false); });
+  $("#start-race").addEventListener("click", () => { if (!$("#start-race").disabled) { send({ type:"start-race" }); feedback("Starting the race for everyone…"); } });
   $("#ready-button").addEventListener("click", () => {
     ready = !ready; send({ type:"ready", ready });
     $("#ready-button").textContent = ready ? "CANCEL READY" : "MARK READY";
