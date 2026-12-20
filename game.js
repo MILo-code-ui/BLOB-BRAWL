@@ -1522,9 +1522,14 @@ window.addEventListener("keydown",e=>{
 });
 window.addEventListener("keyup",e=>keys.delete(e.code));
 // Clear held controls if the browser loses focus so movement cannot get stuck.
-window.addEventListener("blur",()=>keys.clear());
+window.addEventListener("blur",()=>{keys.clear();pointerDown=false;});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){keys.clear();pointerDown=false;}
+});
 renderer.domElement.addEventListener("pointerdown",e=>{pointerDown=true;lastPointerX=e.clientX;lastPointerY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener("pointerup",()=>pointerDown=false);
+renderer.domElement.addEventListener("pointercancel",()=>pointerDown=false);
+renderer.domElement.addEventListener("lostpointercapture",()=>pointerDown=false);
 renderer.domElement.addEventListener("pointermove",e=>{
   if(!pointerDown)return;
   cameraYaw-=(e.clientX-lastPointerX)*.004;
