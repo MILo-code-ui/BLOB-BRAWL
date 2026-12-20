@@ -105,7 +105,11 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders() });
     }
-    if (url.pathname === "/matchmaking" && request.headers.get("Upgrade") === "websocket") {\n      const queue = env.MATCHMAKER.get(env.MATCHMAKER.idFromName("global-queue"));\n      return queue.fetch(request);\n    }\n    if (url.pathname === "/api/health") {
+    if (url.pathname === "/matchmaking" && request.headers.get("Upgrade") === "websocket") {
+      const queue = env.MATCHMAKER.get(env.MATCHMAKER.idFromName("global-queue"));
+      return queue.fetch(request);
+    }
+    if (url.pathname === "/api/health") {
       return Response.json({ ok: true, service: "BLOB BRAWL LOBBIES", maxPlayers: 16 }, { headers: corsHeaders() });
     }
     if (url.pathname === "/api/rooms" && request.method === "POST") {
