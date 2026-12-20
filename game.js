@@ -1338,7 +1338,7 @@ if(rapierCourse&&loading)loading.textContent="THREE.JS + RAPIER ONLINE · BUILDI
 
 // Player blob: squishy-looking body, eyes and tiny feet.
 const player=new THREE.Group(); scene.add(player);
-const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");return /^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
+const savedBlobColor=(()=>{try{const d=JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");const onlineColor=urlParams.get("room")?localStorage.getItem("blobBrawlOnlineColor"):"";return /^#[0-9a-f]{6}$/i.test(onlineColor||"")?onlineColor:/^#[0-9a-f]{6}$/i.test(d.color||"")?d.color:"#5df2d0"}catch{return "#5df2d0"}})();
 const bodyMat=new THREE.MeshStandardMaterial({color:savedBlobColor,roughness:.32,metalness:.08});
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.56,.34,8,20),bodyMat);
 body.scale.set(1.02,1.04,.88); body.position.y=.84; body.castShadow=true; body.receiveShadow=true; player.add(body);
