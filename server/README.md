@@ -23,11 +23,13 @@ The Worker uses a Durable Object namespace configured in `wrangler.toml`. The fi
 - Up to 16 simultaneous lobby connections.
 - Live player join/leave updates.
 - Player names, blob colors and ready status.
-- WebSocket room messaging and basic position-message relay endpoint.
+- Host-controlled synchronized race countdown after every player is ready.
+- Live player position relay; the game renders remote blob avatars and sends movement snapshots.
+- Finish notifications and finish order within the room.
 
 ## Not implemented yet
 
-The current release is a real-time **lobby**, not a complete shared race. The next client integration must connect the game's Rapier player state to the room's position relay, render remote blob avatars, and synchronize race start/finish state. Do not advertise shared-course gameplay until that integration is complete and tested.
+The current release has a first playable shared-race layer: players join the same course, start together, see each other's blob positions, and receive finish-order notifications. Each client still simulates its own physics locally. Player-to-player collisions, authoritative server physics, synchronized moving-hazard simulation, reconnect recovery and robust anti-cheat are not implemented yet. The Cloudflare Worker must be deployed before online play can connect.
 
 ## Operational notes
 
