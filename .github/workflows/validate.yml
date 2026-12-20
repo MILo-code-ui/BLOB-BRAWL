@@ -21,6 +21,10 @@ jobs:
         run: node --input-type=module --check < game.js
       - name: Check Rapier.js physics module syntax
         run: node --input-type=module --check < physics.js
+      - name: Check online lobby client syntax
+        run: node --check online.js
+      - name: Check multiplayer Worker syntax
+        run: node --input-type=module --check < server/worker.js
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
