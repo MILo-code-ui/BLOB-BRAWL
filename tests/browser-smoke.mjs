@@ -63,6 +63,24 @@ try {
   }
   await page.locator("#hub-dialog-close").click();
 
+  // Build, save, and launch a custom course through the terrain + obstacle editor.
+  await page.goto("http://127.0.0.1:4173/level-editor.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#level-name").fill("CI TEST COURSE");
+  await page.locator("#obstacle-type").selectOption("spinner");
+  await page.locator(".course-cell").nth(4).click();
+  await page.locator("#starter-layout").click();
+  const builtTerrain = await page.locator("#terrain-grid .terrain-cell.built").count();
+  if (builtTerrain < 8) throw new Error("The starter terrain layout did not create enough build pieces.");
+  await page.locator("#save-course").click();
+  if (!(await page.locator("#creator-status").innerText()).includes("Saved")) {
+    throw new Error("The level editor did not confirm saving the custom course.");
+  }
+  await Promise.all([
+    page.waitForURL(/game\.html\?custom=/),
+    page.locator("#preview-course").click()
+  ]);
+  await page.waitForSelector("#stage canvas", { timeout: 45000 });
+
   // Verify Three.js + Rapier, movement, and action inputs in a real browser.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#stage canvas", { timeout: 45000 });
