@@ -47,7 +47,7 @@ try {
       obstacleCount: saved.obstacles?.length || 0
     };
   });
-  if (!builtRoute || builtRoute.sectionCount !== 6 || builtRoute.length < 70 || builtRoute.maxX < 5 || builtRoute.obstacleCount !== 1) {
+  if (!builtRoute || builtRoute.sectionCount < 10 || builtRoute.length < 100 || builtRoute.maxX < 5 || builtRoute.obstacleCount !== 1) {
     throw new Error("The level editor did not save a longer curved route with its obstacle: " + JSON.stringify(builtRoute));
   }
   await page.goto("http://127.0.0.1:4173/game.html?custom=" + encodeURIComponent(builtRoute.id) + "&bot=1", { waitUntil: "domcontentloaded" });
