@@ -288,6 +288,19 @@ try {
   if (mobileLayout.display === "none" || !mobileLayout.controlsVisible || !mobileLayout.jumpVisible || !mobileLayout.moveVisible) {
     throw new Error("Mobile touch controls are hidden, too small, or outside the screen: " + JSON.stringify(mobileLayout));
   }
+  // Send a real pointer hold through the on-screen movement pad, not just a visibility check.
+  await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof window.__BLOB_BOT_PROBE === "function", null, { timeout: 45000 });
+  const forwardPad = page.locator('[data-key="KeyW"]');
+  const padBox = await forwardPad.boundingBox();
+  if (!padBox) throw new Error("The mobile forward control has no clickable area.");
+  await page.mouse.move(padBox.x + padBox.width / 2, padBox.y + padBox.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(450);
+  await page.mouse.up();
+  const mobileProgress = await page.evaluate(() => window.__BLOB_BOT_PROBE().progress);
+  if (mobileProgress < 1) throw new Error("The mobile movement pad did not move the player.");
+
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
   console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, physicsProfile, specialProfiles, ...result }));
