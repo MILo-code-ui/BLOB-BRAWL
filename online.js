@@ -81,7 +81,9 @@
       } else if (message.type === "player-joined" || message.type === "player-updated") {
         players.set(message.player.id, message.player); renderPlayers();
       } else if (message.type === "player-left") {
-        players.delete(message.id); renderPlayers();
+        players.delete(message.id);
+        hostId = message.hostId || hostId;
+        renderPlayers();
       } else if (message.type === "lobby-status") { hostId = message.hostId || hostId; $("#ready-status").textContent = message.ready + " / " + message.total + " ready"; renderPlayers();
       } else if (message.type === "race-start") { feedback("Race starting! Loading the course…"); location.href = "./game.html?level=neon-run&room=" + encodeURIComponent(room);
       } else if (message.type === "error") feedback(message.message || "Room error.");
