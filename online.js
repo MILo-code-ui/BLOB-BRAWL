@@ -12,6 +12,12 @@
     button.classList.toggle("selected", button.dataset.color === color);
     button.addEventListener("click", () => {
       color = button.dataset.color;
+      try {
+        localStorage.setItem("blobBrawlOnlineColor", color);
+        const savedProfile = JSON.parse(localStorage.getItem("blobBrawlPlayer") || "{}");
+        savedProfile.color = color;
+        localStorage.setItem("blobBrawlPlayer", JSON.stringify(savedProfile));
+      } catch {}
       document.querySelectorAll("[data-color]").forEach(item => item.classList.toggle("selected", item === button));
     });
   });
