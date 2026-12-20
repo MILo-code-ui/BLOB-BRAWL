@@ -1280,6 +1280,8 @@ window.__BLOB_LEVEL_PROFILE={
  objectiveKind:mode.kind,
  routePattern:customLevelData?"player-built-curves":route.pattern,
  customRoutePointCount:customRoutePoints.length,
+ customRouteMaxX:Math.max(...customRoutePoints.map(p=>p.x)),
+ customRouteMinX:Math.min(...customRoutePoints.map(p=>p.x)),
  customRouteLength:customLevelData?Math.round(customRoutePoints.reduce((sum,p,i)=>i?sum+Math.hypot(p.x-customRoutePoints[i-1].x,p.z-customRoutePoints[i-1].z):0,0)):null,
  routeAmplitude:route.amp,
  routePeriod:route.period,
