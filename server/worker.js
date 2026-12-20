@@ -1,0 +1,120 @@
+export class LobbyRoom {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.players = new Map();
+    this.sockets = new Map();
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("WebSocket upgrade required", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const client = pair[0];
+    const socket = pair[1];
+    socket.accept();
+
+    const name = this.cleanName(url.searchParams.get("name"));
+    const color = this.cleanColor(url.searchParams.get("color"));
+    if (this.players.size >= 16) {
+      socket.send(JSON.stringify({ type: "error", message: "This room is full (16 players)." }));
+      socket.close(1008, "Room full");
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    const id = crypto.randomUUID();
+    const player = { id, name, color, ready: false, x: 0, y: 0, z: 0, updatedAt: Date.now() };
+    this.players.set(id, player);
+    this.sockets.set(socket, id);
+    socket.send(JSON.stringify({ type: "welcome", id, room: url.pathname.split("/").pop(), players: Array.from(this.players.values()) }));
+    this.broadcast({ type: "player-joined", player });
+    socket.addEventListener("message", event => this.onMessage(socket, event.data));
+    socket.addEventListener("close", () => this.remove(socket));
+    socket.addEventListener("error", () => this.remove(socket));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  cleanName(value) {
+    return String(value || "BLOB PLAYER").replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 16) || "BLOB PLAYER";
+  }
+  cleanColor(value) {
+    return /^#[0-9a-f]{6}$/i.test(value || "") ? value : "#5df2d0";
+  }
+  onMessage(socket, raw) {
+    const id = this.sockets.get(socket);
+    const current = this.players.get(id);
+    if (!current || typeof raw !== "string" || raw.length > 1200) return;
+    let message;
+    try { message = JSON.parse(raw); } catch { return; }
+    if (message.type === "ready") {
+      current.ready = !!message.ready;
+      this.broadcast({ type: "player-updated", player: current });
+      return;
+    }
+    if (message.type === "state") {
+      const n = value => Number.isFinite(value) ? Math.max(-500, Math.min(500, value)) : 0;
+      current.x = n(message.x);
+      current.y = n(message.y);
+      current.z = n(message.z);
+      current.updatedAt = Date.now();
+      this.broadcast({ type: "player-state", id, x: current.x, y: current.y, z: current.z, updatedAt: current.updatedAt }, socket);
+      return;
+    }
+    if (message.type === "ping") socket.send(JSON.stringify({ type: "pong", at: message.at }));
+  }
+  remove(socket) {
+    const id = this.sockets.get(socket);
+    if (!id) return;
+    const player = this.players.get(id);
+    this.sockets.delete(socket);
+    this.players.delete(id);
+    this.broadcast({ type: "player-left", id, name: player && player.name });
+  }
+  broadcast(message, except) {
+    const payload = JSON.stringify(message);
+    for (const socket of this.sockets.keys()) {
+      if (socket === except) continue;
+      try { socket.send(payload); } catch { this.remove(socket); }
+    }
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders() });
+    }
+    if (url.pathname === "/api/health") {
+      return Response.json({ ok: true, service: "BLOB BRAWL LOBBIES", maxPlayers: 16 }, { headers: corsHeaders() });
+    }
+    if (url.pathname === "/api/rooms" && request.method === "POST") {
+      const code = randomCode();
+      return Response.json({ code, maxPlayers: 16 }, { headers: corsHeaders() });
+    }
+    const match = url.pathname.match(/^\\/room\\/([A-Z0-9]{6})$/i);
+    if (match) {
+      const id = match[1].toUpperCase();
+      const stub = env.LOBBIES.get(env.LOBBIES.idFromName(id));
+      return stub.fetch(request);
+    }
+    return new Response("BLOB BRAWL multiplayer server", { status: 200, headers: corsHeaders() });
+  }
+};
+
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, byte => chars[byte % chars.length]).join("");
+}
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Cache-Control": "no-store"
+  };
+}
