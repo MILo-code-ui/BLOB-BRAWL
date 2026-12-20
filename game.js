@@ -6,10 +6,15 @@ try {
   THREE = await import("https://esm.sh/three@0.180.0");
 }
 let createCoursePhysics = null;
+// Never let a slow physics CDN prevent the level itself from starting.
 try {
-  ({ createCoursePhysics } = await import("./physics.js"));
+  const physicsModule = await Promise.race([
+    import("./physics.js"),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Rapier module load timed out")), 10000))
+  ]);
+  ({ createCoursePhysics } = physicsModule);
 } catch (physicsImportError) {
-  console.error("Rapier.js could not be loaded; the fallback movement controller will be used.", physicsImportError);
+  console.warn("Rapier.js unavailable; starting the playable lightweight controller.", physicsImportError);
 }
 
 const stage = document.querySelector("#stage");
@@ -1163,7 +1168,10 @@ function terrainGroundAt(x,z){
 let rapierCourse = null;
 try {
   if (createCoursePhysics) {
-    rapierCourse = await createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData, courseId: requestedLevel, hexTiles });
+    rapierCourse = await Promise.race([
+      createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData, courseId: requestedLevel, hexTiles }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Rapier world initialization timed out")), 10000))
+    ]);
   }
 } catch (physicsInitError) {
   console.error("Rapier.js initialization failed; using the built-in fallback controller.", physicsInitError);
