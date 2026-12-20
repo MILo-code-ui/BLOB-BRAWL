@@ -245,7 +245,17 @@ try {
     if (profile?.mechanic !== "lift" || liftCount < 4) {
       throw new Error(level + " is missing its dedicated moving-lift course mechanic.");
     }
+    if (profile.objectiveKind !== "lift" || !profile.routePattern || profile.movementSpeed < 6) {
+      throw new Error(level + " is missing its lift objective, custom route, or tuned movement profile.");
+    }
   }
+  const liftRouteSignatures = new Set(
+    ["sky-lift-summit", "tidal-elevators", "volcano-ascent"].map(level => {
+      const p = specialProfiles[level];
+      return [p.routePattern, p.routeAmplitude, p.routePeriod].join(":");
+    })
+  );
+  if (liftRouteSignatures.size !== 3) throw new Error("Lift stages unexpectedly share the same route profile.");
 
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
