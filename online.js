@@ -126,7 +126,9 @@
     queueSocket.onerror=()=>feedback("Matchmaking connection failed. Check the Worker deployment.");
     queueSocket.onclose=()=>{ if(queueSocket) { queueSocket=null; $("#quick-play").disabled=false; $("#quick-play").textContent="⚡ QUICK PLAY — FIND PLAYERS"; } };
   }
-\n  $("#quick-play").addEventListener("click", quickPlay);\n  $("#create-room").addEventListener("click", createRoom);
+
+  $("#quick-play").addEventListener("click", quickPlay);
+  $("#create-room").addEventListener("click", createRoom);
   $("#join-room").addEventListener("click", joinRoom);
   $("#room-code").addEventListener("input", event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6); });
   $("#leave-room").addEventListener("click", () => { closeRoom(); feedback("You left the room."); setStatus("NOT CONNECTED", false); });
