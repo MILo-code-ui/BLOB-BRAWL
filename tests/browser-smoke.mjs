@@ -119,8 +119,9 @@ try {
   }
 
   await page.locator('[data-panel="party"]').click();
-  if (!(await page.locator(".coming-panel").innerText()).includes("IN DEVELOPMENT")) {
-    throw new Error("The party panel did not clearly show its current availability.");
+  const onlinePartyLink = page.locator('.hub-dialog-play[href="./online.html"]');
+  if (!(await onlinePartyLink.isVisible())) {
+    throw new Error("The party panel does not expose the Online Party page.");
   }
   await page.locator("#hub-dialog-close").click();
 
@@ -382,6 +383,54 @@ try {
     if (!after.active || after.y >= before.y) {
       throw new Error(miniGame + " touch movement did not move the player.");
     }
+  }
+
+  // Public Quick Play: mock the Worker transport and verify a matched player
+  // automatically becomes ready in the newly-created room.
+  await page.addInitScript(() => {
+    localStorage.setItem("blobBrawlServer", "https://mock-worker.example");
+    window.__mockSockets = [];
+    class MockSocket {
+      static OPEN = 1;
+      constructor(url) {
+        this.url = url;
+        this.readyState = 1;
+        this.sent = [];
+        window.__mockSockets.push(this);
+        setTimeout(() => this.onopen && this.onopen({}), 0);
+      }
+      send(value) { this.sent.push(JSON.parse(value)); }
+      close() { this.readyState = 3; if (this.onclose) this.onclose({}); }
+      emit(message) { if (this.onmessage) this.onmessage({ data: JSON.stringify(message) }); }
+    }
+    window.WebSocket = MockSocket;
+  });
+  await page.route("https://mock-worker.example/api/health", route => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ ok:true, service:"TEST SERVER", maxPlayers:16 })
+  }));
+  await page.goto("http://127.0.0.1:4173/online.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#quick-play").click();
+  await page.waitForFunction(() => window.__mockSockets?.length === 1);
+  await page.evaluate(() => window.__mockSockets[0].emit({ type:"queue-status", total:2 }));
+  await page.evaluate(() => window.__mockSockets[0].emit({ type:"match-found", code:"ABC234" }));
+  await page.waitForFunction(() => window.__mockSockets?.length === 2);
+  await page.evaluate(() => window.__mockSockets[1].emit({
+    type:"welcome", id:"local-player", hostId:"local-player",
+    players:[{ id:"local-player", name:"TEST PLAYER", color:"#5df2d0", ready:false }]
+  }));
+  await page.waitForFunction(() => window.__mockSockets[1].sent.some(
+    message => message.type === "ready" && message.ready === true
+  ));
+  if (!(await page.locator("#ready-button").innerText()).includes("CANCEL READY")) {
+    throw new Error("Quick Play did not mark the matched player ready automatically.");
+  }
+  if (await page.locator("#start-race").isDisabled()) {
+    throw new Error("A fully ready Quick Play host cannot start the race.");
+  }
+  await page.locator("#start-race").click();
+  if (!(await page.evaluate(() => window.__mockSockets[1].sent.some(message => message.type === "start-race")))) {
+    throw new Error("The Quick Play host could not send the synchronized race-start request.");
   }
 
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
