@@ -43,6 +43,7 @@ try {
   if (!(await page.locator("#shop-status").innerText()).includes("equipped")) {
     throw new Error("The style shop did not apply the selected blob color.");
   }
+  await page.locator("#hub-dialog-close").click();
 
   await page.locator('[data-panel="settings"]').click();
   await page.locator("#button-shape").selectOption("pill");
@@ -56,6 +57,7 @@ try {
   if (settingsState.shape !== "pill" || settingsState.finish !== "solid" || !settingsState.reducedMotion) {
     throw new Error("Menu settings did not apply their selected values.");
   }
+  await page.locator("#hub-dialog-close").click();
 
   await page.locator('[data-panel="party"]').click();
   if (!(await page.locator(".coming-panel").innerText()).includes("IN DEVELOPMENT")) {
