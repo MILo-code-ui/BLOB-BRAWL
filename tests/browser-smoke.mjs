@@ -104,6 +104,22 @@ try {
     if (specialProfiles[level]?.archetype !== expected) throw new Error(`${level} did not load its ${expected} round archetype.`);
   }
 
+  // Each special family must have its own gameplay rule and dedicated physical hazards.
+  const expectedMechanics = {
+    "slime-slide":"slime","slime-summit":"slime",
+    "seesaw-skyway":"tilt","tilt-tideway":"tilt",
+    "wall-wave":"push","bubble-trouble":"push",
+    "cloud-hop":"float","cannon-cove":"float",
+    "jump-jam-junction":"bounce","springboard-springs":"bounce",
+    "conveyor-canyon":"conveyor","conveyor-crossing":"conveyor"
+  };
+  for (const [level, expected] of Object.entries(expectedMechanics)) {
+    const profile = specialProfiles[level];
+    if (profile?.mechanic !== expected) throw new Error(level + " did not activate its " + expected + " gameplay modifier.");
+    if (!Array.isArray(profile.mechanicHazards) || profile.mechanicHazards.length < 12) {
+      throw new Error(level + " is missing its family-specific physical hazards.");
+    }
+  }
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
