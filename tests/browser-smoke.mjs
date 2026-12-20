@@ -410,8 +410,13 @@ try {
     body: JSON.stringify({ ok:true, service:"TEST SERVER", maxPlayers:16 })
   }));
   await page.goto("http://127.0.0.1:4173/online.html", { waitUntil: "domcontentloaded" });
+  await page.locator('[data-color="#ff79b8"]').click();
+  const selectedOnlineColor = await page.evaluate(() => JSON.parse(localStorage.getItem("blobBrawlPlayer") || "{}").color);
+  if (selectedOnlineColor !== "#ff79b8") throw new Error("The selected online blob color was not saved to the player profile.");
   await page.locator("#quick-play").click();
   await page.waitForFunction(() => window.__mockSockets?.length === 1);
+  const queueUrl = await page.evaluate(() => window.__mockSockets[0].url);
+  if (!queueUrl.includes(encodeURIComponent("#ff79b8"))) throw new Error("Quick Play did not send the selected blob color to matchmaking.");
   await page.evaluate(() => window.__mockSockets[0].emit({ type:"queue-status", total:2 }));
   await page.evaluate(() => window.__mockSockets[0].emit({ type:"match-found", code:"ABC234" }));
   await page.waitForFunction(() => window.__mockSockets?.length === 2);
