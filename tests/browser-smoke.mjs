@@ -290,6 +290,8 @@ try {
   }
   // Send a real pointer hold through the on-screen movement pad, not just a visibility check.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#stage canvas", { timeout: 45000 });
+  await page.waitForFunction(() => /RAPIER|FALLBACK/.test(document.querySelector("#engine-status")?.textContent || ""), null, { timeout: 60000 });
   await page.waitForFunction(() => typeof window.__BLOB_BOT_PROBE === "function", null, { timeout: 45000 });
   const forwardPad = page.locator('[data-key="KeyW"]');
   const padBox = await forwardPad.boundingBox();
