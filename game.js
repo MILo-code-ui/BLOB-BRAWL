@@ -29,7 +29,7 @@ camera.position.set(0, 7, 12);
 
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
 // Cap render resolution: high-DPI screens can otherwise draw several times too many pixels.
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1124,14 +1124,25 @@ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
+ const hexInstances=new THREE.InstancedMesh(hexGeo,[hexMatA,hexMatB],48*11);
+ hexInstances.frustumCulled=false;
+ const hexDummy=new THREE.Object3D();
+ let hexIndex=0;
  for(let row=0;row<48;row++){
   const z=3.8-row*.99,offset=row%2?.575:0,cx=routeCenterAt(z);
   for(let col=0;col<11;col++){
    const x=cx-5.75+col*1.15+offset;
-   const mesh=new THREE.Mesh(hexGeo,(row+col)%2?hexMatA:hexMatB);mesh.position.set(x,-.02,z);mesh.rotation.y=Math.PI/6;mesh.castShadow=false;mesh.receiveShadow=true;scene.add(mesh);
-   hexTiles.push({x,z,mesh,top:.08,stepAt:-1,respawnAt:0});
+   const mesh={visible:true,scale:{y:1}};
+   hexDummy.position.set(x,-.02,z);hexDummy.rotation.set(0,Math.PI/6,0);hexDummy.scale.set(1,1,1);hexDummy.updateMatrix();
+   hexInstances.setMatrixAt(hexIndex,hexDummy.matrix);
+   hexInstances.setColorAt(hexIndex,(row+col)%2?new THREE.Color(0xffffff):new THREE.Color(0xd8d8ff));
+   hexTiles.push({x,z,mesh,instanceId:hexIndex,top:.08,stepAt:-1,respawnAt:0,visualDirty:false});
+   hexIndex++;
   }
  }
+ hexInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ scene.add(hexInstances);
+ for(const tile of hexTiles)tile.instanceMesh=hexInstances;
 }
 function terrainGroundAt(x,z){
  if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
@@ -1384,6 +1395,7 @@ const cameraBehind=new THREE.Vector3();
 const worldUp=new THREE.Vector3(0,1,0);
 const lilyRestScale=new THREE.Vector3(1,1,1);
 let hudAccumulator=0;
+let renderAccumulator=0;
 function animate(){
   requestAnimationFrame(animate);
   if(document.hidden)return;
@@ -1456,8 +1468,21 @@ function animate(){
       if(stepped&&best<.72*.72&&stepped.stepAt<0){stepped.stepAt=now;stepped.respawnAt=now+4.8;}
     }
     for(const tile of hexTiles){
-      if(tile.stepAt>=0){const age=now-tile.stepAt;if(age>.58){tile.mesh.visible=false;}else{const blink=age>.28&&Math.floor(age*18)%2===0;tile.mesh.visible=!blink;tile.mesh.scale.y=Math.max(.08,1-age*.9);}
+      if(tile.stepAt>=0){
+        const age=now-tile.stepAt;
+        if(age>.58){tile.mesh.visible=false;tile.mesh.scale.y=1;}
+        else{const blink=age>.28&&Math.floor(age*18)%2===0;tile.mesh.visible=!blink;tile.mesh.scale.y=Math.max(.08,1-age*.9);}
         if(now>=tile.respawnAt){tile.stepAt=-1;tile.mesh.visible=true;tile.mesh.scale.y=1;}
+        tile.visualDirty=true;
+      }
+      if(tile.visualDirty){
+        hexDummy.position.set(tile.x,tile.mesh.visible?-.02:-20,tile.z);
+        hexDummy.rotation.set(0,Math.PI/6,0);
+        hexDummy.scale.set(1,tile.mesh.visible?tile.mesh.scale.y:0,1);
+        hexDummy.updateMatrix();
+        tile.instanceMesh.setMatrixAt(tile.instanceId,hexDummy.matrix);
+        tile.visualDirty=false;
+        tile.instanceMesh.instanceMatrix.needsUpdate=true;
       }
     }
     if(state.y<=groundY){if(groundY>-50){state.y=groundY;const landed=terrainTiles.find(t=>Math.abs(state.x-t.x)<2.2&&Math.abs(state.z-t.z)<1.82);const padBounce=state.vy<0&&landed&&(landed.kind==="bounce-pad"||landed.kind==="launch-pad");const ruleBounce=state.vy<0&&courseRule?.kind==="bounce";const bounced=padBounce||ruleBounce;state.vy=padBounce?(landed.kind==="launch-pad"?19:13.5):ruleBounce?courseRule.force:0;state.grounded=!bounced;}else{state.grounded=false;}}
@@ -1649,7 +1674,12 @@ function animate(){
   camera.position.lerp(cameraDesired,1-Math.pow(.001,dt));
   cameraTarget.set(state.x,state.y+.95,state.z-3.2);
   camera.lookAt(cameraTarget);
-  renderer.render(scene,camera);
+  // Keep the simulation responsive while avoiding needless GPU submissions on fast displays.
+  renderAccumulator+=dt;
+  if(renderAccumulator>=1/50){
+    renderAccumulator%=1/50;
+    renderer.render(scene,camera);
+  }
 }
 reset();
 loading.remove();
