@@ -14,7 +14,7 @@ This folder contains the Cloudflare Worker and Durable Object used by the online
 4. Wrangler prints a Worker URL similar to `https://blob-brawl-multiplayer.<your-account>.workers.dev`.
 5. Open the BLOB BRAWL Online Party page and paste that URL into **Multiplayer Server URL**. It is saved in that browser.
 
-The Worker uses a Durable Object namespace configured in `wrangler.toml`. The first deployment creates the SQLite-backed Durable Object class migration.
+The Worker uses two Durable Object classes configured in `wrangler.toml`: `LobbyRoom` for each race room and `Matchmaker` for the global public queue. Wrangler applies the configured class migrations during deployment.
 
 ## Current multiplayer milestone
 
@@ -24,6 +24,7 @@ The Worker uses a Durable Object namespace configured in `wrangler.toml`. The fi
 - Live player join/leave updates.
 - Player names, blob colors and ready status.
 - Host-controlled synchronized race countdown after every player is ready.
+- Global Quick Play matchmaking: waiting players are grouped into public races of up to 16, with a 10-second batching window once at least two players are queued.
 - Live player position relay; the game renders remote blob avatars and sends movement snapshots.
 - Finish notifications and finish order within the room.
 
@@ -34,5 +35,5 @@ The current release has a first playable shared-race layer: players join the sam
 ## Operational notes
 
 - Keep the Worker URL public; do not put Cloudflare API tokens in browser code.
-- The lobby currently has no account system, matchmaking queue, persistent profiles, moderation tools or authoritative anti-cheat simulation.
+- The service currently has no account system, persistent profiles, moderation tools or authoritative anti-cheat simulation. The first matchmaking queue is a simple global queue and does not yet rank players by skill or region.
 - Room codes are private invitations, not secure authentication.
