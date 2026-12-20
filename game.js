@@ -1226,7 +1226,7 @@ if(["checkpoints","islands","switches","rings","boosts","charge","doors","break"
 
 // Player-built 3D terrain pieces: platforms, tall blocks, bounce pads and launch pads.
 const terrainTiles=[];
-if(customLevelData&&Array.isArray(customLevelData.terrain)){box("custom-start-ramp",0,.0,1.5,13,.55,8,platformMat);box("custom-finish-ramp",0,.0,-42.5,13,.55,4,platformMat);}
+if(customLevelData&&Array.isArray(customLevelData.terrain)){box("custom-start-ramp",routeCenterAt(customRouteStartZ),.0,customRouteStartZ-1.5,13,.55,8,platformMat);box("custom-finish-ramp",routeCenterAt(customRouteFinishZ-2),.0,customRouteFinishZ-2,13,.55,4,platformMat);}
 const terrainPalette={grass:0x4cae75,rock:0x78869a,ice:0x8ce8ff,lava:0xf06a3c,bounce:0x9b75ef,cloud:0xe8f5ff};
 if(customLevelData&&Array.isArray(customLevelData.terrain)){
  for(const tile of customLevelData.terrain.slice(0,180)){
@@ -1317,7 +1317,7 @@ function terrainGroundAt(x,z){
  if(z>customRouteStartZ-2||z<customRouteFinishZ+2)return 0;
  const tile=terrainTiles.find(t=>Math.hypot(x-t.x,z-t.z)<2.55);
  const frame=routeFrameAt(z),lateral=(x-frame.cx)*frame.rx;
- return tile?tile.top:(Math.abs(lateral)<=6.85?0:-100);
+ return tile?tile.top:(terrainTiles.length===0&&Math.abs(lateral)<=6.85?0:-100);
 }
 
 // Rapier supplies the real 3D capsule controller and narrow-phase obstacle hitboxes.
@@ -1325,7 +1325,7 @@ let rapierCourse = null;
 try {
   if (createCoursePhysics) {
     rapierCourse = await Promise.race([
-      createCoursePhysics({ route, routeCenterAt, terrainTiles, specialHazards, customLevelData, courseId: requestedLevel, hexTiles }),
+      createCoursePhysics({ route, routeCenterAt, routeFrameAt, terrainTiles, specialHazards, customLevelData, courseId: requestedLevel, hexTiles }),
       new Promise((_, reject) => setTimeout(() => reject(new Error("Rapier world initialization timed out")), 10000))
     ]);
   }
