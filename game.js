@@ -823,15 +823,6 @@ const activeRecipe=customLevelData
  :makeCourseRecipe(requestedLevel);
 window.__BLOB_COURSE_ARCHETYPE=HEX_SURVIVAL_COURSES.includes(requestedLevel)?"hex-survival":DATA_STREAM_COURSES.includes(requestedLevel)?"data-streams":"obstacle-race";
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
-window.__BLOB_LEVEL_PROFILE={
- id:requestedLevel,
- archetype:window.__BLOB_COURSE_ARCHETYPE,
- hexTileCount:hexTiles.length,
- dataStreamGateCount:dataStreamGates.length,
- obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
- obstacleCount:activeRecipe.length,
- layoutSeed:courseSeed(requestedLevel)
-};
 for(const [type,x,z,options={}] of activeRecipe)addHazard(type,x,z,{phase:options.phase??Math.abs(z)*.17,speed:options.speed??1.5,range:options.range??3,direction:options.direction??(z%2?1:-1),y:options.y});
 
 
@@ -1152,6 +1143,16 @@ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  scene.add(hexInstances);
  for(const tile of hexTiles)tile.instanceMesh=hexInstances;
 }
+window.__BLOB_LEVEL_PROFILE={
+ id:requestedLevel,
+ archetype:window.__BLOB_COURSE_ARCHETYPE,
+ hexTileCount:hexTiles.length,
+ dataStreamGateCount:dataStreamGates.length,
+ obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
+ obstacleCount:activeRecipe.length,
+ layoutSeed:courseSeed(requestedLevel)
+};
+
 function nearestHexTile(x,z){
  const row=Math.round((3.8-z)/.99);
  if(row<0||row>=48)return null;
