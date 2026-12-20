@@ -4,6 +4,9 @@ export class LobbyRoom {
     this.env = env;
     this.players = new Map();
     this.sockets = new Map();
+    this.hostId = null;
+    this.raceStartAt = 0;
+    this.finishers = [];
   }
 
   async fetch(request) {
@@ -28,7 +31,8 @@ export class LobbyRoom {
     const player = { id, name, color, ready: false, x: 0, y: 0, z: 0, updatedAt: Date.now() };
     this.players.set(id, player);
     this.sockets.set(socket, id);
-    socket.send(JSON.stringify({ type: "welcome", id, room: url.pathname.split("/").pop(), players: Array.from(this.players.values()) }));
+    if (!this.hostId) this.hostId = id;
+    socket.send(JSON.stringify({ type: "welcome", id, hostId: this.hostId, raceStartAt: this.raceStartAt, finishers: this.finishers, room: url.pathname.split("/").pop(), players: Array.from(this.players.values()) }));
     this.broadcast({ type: "player-joined", player });
     socket.addEventListener("message", event => this.onMessage(socket, event.data));
     socket.addEventListener("close", () => this.remove(socket));
@@ -51,6 +55,7 @@ export class LobbyRoom {
     if (message.type === "ready") {
       current.ready = !!message.ready;
       this.broadcast({ type: "player-updated", player: current });
+      this.broadcast({ type: "lobby-status", ready: Array.from(this.players.values()).filter(p => p.ready).length, total: this.players.size, hostId: this.hostId });
       return;
     }
     if (message.type === "state") {
@@ -62,6 +67,18 @@ export class LobbyRoom {
       this.broadcast({ type: "player-state", id, x: current.x, y: current.y, z: current.z, updatedAt: current.updatedAt }, socket);
       return;
     }
+    if (message.type === "start-race" && id === this.hostId && this.players.size > 0 && Array.from(this.players.values()).every(p => p.ready)) {
+      this.raceStartAt = Date.now() + 7000;
+      this.finishers = [];
+      this.broadcast({ type: "race-start", startAt: this.raceStartAt });
+      return;
+    }
+    if (message.type === "finished" && this.raceStartAt && !this.finishers.some(p => p.id === id)) {
+      const result = { id, name: current.name, place: this.finishers.length + 1, time: Math.max(0, Math.min(3600, Number(message.time) || 0)) };
+      this.finishers.push(result);
+      this.broadcast({ type: "player-finished", result, total: this.players.size });
+      return;
+    }
     if (message.type === "ping") socket.send(JSON.stringify({ type: "pong", at: message.at }));
   }
   remove(socket) {
@@ -70,7 +87,8 @@ export class LobbyRoom {
     const player = this.players.get(id);
     this.sockets.delete(socket);
     this.players.delete(id);
-    this.broadcast({ type: "player-left", id, name: player && player.name });
+    if (id === this.hostId) this.hostId = this.players.keys().next().value || null;
+    this.broadcast({ type: "player-left", id, name: player && player.name, hostId: this.hostId });
   }
   broadcast(message, except) {
     const payload = JSON.stringify(message);
