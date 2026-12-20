@@ -10,7 +10,7 @@ try {
 
 let initialized = false;
 
-export async function createCoursePhysics({ route, routeCenterAt, terrainTiles = [], specialHazards = [], customLevelData = null, courseId = "", hexTiles = [] }) {
+export async function createCoursePhysics({ route, routeCenterAt, routeFrameAt, terrainTiles = [], specialHazards = [], customLevelData = null, courseId = "", hexTiles = [] }) {
   if (!initialized) {
     await RAPIER.init();
     initialized = true;
@@ -56,9 +56,13 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
       const center = routeCenterAt(z);
       addFixed(box(route.width / 2, 0.25, 1.32), center, -0.25, z);
     }
+  } else if (customLevelData && Array.isArray(customLevelData.routePoints) && customLevelData.routePoints.length > 1) {
+    const first=customLevelData.routePoints[0],last=customLevelData.routePoints[customLevelData.routePoints.length-1];
+    addFixed(box(6.5,0.275,4),routeCenterAt(first.z),0,first.z-1.5);
+    addFixed(box(6.5,0.275,2),routeCenterAt(last.z-2),0,last.z-2);
   } else {
-    addFixed(box(6.5, 0.275, 4), 0, 0, 1.5);
-    addFixed(box(6.5, 0.275, 2), 0, 0, -42.5);
+    addFixed(box(6.5,0.275,4),0,0,1.5);
+    addFixed(box(6.5,0.275,2),0,0,-42.5);
   }
 
   // Hexagon survival uses individual Rapier floor colliders. They disable when a tile falls away.
@@ -73,7 +77,9 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   // Custom-builder platforms use the same top heights as their Three.js meshes.
   for (const tile of terrainTiles) {
     const halfY = tile.kind === "block" ? 0.9 : 0.275;
-    addFixed(box(2.225, halfY, 1.84), tile.x, tile.top - halfY, tile.z);
+    const frame=routeFrameAt?routeFrameAt(tile.z):null;
+    const rotation=frame?qY(Math.atan2(frame.fx,frame.fz)):undefined;
+    addFixed(box(2.225,halfY,1.84),tile.x,tile.top-halfY,tile.z,rotation);
   }
 
   const tracked = new Map();
