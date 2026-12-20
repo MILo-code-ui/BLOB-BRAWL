@@ -58,6 +58,22 @@ try {
   if (Number.parseInt(result.progress, 10) <= 0) throw new Error("The player did not move when keyboard input was sent.");
   if (!result.mobileGrabButton) throw new Error("The mobile grab button is missing.");
 
+  // Releasing movement must coast briefly, then damp momentum instead of freezing instantly.
+  await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof window.__BLOB_BOT_PROBE === "function", null, { timeout: 45000 });
+  await page.keyboard.down("w");
+  await page.waitForTimeout(350);
+  await page.keyboard.up("w");
+  const releaseState = await page.evaluate(() => window.__BLOB_BOT_PROBE());
+  await page.waitForTimeout(220);
+  const coastState = await page.evaluate(() => window.__BLOB_BOT_PROBE());
+  if (Math.abs(releaseState.vz) < 0.1 || Math.abs(coastState.vz) >= Math.abs(releaseState.vz)) {
+    throw new Error("Movement momentum did not decay smoothly after releasing the forward key.");
+  }
+  if (Math.abs(coastState.z - releaseState.z) < 0.04) {
+    throw new Error("Player position froze immediately after movement input was released.");
+  }
+
   // Lightweight AI playtester: read nearby hazards, choose the clearest lane, and jump on approach.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof window.__BLOB_BOT_PROBE === "function", null, { timeout: 45000 });
