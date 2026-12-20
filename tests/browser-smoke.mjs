@@ -29,6 +29,34 @@ try {
   await page.locator(".guest-button").click();
   await page.waitForURL(/main-menu\.html/);
 
+  // Player-built routes must extend and curve in world space, then play as real 3D paths.
+  await page.goto("http://127.0.0.1:4173/level-editor.html", { waitUntil: "domcontentloaded" });
+  await page.locator('[data-route="right"]').click();
+  await page.locator('[data-route="left"]').click();
+  const extendedGridCount = await page.locator("#course-grid .course-cell").count();
+  if (extendedGridCount <= 30) throw new Error("Adding route sections did not extend the obstacle editor.");
+  await page.locator("#course-grid .course-cell").first().click();
+  await page.locator("#save-course").click();
+  const builtRoute = await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("blobBrawlCustomLevels") || "[]")[0];
+    return saved && {
+      id: saved.id,
+      sectionCount: saved.routeSections?.length || 0,
+      length: saved.routePoints?.reduce((sum, p, i, points) => i ? sum + Math.hypot(p.x-points[i-1].x,p.z-points[i-1].z) : 0, 0) || 0,
+      maxX: Math.max(...(saved.routePoints || []).map(p => p.x)),
+      obstacleCount: saved.obstacles?.length || 0
+    };
+  });
+  if (!builtRoute || builtRoute.sectionCount !== 6 || builtRoute.length < 70 || builtRoute.maxX < 5 || builtRoute.obstacleCount !== 1) {
+    throw new Error("The level editor did not save a longer curved route with its obstacle: " + JSON.stringify(builtRoute));
+  }
+  await page.goto("http://127.0.0.1:4173/game.html?custom=" + encodeURIComponent(builtRoute.id) + "&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
+  const customRouteProfile = await page.evaluate(() => window.__BLOB_LEVEL_PROFILE);
+  if (customRouteProfile.customRouteLength < 70 || customRouteProfile.customRoutePointCount < 40 || customRouteProfile.customRouteMaxX < 5) {
+    throw new Error("The game did not load the editor's full curved route: " + JSON.stringify(customRouteProfile));
+  }
+
   // The hub should expose the full course catalogue and working help panel.
   await page.goto("http://127.0.0.1:4173/main-menu.html", { waitUntil: "domcontentloaded" });
   await page.locator('[data-panel="levels"]').first().click();
