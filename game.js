@@ -1084,12 +1084,12 @@ const ARCHETYPE_RULES={
  "bounce-party":{kind:"bounce",force:13,label:"SUPER BOUNCE PADS"},
  "conveyor-chaos":{kind:"conveyor",force:3.1,label:"MOVING CONVEYORS"}
 };
-for(const [id,archetype] of Object.entries(COURSE_ARCHETYPE_BY_ID)){
- if(!COURSE_RULES[id]&&ARCHETYPE_RULES[archetype])COURSE_RULES[id]={...ARCHETYPE_RULES[archetype]};
-}
-// Lift-themed stages must use their authored vertical-platform mechanic, not only their family theme.
+// Explicit course rules take priority, then lift mechanics, then broad family defaults.
 for(const [id,profile] of Object.entries(LEVELS)){
  if(profile.mechanic==="lift"&&!COURSE_RULES[id])COURSE_RULES[id]={kind:"lift",force:1,label:"MOVING LIFT CLIMB"};
+}
+for(const [id,archetype] of Object.entries(COURSE_ARCHETYPE_BY_ID)){
+ if(!COURSE_RULES[id]&&ARCHETYPE_RULES[archetype])COURSE_RULES[id]={...ARCHETYPE_RULES[archetype]};
 }
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
