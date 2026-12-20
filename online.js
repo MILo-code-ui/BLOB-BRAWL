@@ -3,7 +3,7 @@
   const saved = key => { try { return localStorage.getItem(key) || ""; } catch { return ""; } };
   const profile = (() => { try { return JSON.parse(localStorage.getItem("blobBrawlPlayer") || "{}"); } catch { return {}; } })();
   let color = /^#[0-9a-f]{6}$/i.test(profile.color || "") ? profile.color : "#5df2d0";
-  let socket = null, room = "", playerId = "", hostId = "", players = new Map(), ready = false, pingTimer = 0;
+  let socket = null, queueSocket = null, room = "", playerId = "", hostId = "", players = new Map(), ready = false, pingTimer = 0;
   const nameInput = $("#player-name"), serverInput = $("#server-url");
   nameInput.value = (profile.name || saved("blobBrawlOnlineName") || "BLOB PLAYER").slice(0,16);
   serverInput.value = saved("blobBrawlServer");
@@ -52,7 +52,7 @@
     $("#ready-button").textContent = "MARK READY"; $("#start-race").disabled = true;
     renderPlayers();
   }
-  function connect(code) {
+  function connect(code, autoReady = false) {
     closeRoom();
     const url = baseUrl().replace(/^https:/, "wss:") + "/room/" + code + "?name=" + encodeURIComponent(cleanName()) + "&color=" + encodeURIComponent(color);
     room = code;
@@ -106,7 +106,27 @@
     if (!/^[A-Z0-9]{6}$/.test(code)) { feedback("Enter a valid 6-character room code."); return; }
     connect(code);
   }
-  $("#create-room").addEventListener("click", createRoom);
+
+  function quickPlay() {
+    if (!validServer()) { feedback("Add your deployed Worker URL below first."); serverInput.focus(); return; }
+    if (queueSocket) { queueSocket.close(); queueSocket=null; $("#quick-play").textContent="⚡ QUICK PLAY — FIND PLAYERS"; feedback("Matchmaking cancelled."); return; }
+    $("#quick-play").disabled=true;
+    const url=baseUrl().replace(/^https:/,"wss:")+"/matchmaking?name="+encodeURIComponent(cleanName())+"&color="+encodeURIComponent(color);
+    try { queueSocket=new WebSocket(url); } catch { $("#quick-play").disabled=false; feedback("Could not join matchmaking."); return; }
+    queueSocket.onopen=()=>{ $("#quick-play").disabled=false; $("#quick-play").textContent="CANCEL MATCHMAKING"; feedback("Searching for players… Keep this page open."); };
+    queueSocket.onmessage=event=>{
+      let message; try { message=JSON.parse(event.data); } catch { return; }
+      if(message.type==="queue-status") feedback("Searching for players… "+message.total+" player(s) in the global queue.");
+      if(message.type==="match-found") {
+        const code=message.code; queueSocket=null;
+        $("#quick-play").textContent="⚡ QUICK PLAY — FIND PLAYERS";
+        feedback("Match found! Joining your race…"); connect(code,true);
+      }
+    };
+    queueSocket.onerror=()=>feedback("Matchmaking connection failed. Check the Worker deployment.");
+    queueSocket.onclose=()=>{ if(queueSocket) { queueSocket=null; $("#quick-play").disabled=false; $("#quick-play").textContent="⚡ QUICK PLAY — FIND PLAYERS"; } };
+  }
+\n  $("#quick-play").addEventListener("click", quickPlay);\n  $("#create-room").addEventListener("click", createRoom);
   $("#join-room").addEventListener("click", joinRoom);
   $("#room-code").addEventListener("input", event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6); });
   $("#leave-room").addEventListener("click", () => { closeRoom(); feedback("You left the room."); setStatus("NOT CONNECTED", false); });
