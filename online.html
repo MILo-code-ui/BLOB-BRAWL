@@ -13,7 +13,7 @@
     <section class="hero">
       <p class="eyebrow">THE ARENA IS BETTER TOGETHER</p>
       <h1>FIND YOUR<br><em>PARTY.</em></h1>
-      <p class="intro">Create a private room or join a friend's room code. Up to 16 blobs can gather in one lobby.</p>
+      <p class="intro">Jump into automatic matchmaking or create a private room. Public races group up to 16 blobs.</p>
       <div class="connection" id="connection"><i></i><span>CHECKING MULTIPLAYER SERVER…</span></div>
     </section>
     <section class="layout">
@@ -29,7 +29,7 @@
           <button type="button" data-color="#ffc96b" aria-label="Gold"></button>
           <button type="button" data-color="#bd91ff" aria-label="Purple"></button>
         </div>
-        <button class="primary" id="create-room">＋ CREATE A ROOM</button>
+        <button class="primary" id="quick-play">⚡ QUICK PLAY — FIND PLAYERS</button>\n        <button class="quiet" id="create-room">＋ CREATE A PRIVATE ROOM</button>
         <div class="join-row"><input id="room-code" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="join-room">JOIN →</button></div>
         <button class="quiet" id="leave-room" disabled>LEAVE ROOM</button>
         <p class="feedback" id="feedback" role="status" aria-live="polite">Connect the multiplayer server to start.</p>
@@ -41,7 +41,7 @@
         <div class="lobby-footer"><button id="ready-button" class="ready" disabled>MARK READY</button><button id="start-race" class="ready" disabled>START RACE</button><span id="ready-status">Waiting for a room</span></div>
       </article>
     </section>
-    <section class="notice"><b>EARLY MULTIPLAYER BUILD</b><p>This update adds real room creation, room codes, live lobby presence and ready status. Shared in-course movement and race results are the next integration step. A multiplayer server must be deployed and connected before rooms can go online.</p><label for="server-url">MULTIPLAYER SERVER URL</label><input id="server-url" placeholder="https://your-worker.workers.dev"><small>Paste the deployed Cloudflare Worker URL. It is saved only in this browser.</small></section>
+    <section class="notice"><b>EARLY MULTIPLAYER BUILD</b><p>Quick Play groups waiting players into public races of 2–16 players. Private room codes remain available. The Cloudflare Worker must be deployed before matchmaking can work.</p><label for="server-url">MULTIPLAYER SERVER URL</label><input id="server-url" placeholder="https://your-worker.workers.dev"><small>Paste the deployed Cloudflare Worker URL. It is saved only in this browser.</small></section>
     <footer>BLOB BRAWL · WOBBLE TOGETHER</footer>
   </main>
   <script src="./online.js"></script>
