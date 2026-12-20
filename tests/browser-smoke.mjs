@@ -73,6 +73,14 @@ try {
   if (Math.abs(coastState.z - releaseState.z) < 0.04) {
     throw new Error("Player position froze immediately after movement input was released.");
   }
+  await page.keyboard.down("w");
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  const blurState = await page.evaluate(() => window.__BLOB_BOT_PROBE());
+  await page.keyboard.up("w");
+  if (blurState.inputs.includes("KeyW")) {
+    throw new Error("Movement input remained stuck after the game lost browser focus.");
+  }
 
   // Lightweight AI playtester: read nearby hazards, choose the clearest lane, and jump on approach.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
