@@ -1548,18 +1548,22 @@ function finish(){
   message.hidden=false;
 }
 function jump(){
+  if(multiplayerRoom&&multiplayerStartAt&&Date.now()<multiplayerStartAt)return;
   if(state.grounded&&!state.finished){state.vy=physics.jump;state.grounded=false;state.started=true;}
 }
 function dive(){
+  if(multiplayerRoom&&multiplayerStartAt&&Date.now()<multiplayerStartAt)return;
   if(state.grounded||state.finished||state.diving>0)return;
   state.diving=.42;state.vy=Math.min(state.vy,-2.5);state.started=true;
 }
 function grab(){
+  if(multiplayerRoom&&multiplayerStartAt&&Date.now()<multiplayerStartAt)return;
   if(state.finished||state.grabCooldown>0)return;
   state.grabbing=.34;state.grabCooldown=.62;state.started=true;
   // A short forward reach; this is an animation/action, not a remote-player grab.
 }
 function dash(){
+  if(multiplayerRoom&&multiplayerStartAt&&Date.now()<multiplayerStartAt)return;
   if(state.finished||state.dashCooldown>0)return;
   state.dash=.34;state.dashCooldown=physics.dash;state.started=true;
   if(state.grounded)state.vy=1.4;
