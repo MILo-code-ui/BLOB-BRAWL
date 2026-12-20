@@ -1120,13 +1120,13 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
  }
 }
 const hexTiles=[];
+const hexDummy=new THREE.Object3D();
 if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
  const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
  const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
  const hexInstances=new THREE.InstancedMesh(hexGeo,[hexMatA,hexMatB],48*11);
  hexInstances.frustumCulled=false;
- const hexDummy=new THREE.Object3D();
  let hexIndex=0;
  for(let row=0;row<48;row++){
   const z=3.8-row*.99,offset=row%2?.575:0,cx=routeCenterAt(z);
