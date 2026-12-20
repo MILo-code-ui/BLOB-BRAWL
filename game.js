@@ -1060,6 +1060,10 @@ const ARCHETYPE_RULES={
 for(const [id,archetype] of Object.entries(COURSE_ARCHETYPE_BY_ID)){
  if(!COURSE_RULES[id]&&ARCHETYPE_RULES[archetype])COURSE_RULES[id]={...ARCHETYPE_RULES[archetype]};
 }
+// Lift-themed stages must use their authored vertical-platform mechanic, not only their family theme.
+for(const [id,profile] of Object.entries(LEVELS)){
+ if(profile.mechanic==="lift"&&!COURSE_RULES[id])COURSE_RULES[id]={kind:"lift",force:1,label:"MOVING LIFT CLIMB"};
+}
 const courseRule=COURSE_RULES[requestedLevel]||null;
 
 const courseMechanicHazards={
@@ -1076,10 +1080,16 @@ const courseMechanicHazards={
  float:[["cloud",-3,-12],["platform",3,-25],["cloud",0,-38]],
  gust:[["fan",-3,-12],["fan",3,-25],["pendulum",0,-38]],
  conveyor:[["conveyor",-3,-12],["conveyor",3,-25],["piston",0,-38]],
+ lift:[["lift",-3,-12],["lift",3,-21],["lift",-3,-30],["lift",3,-39]],
  maze:[["door",0,-10],["door",0,-19],["door",0,-29],["door",0,-39]]
 };
 for(const [type,x,z] of (courseMechanicHazards[courseRule?.kind]||[])){
-  addHazard(type,x,z,{phase:Math.abs(z)*.21,speed:courseRule.kind==="meteor"?2.4:1.7});
+  addHazard(type,x,z,{
+    phase:Math.abs(z)*.21,
+    speed:courseRule.kind==="meteor"?2.4:1.7,
+    range:type==="lift"?1.15:undefined,
+    y:type==="lift"?1.25:undefined
+  });
 }
 const mechanicPortals=[];
 if(courseRule?.kind==="portal"){
