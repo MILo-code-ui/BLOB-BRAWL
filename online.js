@@ -80,6 +80,8 @@
         if (autoReady) {
           ready = true;
           send({ type:"ready", ready:true });
+          const localPlayer = players.get(playerId);
+          if (localPlayer) localPlayer.ready = true;
           $("#ready-button").textContent = "CANCEL READY";
           feedback("Matched! You're ready. Waiting for the race host…");
         }
