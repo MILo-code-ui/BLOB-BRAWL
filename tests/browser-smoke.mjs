@@ -22,6 +22,47 @@ try {
     throw new Error("The help panel does not explain the grab action.");
   }
 
+  // Exercise every main-hub panel and its core local interactions.
+  await page.locator("#hub-dialog-close").click();
+  await page.locator('[data-panel="locker"]').click();
+  if (!(await page.locator("#hub-dialog-title").innerText()).includes("CUSTOMIZE YOUR BLOB")) {
+    throw new Error("The locker panel did not open.");
+  }
+  await page.locator("#blob-name").fill("TEST BLOB");
+  await page.locator('[data-blob-color="#ff79b8"]').click();
+  if (!(await page.locator("#locker-preview-name").innerText()).includes("TEST BLOB")) {
+    throw new Error("The locker name preview did not update.");
+  }
+  await page.locator("#save-blob-look").click();
+  if (await page.locator("#hub-dialog").evaluate(el => el.open)) {
+    throw new Error("Saving the locker look did not close the dialog.");
+  }
+
+  await page.locator('[data-panel="shop"]').click();
+  await page.locator('[data-equip-color="#83a7ff"]').click();
+  if (!(await page.locator("#shop-status").innerText()).includes("equipped")) {
+    throw new Error("The style shop did not apply the selected blob color.");
+  }
+
+  await page.locator('[data-panel="settings"]').click();
+  await page.locator("#button-shape").selectOption("pill");
+  await page.locator("#button-style").selectOption("solid");
+  await page.locator("#reduced-motion").check();
+  const settingsState = await page.evaluate(() => ({
+    shape: document.documentElement.dataset.buttonShape,
+    finish: document.documentElement.dataset.buttonFinish,
+    reducedMotion: document.documentElement.classList.contains("hub-reduced-motion")
+  }));
+  if (settingsState.shape !== "pill" || settingsState.finish !== "solid" || !settingsState.reducedMotion) {
+    throw new Error("Menu settings did not apply their selected values.");
+  }
+
+  await page.locator('[data-panel="party"]').click();
+  if (!(await page.locator(".coming-panel").innerText()).includes("IN DEVELOPMENT")) {
+    throw new Error("The party panel did not clearly show its current availability.");
+  }
+  await page.locator("#hub-dialog-close").click();
+
   // Verify Three.js + Rapier, movement, and action inputs in a real browser.
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
   await page.waitForSelector("#stage canvas", { timeout: 45000 });
