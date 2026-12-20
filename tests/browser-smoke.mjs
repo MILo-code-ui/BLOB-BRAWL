@@ -259,6 +259,12 @@ try {
   );
   if (liftRouteSignatures.size !== 3) throw new Error("Lift stages unexpectedly share the same route profile.");
 
+  // The lightweight fallback collision test must follow the tilted seesaw plank, not an axis-aligned box.
+  await page.goto("http://127.0.0.1:4173/game.html?level=seesaw-skyway&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof window.__BLOB_HITBOX_PROBE === "function", null, { timeout: 45000 });
+  const seesawHitboxWorks = await page.evaluate(() => window.__BLOB_HITBOX_PROBE());
+  if (!seesawHitboxWorks) throw new Error("The seesaw fallback hitbox does not follow the plank's rotation.");
+
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
