@@ -273,7 +273,10 @@ for(const [index,[id]] of liftStageEntries.entries()){
 const route=ROUTES[requestedLevel]||ROUTES["neon-run"];
 function routeWave(a){const p=a;if(route.pattern==="switchback")return Math.asin(Math.sin(p))*2/Math.PI;if(route.pattern==="zigzag")return Math.sin(p)+.28*Math.sin(p*2.6);if(route.pattern==="scurve")return Math.sin(p)+.22*Math.sin(p*2);if(route.pattern==="arc")return Math.sin(p*.72);return Math.sin(p);}
 const routeStartWave=routeWave(route.phase);
-function routeCenterAt(z){if(customLevelData)return 0;const p=(z-7)*Math.PI*2/route.period+route.phase;return route.amp*.5*(routeWave(p)-routeStartWave);}
+const customRoutePoints=customLevelData&&Array.isArray(customLevelData.routePoints)&&customLevelData.routePoints.length>1?customLevelData.routePoints.map(p=>({x:Number(p.x)||0,z:Number(p.z)||0})).sort((a,b)=>b.z-a.z):[{x:0,z:7},{x:0,z:-43}];
+const customRouteStartZ=customRoutePoints[0].z,customRouteFinishZ=customRoutePoints[customRoutePoints.length-1].z;
+function routeCenterAt(z){if(customLevelData){if(z>=customRouteStartZ)return customRoutePoints[0].x;if(z<=customRouteFinishZ)return customRoutePoints[customRoutePoints.length-1].x;let i=1;while(i<customRoutePoints.length&&customRoutePoints[i].z>z)i++;const a=customRoutePoints[i-1],b=customRoutePoints[i],t=(a.z-z)/Math.max(.001,a.z-b.z);return a.x+(b.x-a.x)*t;}const p=(z-7)*Math.PI*2/route.period+route.phase;return route.amp*.5*(routeWave(p)-routeStartWave);}
+function routeFrameAt(z){const c=routeCenterAt(z),slope=(routeCenterAt(z+.35)-routeCenterAt(z-.35))/.7,len=Math.hypot(1,slope);return{cx:c,fx:-slope/len,fz:-1/len,rx:1/len,rz:-slope/len};}
 scene.background=new THREE.Color(level.sky);
 scene.fog.color.set(level.sky);
 
@@ -306,7 +309,7 @@ function cylinder(x,y,z,r1,r2,h,material,segments=24) {
 
 // Each main course is a segmented ribbon that physically bends through the arena.
 if(customLevelData){
- box("main-floor",0,-.55,-19,14.4,1,64,floorMat);
+ for(let i=1;i<customRoutePoints.length;i++){const a=customRoutePoints[i-1],b=customRoutePoints[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2;const segment=box("custom-route-segment",cx,-.29,cz,14.4,.58,len+.16,i%2?platformMat:floorMat);segment.rotation.y=angle;for(const side of [-1,1]){const rail=box("custom-route-edge",cx+Math.cos(angle)*side*7.05,.13,cz-Math.sin(angle)*side*7.05,.16,.26,len+.16,side<0?routeEdgeMat:routeEdgeAlt,false);rail.rotation.y=angle;}}
 }else if(!HEX_SURVIVAL_COURSES.includes(requestedLevel)){
 
  for(let i=0;i<17;i++){
@@ -318,8 +321,8 @@ if(customLevelData){
   if(i%2===0){const stripe=box("route-marking",cx,.012,(z+nz)/2,route.width*.82,.035,.09,mat(i%4?0x7189bd:0xa1aee0),false);stripe.rotation.y=angle;}
  }
 }
-box("start-pad",routeCenterAt(7),.03,7,route.width,.35,5,pinkMat);
-box("finish-pad",routeCenterAt(-46),.05,-46,route.width,.4,5,goldMat);
+box("start-pad",routeCenterAt(customLevelData?customRouteStartZ:7),.03,customLevelData?customRouteStartZ:7,route.width,.35,5,pinkMat);
+box("finish-pad",routeCenterAt(customLevelData?customRouteFinishZ-2:-46),.05,customLevelData?customRouteFinishZ-2:-46,route.width,.4,5,goldMat);
 
 // Molten underworld and three avoidable lava pools are present in every main course.
 const lavaOceanMat=new THREE.MeshStandardMaterial({color:0x7b210d,emissive:0xff3b08,emissiveIntensity:1.15,roughness:.32,metalness:.05});
@@ -668,7 +671,7 @@ if(extraStyle){
 // Each course has a different obstacle recipe and a different route rhythm.
 const specialHazards=[];
 const addHazard=(type,x,z,opts={})=>{
-  const g=new THREE.Group();x+=routeCenterAt(z);g.position.set(x,opts.y??.8,z);scene.add(g);
+  const g=new THREE.Group();if(!customLevelData)x+=routeCenterAt(z);g.position.set(x,opts.y??.8,z);scene.add(g);
   const primary=opts.color??pinkMat;
   const makeBox=(px,py,pz,sx,sy,sz,m=primary)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(px,py,pz);o.castShadow=false;o.receiveShadow=false;g.add(o);return o;};
   const makeBall=(px,py,pz,r,m=primary)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);o.position.set(px,py,pz);o.castShadow=false;o.receiveShadow=false;g.add(o);return o;};
@@ -1275,7 +1278,9 @@ window.__BLOB_LEVEL_PROFILE={
  mechanicLabel:courseRule?.label||"STANDARD COURSE",
  mechanicHazards:specialHazards.map(h=>h.type),
  objectiveKind:mode.kind,
- routePattern:route.pattern,
+ routePattern:customLevelData?"player-built-curves":route.pattern,
+ customRoutePointCount:customRoutePoints.length,
+ customRouteLength:customLevelData?Math.round(customRoutePoints.reduce((sum,p,i)=>i?sum+Math.hypot(p.x-customRoutePoints[i-1].x,p.z-customRoutePoints[i-1].z):0,0)):null,
  routeAmplitude:route.amp,
  routePeriod:route.period,
  movementSpeed:physics.speed,
@@ -1306,13 +1311,11 @@ function terrainGroundAt(x,z){
   const tile=nearestHexTile(x,z);
   return tile?tile.top:-100;
  }
- if(!customLevelData||!Array.isArray(customLevelData.terrain)){if(z>4.5||z<-44.5)return 0;return Math.abs(x-routeCenterAt(z))<=route.width/2-.45?0:-100;}
- if(z>4.5)return 0;
- if(z>=-2.5&&z<=4.5)return .275;
- if(z<=-41&&z>=-44.5)return .275;
- if(z<-44.5)return 0;
- const tile=terrainTiles.find(t=>Math.abs(x-t.x)<2.2&&Math.abs(z-t.z)<1.82);
- return tile?tile.top:-100;
+ if(!customLevelData){if(z>4.5||z<-44.5)return 0;return Math.abs(x-routeCenterAt(z))<=route.width/2-.45?0:-100;}
+ if(z>customRouteStartZ-2||z<customRouteFinishZ+2)return 0;
+ const tile=terrainTiles.find(t=>Math.hypot(x-t.x,z-t.z)<2.55);
+ const frame=routeFrameAt(z),lateral=(x-frame.cx)*frame.rx;
+ return tile?tile.top:(Math.abs(lateral)<=6.85?0:-100);
 }
 
 // Rapier supplies the real 3D capsule controller and narrow-phase obstacle hitboxes.
@@ -1380,7 +1383,7 @@ playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
 const state={x:0,y:0,z:7,vx:0,vz:0,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0,stumble:0,stumbleSpin:0,hitX:0,hitZ:0};
-const courseStartZ=7, courseFinishZ=-43;
+const courseStartZ=customLevelData?customRouteStartZ:7, courseFinishZ=customLevelData?customRouteFinishZ-1:-43;
 // A read-only state probe is enabled only for the automated browser playtester.
 if(urlParams.get("bot")==="1"){
  window.__BLOB_BOT_PROBE=()=>({
@@ -1400,9 +1403,9 @@ const direction=new THREE.Vector3();
 let cameraYaw=0, cameraPitch=.18, pointerDown=false, lastPointerX=0,lastPointerY=0;
 
 function reset(){
-  state.x=0;state.y=0;state.z=7;state.vx=0;state.vz=0;state.vy=0;state.grounded=true;state.ridingLift=null;state.stumble=0;state.stumbleSpin=0;state.hitX=0;state.hitZ=0;
+  state.x=routeCenterAt(courseStartZ);state.y=0;state.z=courseStartZ;state.vx=0;state.vz=0;state.vy=0;state.grounded=true;state.ridingLift=null;state.stumble=0;state.stumbleSpin=0;state.hitX=0;state.hitZ=0;
   state.started=false;state.finished=false;state.elapsed=0;state.diving=0;state.grabbing=0;state.grabCooldown=0;state.boost=0;state.hitCooldown=0;state.dash=0;state.dashCooldown=0;
-  player.position.set(0,0,7);player.rotation.set(0,0,0);
+  player.position.set(state.x,0,courseStartZ);player.rotation.set(0,0,0);
   message.hidden=true;hud.hidden=false;
   updateTimer();
 }
@@ -1627,13 +1630,14 @@ function animate(){
         forceX+=state.slideX;forceZ+=state.slideZ;
       }
       const controlScale=state.stumble>0?.28:1;
-      const targetVX=(direction.x*speed+forceX)*controlScale;
-      const targetVZ=(direction.z*speed+forceZ)*controlScale;
+      const frame=customLevelData?routeFrameAt(state.z):null;
+      const targetVX=(customLevelData?(direction.z*speed*frame.fx+direction.x*speed*frame.rx+forceX):direction.x*speed+forceX)*controlScale;
+      const targetVZ=(customLevelData?(direction.z*speed*frame.fz+direction.x*speed*frame.rz+forceZ):direction.z*speed+forceZ)*controlScale;
       const acceleration=state.grounded?34:13;
       const response=1-Math.exp(-acceleration*dt);
       state.vx+=(targetVX-state.vx)*response;
       state.vz+=(targetVZ-state.vz)*response;
-      if(state.dash>0){state.vx+=direction.x*18*dt;state.vz+=direction.z*18*dt;}
+      if(state.dash>0){if(customLevelData){state.vx+=frame.fx*direction.z*18*dt+frame.rx*direction.x*18*dt;state.vz+=frame.fz*direction.z*18*dt+frame.rz*direction.x*18*dt;}else{state.vx+=direction.x*18*dt;state.vz+=direction.z*18*dt;}}
       const wantedX=state.vx*dt,wantedZ=state.vz*dt;
       if(rapierCourse){
         const solved=rapierCourse.movePlayer(state.x,state.y,state.z,wantedX,wantedZ);
@@ -1662,7 +1666,7 @@ function animate(){
     }
     const shrinkAmount=courseRule?.kind==="shrink"?Math.min(3.8,Math.max(0,state.elapsed)*courseRule.force):0;
     const routeHalfWidth=(customLevelData?6.9:6.4)-shrinkAmount;
-    state.x=THREE.MathUtils.clamp(state.x,customLevelData?-routeHalfWidth:routeCenterAt(state.z)-routeHalfWidth,customLevelData?routeHalfWidth:routeCenterAt(state.z)+routeHalfWidth);
+    if(customLevelData){const frame=routeFrameAt(state.z),lateral=(state.x-frame.cx)*frame.rx;const bounded=THREE.MathUtils.clamp(lateral,-routeHalfWidth,routeHalfWidth);state.x=frame.cx+frame.rx*bounded;state.z+=frame.rz*(bounded-lateral);}else state.x=THREE.MathUtils.clamp(state.x,routeCenterAt(state.z)-routeHalfWidth,routeCenterAt(state.z)+routeHalfWidth);
     const gravityScale=courseRule?.kind==="lowgrav"||courseRule?.kind==="float"?(courseRule.force||.5):1;
     state.vy-=physics.gravity*gravityScale*dt;state.y+=state.vy*dt;
     const groundY=terrainGroundAt(state.x,state.z);
