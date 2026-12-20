@@ -9,3 +9,11 @@ class_name = "LobbyRoom"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["LobbyRoom"]
+
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Matchmaker"]
