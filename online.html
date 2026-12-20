@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172e">
+  <title>BLOB BRAWL — Online Party</title>
+  <link rel="stylesheet" href="./online.css">
+</head>
+<body>
+  <main class="online-shell">
+    <header class="top"><a class="logo" href="./main-menu.html">BLOB<span>BRAWL</span></a><span class="pill">ONLINE PARTY</span><a class="back" href="./main-menu.html">← BACK TO HUB</a></header>
+    <section class="hero">
+      <p class="eyebrow">THE ARENA IS BETTER TOGETHER</p>
+      <h1>FIND YOUR<br><em>PARTY.</em></h1>
+      <p class="intro">Create a private room or join a friend's room code. Up to 16 blobs can gather in one lobby.</p>
+      <div class="connection" id="connection"><i></i><span>CHECKING MULTIPLAYER SERVER…</span></div>
+    </section>
+    <section class="layout">
+      <article class="panel actions">
+        <p class="eyebrow">YOUR PLAYER</p>
+        <label for="player-name">DISPLAY NAME</label>
+        <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="BLOB PLAYER">
+        <label for="player-color">BLOB COLOR</label>
+        <div class="colors">
+          <button type="button" data-color="#5df2d0" aria-label="Mint" class="selected"></button>
+          <button type="button" data-color="#ff79b8" aria-label="Pink"></button>
+          <button type="button" data-color="#83a7ff" aria-label="Blue"></button>
+          <button type="button" data-color="#ffc96b" aria-label="Gold"></button>
+          <button type="button" data-color="#bd91ff" aria-label="Purple"></button>
+        </div>
+        <button class="primary" id="create-room">＋ CREATE A ROOM</button>
+        <div class="join-row"><input id="room-code" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="join-room">JOIN →</button></div>
+        <button class="quiet" id="leave-room" disabled>LEAVE ROOM</button>
+        <p class="feedback" id="feedback" role="status" aria-live="polite">Connect the multiplayer server to start.</p>
+      </article>
+      <article class="panel lobby">
+        <div class="lobby-heading"><div><p class="eyebrow">YOUR PARTY</p><h2 id="room-title">NO ROOM YET</h2></div><span class="count" id="player-count">0 / 16</span></div>
+        <div class="room-code-card"><span>SHARE THIS ROOM CODE</span><strong id="room-code-display">------</strong><button id="copy-code" disabled>COPY</button></div>
+        <div class="player-list" id="player-list"><div class="empty"><span>✦</span><b>Your party starts here</b><small>Create a room or join a friend.</small></div></div>
+        <div class="lobby-footer"><button id="ready-button" class="ready" disabled>MARK READY</button><span id="ready-status">Waiting for a room</span></div>
+      </article>
+    </section>
+    <section class="notice"><b>EARLY MULTIPLAYER BUILD</b><p>This update adds real room creation, room codes, live lobby presence and ready status. Shared in-course movement and race results are the next integration step. A multiplayer server must be deployed and connected before rooms can go online.</p><label for="server-url">MULTIPLAYER SERVER URL</label><input id="server-url" placeholder="https://your-worker.workers.dev"><small>Paste the deployed Cloudflare Worker URL. It is saved only in this browser.</small></section>
+    <footer>BLOB BRAWL · WOBBLE TOGETHER</footer>
+  </main>
+  <script src="./online.js"></script>
+</body>
+</html>
