@@ -789,6 +789,64 @@ function makeCourseRecipe(id){
  let state=seed||1;
  const random=()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
  const archetype=COURSE_ARCHETYPE_BY_ID[id]||"obstacle-race";
+
+ // Use the hand-authored obstacle choreography for the 80 designed courses.
+ // Previously this table was never read: every level got the same random recipe generator.
+ const authored=recipes[id];
+ if(authored?.length){
+  return authored.map(([type,x,z,options={}],index)=>[type,
+   THREE.MathUtils.clamp(Number(x)||0,-4.4,4.4),Number(z),
+   {...options,phase:options.phase??random()*Math.PI*2,
+    speed:options.speed??(.92+random()*.58),
+    range:options.range??(2.1+random()*1.35),
+    direction:options.direction??(random()>.5?1:-1)}
+  ]);
+ }
+
+ // The 20 lift rounds have their own authored set-piece blueprints.
+ // Each family gets a different sequence and each stage selects a distinct variant.
+ const liftBlueprints={
+  "slime-climb":[
+   [["crusher",-3,-7],["wave",3,-12],["piston",0,-17],["falling",-3,-22],["laser",3,-27],["crusher",0,-32],["wave",-3,-37],["piston",3,-42]],
+   [["wave",0,-7],["crusher",-3,-12],["laser",3,-17],["piston",0,-22],["falling",3,-27],["wave",-3,-32],["crusher",3,-37],["laser",0,-42]]
+  ],
+  "seesaw-scramble":[
+   [["seesaw",-3,-7],["pendulum",3,-12],["spinner",0,-17],["seesaw",3,-22],["fan",-3,-27],["wave",0,-32],["seesaw",-3,-37],["gate",3,-42]],
+   [["pendulum",-3,-7],["seesaw",3,-12],["fan",0,-17],["spinner",-3,-22],["seesaw",3,-27],["gate",0,-32],["wave",-3,-37],["seesaw",3,-42]]
+  ],
+  "door-dash":[
+   [["door",0,-7],["gate",-3,-12],["door",0,-17],["piston",3,-22],["door",0,-27],["spinner",-3,-32],["door",0,-37],["crusher",3,-42]],
+   [["gate",0,-7],["door",0,-12],["spinner",3,-17],["door",0,-22],["piston",-3,-27],["door",0,-32],["crusher",3,-37],["door",0,-42]]
+  ],
+  "roll-out-survival":[
+   [["wave",0,-7],["spinner",-3,-12],["wave",0,-17],["pendulum",3,-22],["fan",-3,-27],["wave",0,-32],["orbit",3,-37],["crusher",-3,-42]],
+   [["spinner",3,-7],["wave",0,-12],["fan",-3,-17],["wave",0,-22],["orbit",3,-27],["pendulum",-3,-32],["wave",0,-37],["crusher",3,-42]]
+  ],
+  "tiptoe-trail":[
+   [["cloud",-3,-7],["platform",3,-12],["falling",0,-17],["cloud",3,-22],["gate",-3,-27],["platform",0,-32],["cloud",-3,-37],["bounce",3,-42]],
+   [["platform",3,-7],["cloud",-3,-12],["door",0,-17],["cloud",3,-22],["falling",-3,-27],["platform",0,-32],["bounce",3,-37],["cloud",-3,-42]]
+  ],
+  "big-fans":[
+   [["fan",-3,-7],["pendulum",3,-12],["fan",0,-17],["spinner",-3,-22],["fan",3,-27],["wave",0,-32],["fan",-3,-37],["crusher",3,-42]],
+   [["pendulum",-3,-7],["fan",3,-12],["spinner",0,-17],["fan",-3,-22],["wave",3,-27],["fan",0,-32],["crusher",-3,-37],["fan",3,-42]]
+  ],
+  "bounce-party":[
+   [["bounce",-3,-7],["platform",3,-12],["bounce",0,-17],["cloud",-3,-22],["bounce",3,-27],["fan",0,-32],["bounce",-3,-37],["gate",3,-42]],
+   [["cloud",3,-7],["bounce",-3,-12],["fan",0,-17],["bounce",3,-22],["platform",-3,-27],["bounce",0,-32],["gate",3,-37],["bounce",-3,-42]]
+  ],
+  "conveyor-chaos":[
+   [["conveyor",0,-7],["piston",-3,-12],["conveyor",3,-17],["spinner",0,-22],["conveyor",-3,-27],["gate",3,-32],["conveyor",0,-37],["crusher",-3,-42]],
+   [["piston",0,-7],["conveyor",-3,-12],["gate",3,-17],["conveyor",0,-22],["spinner",-3,-27],["conveyor",3,-32],["crusher",0,-37],["conveyor",-3,-42]]
+  ]
+ };
+ if(LEVELS[id]?.mechanic==="lift"){
+  const variants=liftBlueprints[archetype]||liftBlueprints["tiptoe-trail"];
+  const blueprint=variants[seed%variants.length];
+  return blueprint.map(([type,x,z],index)=>[type,x,z,{
+   phase:random()*Math.PI*2,speed:.95+random()*.5,
+   range:2.2+random()*1.1,direction:random()>.5?1:-1
+  }]);
+ }
  const hazardPools={
   "hex-survival":["pendulum","spinner","fan","wave","orbit","falling"],
   "data-streams":["laser","conveyor","gate","wave","spinner","piston"],
@@ -1211,6 +1269,8 @@ window.__BLOB_LEVEL_PROFILE={
  dataStreamGateCount:dataStreamGates.length,
  obstacleSignature:activeRecipe.map(([type,x,z])=>type+":"+x.toFixed(2)+":"+z.toFixed(2)).join("|"),
  obstacleCount:activeRecipe.length,
+ recipeSource:customLevelData?"player-built":recipes[requestedLevel]?"authored":"family-blueprint",
+ recipeSequence:activeRecipe.map(([type])=>type).join(" → "),
  mechanic:courseRule?.kind||"standard",
  mechanicLabel:courseRule?.label||"STANDARD COURSE",
  mechanicHazards:specialHazards.map(h=>h.type),
