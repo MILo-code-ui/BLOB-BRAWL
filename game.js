@@ -1122,10 +1122,9 @@ if(customLevelData&&Array.isArray(customLevelData.terrain)){
 const hexTiles=[];
 const hexDummy=new THREE.Object3D();
 if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
- const hexMatA=new THREE.MeshStandardMaterial({color:0x28c9d7,emissive:0x075b78,emissiveIntensity:.75,roughness:.32,metalness:.18,transparent:true,opacity:.96});
- const hexMatB=new THREE.MeshStandardMaterial({color:0x9a68ef,emissive:0x482078,emissiveIntensity:.72,roughness:.32,metalness:.18,transparent:true,opacity:.96});
+ const hexMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x101820,emissiveIntensity:.28,roughness:.38,metalness:.12});
  const hexGeo=new THREE.CylinderGeometry(.72,.72,.2,6,1,false);
- const hexInstances=new THREE.InstancedMesh(hexGeo,[hexMatA,hexMatB],48*11);
+ const hexInstances=new THREE.InstancedMesh(hexGeo,hexMat,48*11);
  hexInstances.frustumCulled=false;
  let hexIndex=0;
  for(let row=0;row<48;row++){
@@ -1135,7 +1134,7 @@ if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
    const mesh={visible:true,scale:{y:1}};
    hexDummy.position.set(x,-.02,z);hexDummy.rotation.set(0,Math.PI/6,0);hexDummy.scale.set(1,1,1);hexDummy.updateMatrix();
    hexInstances.setMatrixAt(hexIndex,hexDummy.matrix);
-   hexInstances.setColorAt(hexIndex,(row+col)%2?new THREE.Color(0xffffff):new THREE.Color(0xd8d8ff));
+   hexInstances.setColorAt(hexIndex,(row+col)%2?new THREE.Color(0x28c9d7):new THREE.Color(0x9a68ef));
    hexTiles.push({x,z,mesh,instanceId:hexIndex,top:.08,stepAt:-1,respawnAt:0,visualDirty:false});
    hexIndex++;
   }
