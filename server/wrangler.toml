@@ -1,0 +1,11 @@
+name = "blob-brawl-multiplayer"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+[[durable_objects.bindings]]
+name = "LOBBIES"
+class_name = "LobbyRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LobbyRoom"]
