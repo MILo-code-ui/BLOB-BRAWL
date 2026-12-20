@@ -312,7 +312,7 @@ if(customLevelData){
  for(let i=1;i<customRoutePoints.length;i++){const a=customRoutePoints[i-1],b=customRoutePoints[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),cx=(a.x+b.x)/2,cz=(a.z+b.z)/2;const segment=box("custom-route-segment",cx,-.29,cz,14.4,.58,len+.16,i%2?platformMat:floorMat);segment.rotation.y=angle;for(const side of [-1,1]){const rail=box("custom-route-edge",cx+Math.cos(angle)*side*7.05,.13,cz-Math.sin(angle)*side*7.05,.16,.26,len+.16,side<0?routeEdgeMat:routeEdgeAlt,false);rail.rotation.y=angle;}}
 }else if(!HEX_SURVIVAL_COURSES.includes(requestedLevel)){
 
- for(let i=0;i<17;i++){
+ for(let i=0;i<21;i++){
   const z=6.5-i*3.25,nz=z-3.25,cx=routeCenterAt(z),nx=routeCenterAt(nz),angle=Math.atan2(nx-cx,nz-z);
   const segment=box("route-segment",cx,-.29,(z+nz)/2,route.width,.58,3.55,i%2?platformMat:floorMat);segment.rotation.y=angle;
   for(const side of [-1,1]){
@@ -322,21 +322,21 @@ if(customLevelData){
  }
 }
 box("start-pad",routeCenterAt(customLevelData?customRouteStartZ:7),.03,customLevelData?customRouteStartZ:7,route.width,.35,5,pinkMat);
-box("finish-pad",routeCenterAt(customLevelData?customRouteFinishZ-2:-46),.05,customLevelData?customRouteFinishZ-2:-46,route.width,.4,5,goldMat);
+box("finish-pad",routeCenterAt(customLevelData?customRouteFinishZ-2:-59),.05,customLevelData?customRouteFinishZ-2:-46,route.width,.4,5,goldMat);
 
 // Molten underworld and three avoidable lava pools are present in every main course.
 const lavaOceanMat=new THREE.MeshStandardMaterial({color:0x7b210d,emissive:0xff3b08,emissiveIntensity:1.15,roughness:.32,metalness:.05});
-const lavaOcean=new THREE.Mesh(new THREE.PlaneGeometry(76,86),lavaOceanMat);
-lavaOcean.rotation.x=-Math.PI/2;lavaOcean.position.set(0,-2.55,-18);scene.add(lavaOcean);
-const holographicGrid=new THREE.GridHelper(84,42,0x35eaff,0x24527e);
-holographicGrid.position.set(0,-2.48,-18);
+const lavaOcean=new THREE.Mesh(new THREE.PlaneGeometry(76,105),lavaOceanMat);
+lavaOcean.rotation.x=-Math.PI/2;lavaOcean.position.set(0,-2.55,-25.5);scene.add(lavaOcean);
+const holographicGrid=new THREE.GridHelper(105,52,0x35eaff,0x24527e);
+holographicGrid.position.set(0,-2.48,-25.5);
 holographicGrid.material.transparent=true;holographicGrid.material.opacity=.2;holographicGrid.material.depthWrite=false;
 scene.add(holographicGrid);
 const lavaGlowMat=new THREE.MeshStandardMaterial({color:0xff8a25,emissive:0xff3d00,emissiveIntensity:2.2,roughness:.25});
 const lavaBubbleGeo=new THREE.SphereGeometry(.22,10,8);
 const lavaPatches=[];
 for(let i=0;i<3;i++){
- const z=[-13,-27,-39][i],side=i%2===0?-1:1,x=routeCenterAt(z)+side*route.width*.29;
+ const z=[-16,-34,-51][i],side=i%2===0?-1:1,x=routeCenterAt(z)+side*route.width*.29;
  const pool=new THREE.Mesh(new THREE.CylinderGeometry(1.18,1.35,.1,20),lavaOceanMat);pool.position.set(x,.025,z);scene.add(pool);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.2,.12,8,24),goldMat);rim.rotation.x=Math.PI/2;rim.position.set(x,.105,z);scene.add(rim);
  const bubbles=[];
@@ -1309,7 +1309,7 @@ function nearestHexTile(x,z){
 }
 function terrainGroundAt(x,z){
  if(HEX_SURVIVAL_COURSES.includes(requestedLevel)){
-  if(z>4.5||z<-44.5)return 0;
+  if(z>4.5||z<-61.5)return 0;
   const tile=nearestHexTile(x,z);
   return tile?tile.top:-100;
  }
@@ -1385,7 +1385,7 @@ playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
 const state={x:0,y:0,z:7,vx:0,vz:0,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0,stumble:0,stumbleSpin:0,hitX:0,hitZ:0};
-const courseStartZ=customLevelData?customRouteStartZ:7, courseFinishZ=customLevelData?customRouteFinishZ-1:-43;
+const courseStartZ=customLevelData?customRouteStartZ:7, courseFinishZ=customLevelData?customRouteFinishZ-1:-59;
 // A read-only state probe is enabled only for the automated browser playtester.
 if(urlParams.get("bot")==="1"){
  window.__BLOB_BOT_PROBE=()=>({
