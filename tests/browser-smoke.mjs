@@ -220,8 +220,8 @@ try {
   if (uniqueRecipes.size !== courseProfiles.length) {
     throw new Error("Different courses unexpectedly share an obstacle choreography.");
   }
-  if (courseProfiles.some(profile => profile.obstacleCount !== 9)) {
-    throw new Error("A course did not receive its full nine-part obstacle sequence.");
+  if (courseProfiles.some(profile => profile.obstacleCount < 5 || profile.obstacleCount > 10 || profile.recipeSource !== "authored")) {
+    throw new Error("A designed course did not load its hand-authored obstacle choreography.");
   }
 
   // Hex survival and Data Streams must load as different game modes, not just themes.
@@ -280,6 +280,9 @@ try {
     }
     if (profile.objectiveKind !== "lift" || !profile.routePattern || profile.movementSpeed < 6) {
       throw new Error(level + " is missing its lift objective, custom route, or tuned movement profile.");
+    }
+    if (profile.recipeSource !== "family-blueprint" || profile.obstacleCount !== 8) {
+      throw new Error(level + " did not load its bespoke lift-round obstacle blueprint.");
     }
   }
   const liftRouteSignatures = new Set(
