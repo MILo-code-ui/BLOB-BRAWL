@@ -105,7 +105,7 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders() });
     }
-    if (url.pathname === "/api/health") {
+    if (url.pathname === "/matchmaking" && request.headers.get("Upgrade") === "websocket") {\n      const queue = env.MATCHMAKER.get(env.MATCHMAKER.idFromName("global-queue"));\n      return queue.fetch(request);\n    }\n    if (url.pathname === "/api/health") {
       return Response.json({ ok: true, service: "BLOB BRAWL LOBBIES", maxPlayers: 16 }, { headers: corsHeaders() });
     }
     if (url.pathname === "/api/rooms" && request.method === "POST") {
@@ -135,4 +135,39 @@ function corsHeaders() {
     "Access-Control-Allow-Headers": "Content-Type",
     "Cache-Control": "no-store"
   };
+}
+
+
+export class Matchmaker {
+  constructor(ctx, env) { this.ctx=ctx; this.env=env; this.queue=new Map(); }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket upgrade required",{status:426});
+    const pair=new WebSocketPair(), client=pair[0], socket=pair[1]; socket.accept();
+    const url=new URL(request.url);
+    const name=String(url.searchParams.get("name")||"BLOB PLAYER").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,16)||"BLOB PLAYER";
+    const raw=url.searchParams.get("color")||"", color=/^#[0-9a-f]{6}$/i.test(raw)?raw:"#5df2d0";
+    this.queue.set(socket,{name,color});
+    socket.send(JSON.stringify({type:"queue-joined"}));
+    this.broadcast();
+    socket.addEventListener("close",()=>this.remove(socket));
+    socket.addEventListener("error",()=>this.remove(socket));
+    await this.ctx.storage.setAlarm(Date.now()+10000);
+    return new Response(null,{status:101,webSocket:client});
+  }
+  broadcast() {
+    const total=this.queue.size;
+    for(const socket of this.queue.keys()) try { socket.send(JSON.stringify({type:"queue-status",total})); } catch { this.remove(socket); }
+  }
+  remove(socket) { if(this.queue.delete(socket)) this.broadcast(); }
+  async alarm() {
+    const group=Array.from(this.queue.entries()).slice(0,16);
+    if(group.length<2) { if(group.length) await this.ctx.storage.setAlarm(Date.now()+10000); return; }
+    const code=randomCode();
+    for(const [socket] of group) {
+      this.queue.delete(socket);
+      try { socket.send(JSON.stringify({type:"match-found",code})); socket.close(1000,"Match found"); } catch {}
+    }
+    this.broadcast();
+    if(this.queue.size) await this.ctx.storage.setAlarm(Date.now()+10000);
+  }
 }
