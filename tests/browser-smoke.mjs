@@ -303,6 +303,25 @@ try {
   const mobileProgress = await page.evaluate(() => window.__BLOB_BOT_PROBE().progress);
   if (mobileProgress < 1) throw new Error("The mobile movement pad did not move the player.");
 
+  // Both standalone mini-games must also be playable with touch controls.
+  for (const miniGame of ["survival.html", "scramble.html"]) {
+    await page.goto("http://127.0.0.1:4173/" + miniGame, { waitUntil: "domcontentloaded" });
+    await page.locator("#start").click();
+    await page.waitForTimeout(100);
+    const before = await page.evaluate(() => window.__BLOB_MINIGAME_PROBE());
+    const upButton = page.locator('[data-touch-key="ArrowUp"]');
+    const upBox = await upButton.boundingBox();
+    if (!upBox) throw new Error(miniGame + " is missing its mobile movement pad.");
+    await page.mouse.move(upBox.x + upBox.width / 2, upBox.y + upBox.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    const after = await page.evaluate(() => window.__BLOB_MINIGAME_PROBE());
+    if (!after.active || after.y >= before.y) {
+      throw new Error(miniGame + " touch movement did not move the player.");
+    }
+  }
+
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
 
   console.log("BLOB BRAWL browser smoke test passed:", JSON.stringify({ levelCount, physicsProfile, specialProfiles, ...result }));
