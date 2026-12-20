@@ -821,7 +821,7 @@ function makeCourseRecipe(id){
 const activeRecipe=customLevelData
  ?customLevelData.obstacles.filter(o=>o&&customTypes.has(o.type)).slice(0,36).map(o=>[o.type,THREE.MathUtils.clamp(Number(o.x)||0,-4,4),THREE.MathUtils.clamp(Number(o.z)||-8,-42,-4),{}])
  :makeCourseRecipe(requestedLevel);
-window.__BLOB_COURSE_ARCHETYPE=HEX_SURVIVAL_COURSES.includes(requestedLevel)?"hex-survival":DATA_STREAM_COURSES.includes(requestedLevel)?"data-streams":"obstacle-race";
+window.__BLOB_COURSE_ARCHETYPE=COURSE_ARCHETYPE_BY_ID[requestedLevel]||"obstacle-race";
 window.__BLOB_PHYSICS_PROFILE={model:"accelerated-capsule-controller",groundAcceleration:34,airAcceleration:13,groundDrag:12,airDrag:1.6,collisionStumbleSeconds:.62,knockbackSpeed:7.2};
 for(const [type,x,z,options={}] of activeRecipe)addHazard(type,x,z,{phase:options.phase??Math.abs(z)*.17,speed:options.speed??1.5,range:options.range??3,direction:options.direction??(z%2?1:-1),y:options.y});
 
