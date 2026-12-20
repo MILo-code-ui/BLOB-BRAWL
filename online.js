@@ -71,6 +71,12 @@
       if (message.type === "welcome") {
         playerId = message.id; hostId = message.hostId || message.id;
         (message.players || []).forEach(player => players.set(player.id, player));
+        if (autoReady) {
+          ready = true;
+          send({ type:"ready", ready:true });
+          $("#ready-button").textContent = "CANCEL READY";
+          feedback("Matched! You're ready. Waiting for the race host…");
+        }
         renderPlayers();
       } else if (message.type === "player-joined" || message.type === "player-updated") {
         players.set(message.player.id, message.player); renderPlayers();
