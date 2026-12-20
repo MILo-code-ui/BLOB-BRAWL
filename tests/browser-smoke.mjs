@@ -175,7 +175,7 @@ try {
 
   // Hex survival and Data Streams must load as different game modes, not just themes.
   const specialProfiles = {};
-  for (const level of ["hexagon-havoc", "hexa-hop", "block-party-bay", "neon-night-shift", "laser-lab", "rainbow-rallyway", "slime-slide", "slime-summit", "seesaw-skyway", "tilt-tideway", "wall-wave", "bubble-trouble", "cloud-hop", "cannon-cove", "jump-jam-junction", "springboard-springs", "conveyor-canyon", "conveyor-crossing"]) {
+  for (const level of ["hexagon-havoc", "hexa-hop", "block-party-bay", "neon-night-shift", "laser-lab", "rainbow-rallyway", "slime-slide", "slime-summit", "seesaw-skyway", "tilt-tideway", "wall-wave", "bubble-trouble", "cloud-hop", "cannon-cove", "jump-jam-junction", "springboard-springs", "conveyor-canyon", "conveyor-crossing", "sky-lift-summit", "tidal-elevators", "volcano-ascent"]) {
     await page.goto(`http://127.0.0.1:4173/game.html?level=${level}`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => !!window.__BLOB_LEVEL_PROFILE, null, { timeout: 45000 });
     specialProfiles[level] = await page.evaluate(() => window.__BLOB_LEVEL_PROFILE);
@@ -220,6 +220,15 @@ try {
       throw new Error(level + " is missing its family-specific physical hazards.");
     }
   }
+  // Elevator courses must spawn multiple moving lift platforms as a real mechanic.
+  for (const level of ["sky-lift-summit", "tidal-elevators", "volcano-ascent"]) {
+    const profile = specialProfiles[level];
+    const liftCount = profile?.mechanicHazards?.filter(type => type === "lift").length || 0;
+    if (profile?.mechanic !== "lift" || liftCount < 4) {
+      throw new Error(level + " is missing its dedicated moving-lift course mechanic.");
+    }
+  }
+
   // Mobile portrait: touch controls must be visible, reachable and accept simultaneous input.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://127.0.0.1:4173/game.html?level=neon-run", { waitUntil: "domcontentloaded" });
