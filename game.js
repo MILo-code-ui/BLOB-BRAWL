@@ -1280,7 +1280,7 @@ const courseStartZ=7, courseFinishZ=-43;
 // A read-only state probe is enabled only for the automated browser playtester.
 if(urlParams.get("bot")==="1"){
  window.__BLOB_BOT_PROBE=()=>({
-  x:state.x,y:state.y,z:state.z,grounded:state.grounded,finished:state.finished,
+  x:state.x,y:state.y,z:state.z,vx:state.vx,vz:state.vz,grounded:state.grounded,finished:state.finished,
   progress:Math.max(0,Math.min(100,(courseStartZ-state.z)/(courseStartZ-courseFinishZ)*100)),
   hazards:specialHazards.map(h=>({type:h.type,x:h.group.position.x,z:h.group.position.z}))
  });
@@ -1516,9 +1516,21 @@ function animate(){
       }else{
         state.x+=wantedX;state.z+=wantedZ;
       }
-      if(direction.lengthSq()===0){const drag=Math.exp(-(state.grounded?12:1.6)*dt);state.vx*=drag;state.vz*=drag;}
       player.rotation.y=Math.atan2(direction.x,direction.z);
       state.started=true;
+    }else{
+      // Preserve momentum after input release, then smoothly damp it on ground or in air.
+      const drag=Math.exp(-(state.grounded?12:1.6)*dt);
+      state.vx*=drag;state.vz*=drag;
+      const wantedX=state.vx*dt,wantedZ=state.vz*dt;
+      if(rapierCourse){
+        const solved=rapierCourse.movePlayer(state.x,state.y,state.z,wantedX,wantedZ);
+        state.x+=solved.x;state.z+=solved.z;
+        if(Math.abs(solved.x)+.0001<Math.abs(wantedX))state.vx*=.35;
+        if(Math.abs(solved.z)+.0001<Math.abs(wantedZ))state.vz*=.35;
+      }else{
+        state.x+=wantedX;state.z+=wantedZ;
+      }
     }
     const shrinkAmount=courseRule?.kind==="shrink"?Math.min(3.8,Math.max(0,state.elapsed)*courseRule.force):0;
     const routeHalfWidth=(customLevelData?6.9:6.4)-shrinkAmount;
