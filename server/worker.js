@@ -37,7 +37,7 @@ export class LobbyRoom {
   }
 
   cleanName(value) {
-    return String(value || "BLOB PLAYER").replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 16) || "BLOB PLAYER";
+    return String(value || "BLOB PLAYER").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 16) || "BLOB PLAYER";
   }
   cleanColor(value) {
     return /^#[0-9a-f]{6}$/i.test(value || "") ? value : "#5df2d0";
@@ -94,7 +94,7 @@ export default {
       const code = randomCode();
       return Response.json({ code, maxPlayers: 16 }, { headers: corsHeaders() });
     }
-    const match = url.pathname.match(/^\\/room\\/([A-Z0-9]{6})$/i);
+    const match = url.pathname.match(/^\/room\/([A-Z0-9]{6})$/i);
     if (match) {
       const id = match[1].toUpperCase();
       const stub = env.LOBBIES.get(env.LOBBIES.idFromName(id));
