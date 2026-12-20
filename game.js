@@ -1386,6 +1386,59 @@ playerEnergyShell.position.y=.84;player.add(playerEnergyShell);
 const bestKey="blobBrawlBest:"+(customLevelData?"custom:"+customLevelData.id:requestedLevel);
 const state={x:0,y:0,z:7,vx:0,vz:0,vy:0,grounded:true,started:false,finished:false,elapsed:0,best:Number(localStorage.getItem(bestKey))||null,diving:0,grabbing:0,grabCooldown:0,boost:0,hitCooldown:0,dash:0,dashCooldown:0,slideX:0,slideZ:0,portalCooldown:0,stumble:0,stumbleSpin:0,hitX:0,hitZ:0};
 const courseStartZ=customLevelData?customRouteStartZ:7, courseFinishZ=customLevelData?customRouteFinishZ-1:-59;
+const multiplayerRoom=urlParams.get("room");
+const remoteBlobs=new Map();
+let multiplayerSocket=null,multiplayerId="",multiplayerStartAt=0,multiplayerSendClock=0,multiplayerFinished=false;
+const multiplayerHud=document.createElement("div");
+multiplayerHud.style.cssText="position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:8;padding:8px 13px;border:1px solid #7cf3df66;border-radius:20px;background:#101a32dd;color:#8af7e2;font:900 10px system-ui;letter-spacing:1px;pointer-events:none;white-space:nowrap";
+multiplayerHud.textContent=multiplayerRoom?"CONNECTING TO PARTY…":"";
+if(multiplayerRoom)stage.appendChild(multiplayerHud);
+function makeRemoteBlob(info){
+ const group=new THREE.Group();
+ const color=/^#[0-9a-f]{6}$/i.test(info.color||"")?info.color:"#83a7ff";
+ const shell=new THREE.Mesh(new THREE.CapsuleGeometry(.56,.34,6,12),new THREE.MeshStandardMaterial({color,roughness:.38,metalness:.04}));
+ shell.position.y=.84;group.add(shell);
+ const belly=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}));
+ belly.scale.set(.8,.62,.22);belly.position.set(0,.78,.5);group.add(belly);
+ const eyeMat=new THREE.MeshBasicMaterial({color:0x10172d});
+ for(const x of [-.21,.21]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),eyeMat);eye.position.set(x,1,.61);group.add(eye);}
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.78,.035,6,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.75}));
+ halo.rotation.x=Math.PI/2;halo.position.y=.12;group.add(halo);
+ scene.add(group);
+ remoteBlobs.set(info.id,{group,target:{x:info.x||0,y:info.y||0,z:info.z||courseStartZ}});
+}
+function removeRemoteBlob(id){const remote=remoteBlobs.get(id);if(remote){scene.remove(remote.group);remote.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});remoteBlobs.delete(id);}}
+function sendMultiplayer(data){if(multiplayerSocket&&multiplayerSocket.readyState===WebSocket.OPEN)multiplayerSocket.send(JSON.stringify(data));}
+function connectMultiplayer(){
+ if(!multiplayerRoom)return;
+ let server="";try{server=localStorage.getItem("blobBrawlServer")||"";}catch{}
+ if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(server)){multiplayerHud.textContent="PARTY SERVER URL NOT SET";return;}
+ const profile=(()=>{try{return JSON.parse(localStorage.getItem("blobBrawlPlayer")||"{}");}catch{return {};}})();
+ const name=String(profile.name||localStorage.getItem("blobBrawlOnlineName")||"BLOB PLAYER").slice(0,16);
+ const color=/^#[0-9a-f]{6}$/i.test(profile.color||"")?profile.color:"#5df2d0";
+ const wsUrl=server.replace(/^https:/,"wss:")+"/room/"+encodeURIComponent(multiplayerRoom)+"?name="+encodeURIComponent(name)+"&color="+encodeURIComponent(color);
+ try{multiplayerSocket=new WebSocket(wsUrl);}catch{multiplayerHud.textContent="PARTY CONNECTION FAILED";return;}
+ multiplayerSocket.onopen=()=>{multiplayerHud.textContent="ONLINE PARTY · "+multiplayerRoom;};
+ multiplayerSocket.onmessage=event=>{
+  let msg;try{msg=JSON.parse(event.data);}catch{return;}
+  if(msg.type==="welcome"){
+   multiplayerId=msg.id;multiplayerStartAt=Number(msg.raceStartAt)||0;
+   (msg.players||[]).forEach(p=>{if(p.id!==multiplayerId)makeRemoteBlob(p);});
+   multiplayerHud.textContent="ONLINE · "+Math.max(0,(msg.players||[]).length-1)+" OTHER BLOBS";
+  }else if(msg.type==="player-joined"){
+   if(msg.player.id!==multiplayerId)makeRemoteBlob(msg.player);
+  }else if(msg.type==="player-left"){removeRemoteBlob(msg.id);}
+  else if(msg.type==="player-state"){
+   const remote=remoteBlobs.get(msg.id);if(remote)remote.target={x:msg.x,y:msg.y,z:msg.z};
+  }else if(msg.type==="race-start"){multiplayerStartAt=Number(msg.startAt)||0;}
+  else if(msg.type==="player-finished"){multiplayerHud.textContent=msg.result.name+" FINISHED · #"+msg.result.place;}
+  else if(msg.type==="error"){multiplayerHud.textContent=msg.message||"PARTY ERROR";}
+ };
+ multiplayerSocket.onerror=()=>{multiplayerHud.textContent="PARTY CONNECTION ERROR";};
+ multiplayerSocket.onclose=()=>{if(!multiplayerFinished)multiplayerHud.textContent="PARTY DISCONNECTED";};
+}
+connectMultiplayer();
+
 // A read-only state probe is enabled only for the automated browser playtester.
 if(urlParams.get("bot")==="1"){
  window.__BLOB_BOT_PROBE=()=>({
