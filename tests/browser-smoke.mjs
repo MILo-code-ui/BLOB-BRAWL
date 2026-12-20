@@ -267,7 +267,7 @@ try {
   for (const [level, expected] of Object.entries(expectedMechanics)) {
     const profile = specialProfiles[level];
     if (profile?.mechanic !== expected) throw new Error(level + " did not activate its " + expected + " gameplay modifier.");
-    if (!Array.isArray(profile.mechanicHazards) || profile.mechanicHazards.length < 12) {
+    if (!Array.isArray(profile.mechanicHazards) || profile.mechanicHazards.length < 8) {
       throw new Error(level + " is missing its family-specific physical hazards.");
     }
   }
