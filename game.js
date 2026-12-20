@@ -677,7 +677,7 @@ const addHazard=(type,x,z,opts={})=>{
   if(type==="piston"){data.piston=makeBox(0,0,0,2.2,1.5,2.2,pinkMat);}
   if(type==="wave"){data.wave=makeBox(0,0,0,11,1.2,.55,cyanMat);}
   if(type==="platform"){data.platform=makeBox(0,0,0,3.2,.35,3.2,goldMat);}
-   if(type==="lift"){data.lift=makeBox(0,0,0,3.5,.42,3.5,cyanMat);data.baseY=opts.y??1.15;data.range=opts.range??.95;data.lastY=data.baseY;g.position.y=data.baseY;}
+   if(type==="lift"){data.lift=makeBox(0,0,0,3.5,.42,3.5,cyanMat);data.baseY=opts.y??1.15;data.range=opts.range??.95;data.lastY=data.baseY;data.lastX=x;g.position.y=data.baseY;}
   if(type==="cloud"){data.cloud=new THREE.Group();g.add(data.cloud);for(let i=0;i<5;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.72,16,12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));puff.position.set((i-2)*.58,0,Math.abs(i-2)*.12);data.cloud.add(puff);}}
   specialHazards.push(data);return data;
 };
@@ -1683,12 +1683,12 @@ function animate(){
       if(h.type==="seesaw")h.plank.rotation.z=Math.sin(t)*.28;
       if(h.type==="wave")h.wave.position.y=Math.sin(t)*1.15;
       if(h.type==="platform"){g.position.x=h.x+Math.sin(t)*h.range;g.position.y=.35+Math.sin(t*1.4)*.35;}
-       if(h.type==="lift"){const previousY=g.position.y;h.lastY=previousY;g.position.y=h.baseY+Math.sin(t*.82)*h.range;g.position.x=h.x+Math.sin(t*.43+h.phase)*.8;}
+       if(h.type==="lift"){const previousY=g.position.y,previousX=g.position.x;h.lastY=previousY;h.lastX=previousX;g.position.y=h.baseY+Math.sin(t*.82)*h.range;g.position.x=h.x+Math.sin(t*.43+h.phase)*.8;}
       if(h.type==="cloud"){g.position.x=h.x+Math.sin(t*.8)*1.1;g.position.y=.55+Math.sin(t*1.3)*.45;h.cloud.rotation.y=Math.sin(t)*.12;}
        if(h.type==="lift"){
          const top=g.position.y+.22;
          const dx=state.x-g.position.x,dz=state.z-h.z;
-         if(state.ridingLift===h&&Math.abs(dx)<2&&Math.abs(dz)<2)state.y+=g.position.y-h.lastY;
+         if(state.ridingLift===h&&Math.abs(dx)<2&&Math.abs(dz)<2){state.y+=g.position.y-h.lastY;state.x+=g.position.x-h.lastX;}
          if(Math.abs(dx)<1.72&&Math.abs(dz)<1.72&&state.vy<=0&&state.y>=top-.55&&state.y<=top+.28){state.y=top;state.vy=0;state.grounded=true;state.ridingLift=h;}
          else if(state.ridingLift===h&&(Math.abs(dx)>1.9||Math.abs(dz)>1.9))state.ridingLift=null;
        }
