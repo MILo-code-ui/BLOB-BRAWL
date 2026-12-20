@@ -1423,7 +1423,9 @@ function connectMultiplayer(){
   let msg;try{msg=JSON.parse(event.data);}catch{return;}
   if(msg.type==="welcome"){
    multiplayerId=msg.id;multiplayerStartAt=Number(msg.raceStartAt)||0;
-   (msg.players||[]).forEach(p=>{if(p.id!==multiplayerId)makeRemoteBlob(p);});
+   const roster=msg.players||[];const spawnIndex=Math.max(0,roster.findIndex(p=>p.id===multiplayerId));
+   state.x=routeCenterAt(courseStartZ)+([-3,-1,1,3][spawnIndex%4]);state.z=courseStartZ+Math.floor(spawnIndex/4)*1.8;player.position.set(state.x,state.y,state.z);
+   roster.forEach(p=>{if(p.id!==multiplayerId)makeRemoteBlob(p);});
    multiplayerHud.textContent="ONLINE · "+Math.max(0,(msg.players||[]).length-1)+" OTHER BLOBS";
   }else if(msg.type==="player-joined"){
    if(msg.player.id!==multiplayerId)makeRemoteBlob(msg.player);
