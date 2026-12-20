@@ -58,6 +58,41 @@ try {
   if (Number.parseInt(result.progress, 10) <= 0) throw new Error("The player did not move when keyboard input was sent.");
   if (!result.mobileGrabButton) throw new Error("The mobile grab button is missing.");
 
+  // Lightweight AI playtester: read nearby hazards, choose the clearest lane, and jump on approach.
+  await page.goto("http://127.0.0.1:4173/game.html?level=neon-run&bot=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof window.__BLOB_BOT_PROBE === "function", null, { timeout: 45000 });
+  await page.keyboard.down("w");
+  for (let tick = 0; tick < 35; tick++) {
+    const snapshot = await page.evaluate(() => window.__BLOB_BOT_PROBE());
+    const ahead = snapshot.hazards
+      .map(h => ({ ...h, distance: snapshot.z - h.z }))
+      .filter(h => h.distance > 0 && h.distance < 7);
+    const lanes = [-3.6, 0, 3.6];
+    const bestLane = lanes
+      .map(lane => ({
+        lane,
+        score: ahead.reduce((score, h) => {
+          const clearance = Math.abs(lane - h.x);
+          return score - Math.max(0, 2.8 - clearance) * (1 + (7 - h.distance) * .18);
+        }, 0)
+      }))
+      .sort((a, b) => b.score - a.score)[0]?.lane ?? 0;
+    if (bestLane < snapshot.x - .65) {
+      await page.keyboard.down("a"); await page.keyboard.up("d");
+    } else if (bestLane > snapshot.x + .65) {
+      await page.keyboard.down("d"); await page.keyboard.up("a");
+    } else {
+      await page.keyboard.up("a"); await page.keyboard.up("d");
+    }
+    if (ahead.some(h => h.distance < 2.5) && snapshot.grounded) {
+      await page.keyboard.press("Space");
+    }
+    await page.waitForTimeout(120);
+  }
+  await page.keyboard.up("w");
+  const botProgress = await page.evaluate(() => window.__BLOB_BOT_PROBE().progress);
+  if (botProgress < 10) throw new Error("AI playtester failed to make meaningful forward progress: " + botProgress + "%.");
+
   // Representative courses must each build a different obstacle choreography.
   const courseProfiles = [];
   for (const level of ["candy-canyon", "lava-leap", "hexa-hop", "puzzle-passage", "final-floatdown"]) {
