@@ -416,8 +416,11 @@ try {
   await page.evaluate(() => window.__mockSockets[0].emit({ type:"match-found", code:"ABC234" }));
   await page.waitForFunction(() => window.__mockSockets?.length === 2);
   await page.evaluate(() => window.__mockSockets[1].emit({
-    type:"welcome", id:"local-player", hostId:"local-player",
-    players:[{ id:"local-player", name:"TEST PLAYER", color:"#5df2d0", ready:false }]
+    type:"welcome", id:"local-player", hostId:"other-player",
+    players:[
+      { id:"other-player", name:"FIRST PLAYER", color:"#83a7ff", ready:true },
+      { id:"local-player", name:"TEST PLAYER", color:"#5df2d0", ready:false }
+    ]
   }));
   await page.waitForFunction(() => window.__mockSockets[1].sent.some(
     message => message.type === "ready" && message.ready === true
@@ -425,8 +428,11 @@ try {
   if (!(await page.locator("#ready-button").innerText()).includes("CANCEL READY")) {
     throw new Error("Quick Play did not mark the matched player ready automatically.");
   }
+  await page.evaluate(() => window.__mockSockets[1].emit({
+    type:"player-left", id:"other-player", hostId:"local-player"
+  }));
   if (await page.locator("#start-race").isDisabled()) {
-    throw new Error("A fully ready Quick Play host cannot start the race.");
+    throw new Error("The lobby did not transfer race-host controls after the host left.");
   }
   await page.locator("#start-race").click();
   if (!(await page.evaluate(() => window.__mockSockets[1].sent.some(message => message.type === "start-race")))) {
