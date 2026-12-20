@@ -24,7 +24,7 @@ try {
 
   // Exercise every main-hub panel and its core local interactions.
   await page.locator("#hub-dialog-close").click();
-  await page.locator('[data-panel="locker"]').click();
+  await page.locator('[data-panel="locker"]').first().click();
   if (!(await page.locator("#hub-dialog-title").innerText()).includes("CUSTOMIZE YOUR BLOB")) {
     throw new Error("The locker panel did not open.");
   }
