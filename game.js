@@ -1154,7 +1154,8 @@ if(itemLayouts[mode.kind])itemLayouts[mode.kind].forEach((p,i)=>addObjectiveItem
 if(["checkpoints","islands","switches","rings","boosts","charge","doors","break","lift"].includes(mode.kind)){
  const n=mode.goal;
  for(let i=0;i<n;i++){
-  const x=[-4,4,0,-3,3,0][i%6],z=-5-i*(36/Math.max(1,n-1));
+  const x=mode.kind==="lift"?[-3,3,-3,3][i%4]:[-4,4,0,-3,3,0][i%6];
+  const z=mode.kind==="lift"?-10-i*10:-5-i*(36/Math.max(1,n-1));
   const kind=mode.kind==="switches"?"switch":mode.kind==="rings"?"ring":mode.kind==="break"?"break":mode.kind;
   const geo=kind==="ring"?new THREE.TorusGeometry(1,.18,10,24):kind==="switch"?new THREE.BoxGeometry(.8,1.2,.35):new THREE.OctahedronGeometry(.65);
   const worldX=x+routeCenterAt(z),itemY=kind==="ring"?2.3:mode.kind==="lift"?2.15+(i%2)*.3:1;const mesh=new THREE.Mesh(geo,kind==="switch"?pinkMat:objectiveBlue);mesh.position.set(worldX,itemY,z);mesh.castShadow=true;scene.add(mesh);
