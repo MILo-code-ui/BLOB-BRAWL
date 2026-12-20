@@ -1362,6 +1362,12 @@ function hazardCircleHit(cx,cy,cz,r){
  const playerCenterY=state.y+.82;
  return Math.hypot(state.x-cx,playerCenterY-cy,(state.z-cz)*1.15)<r+.48;
 }
+function hazardSeesawHit(h,g){
+ const angle=h.plank.rotation.z,dx=state.x-h.x,dy=state.y+.82-g.position.y,dz=state.z-h.z;
+ const c=Math.cos(angle),sn=Math.sin(angle);
+ const along=c*dx+sn*dy,across=-sn*dx+c*dy;
+ return Math.abs(along)<3+.43&&Math.abs(across)<.15+.68&&Math.abs(dz)<1.1+.43;
+}
 function hazardCollision(h,t,g){
  const y=g.position.y,py=state.y;
  if(h.type==="pendulum"){
@@ -1387,8 +1393,23 @@ function hazardCollision(h,t,g){
  }
  if(h.type==="orbit")return hazardCircleHit(h.x+h.orb.position.x,y,h.z,.85);
  if(h.type==="zigzag")return hazardBoxHit(h.x,h.z,.6,2.5,y-1.1,y+1.1);
- if(h.type==="seesaw")return hazardBoxHit(h.x,h.z,3,1.1,y-.2,y+.2);
+ if(h.type==="seesaw")return hazardSeesawHit(h,g);
  return false;
+}
+if(urlParams.get("bot")==="1"){
+ window.__BLOB_HITBOX_PROBE=()=>{
+  const h=specialHazards.find(item=>item.type==="seesaw");
+  if(!h)return false;
+  const old={x:state.x,y:state.y,z:state.z,angle:h.plank.rotation.z};
+  const angle=.6;
+  h.plank.rotation.z=angle;
+  state.x=h.x+Math.cos(angle)*3;
+  state.y=Math.sin(angle)*3-.82;
+  state.z=h.z;
+  const hit=hazardCollision(h,0,h.group);
+  state.x=old.x;state.y=old.y;state.z=old.z;h.plank.rotation.z=old.angle;
+  return hit;
+ };
 }
 function updateTimer(){
   const t=state.elapsed;
