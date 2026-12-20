@@ -12,7 +12,7 @@ body{min-height:100vh;display:grid;place-items:center;padding:18px;background:ra
 .small-button{border:1px solid #52618f;border-radius:10px;background:#27345e;color:white;padding:9px 14px;font-weight:800;cursor:pointer}
 .small-button:hover{background:#354779}
 #stage{height:min(70vh,690px);min-height:430px;position:relative;overflow:hidden;background:linear-gradient(#131c42,#263a70)}
-#stage canvas{display:block;width:100%;height:100%;outline:none}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#10152d;color:var(--cyan);font:800 22px 'Barlow Condensed',sans-serif;letter-spacing:3px}
 #hud{position:absolute;z-index:2;top:18px;left:18px;right:18px;display:flex;gap:10px;pointer-events:none}
 .hud-card{min-width:100px;padding:10px 14px;border-radius:12px;background:#111a35c9;border:1px solid #6475a066;backdrop-filter:blur(8px)}
