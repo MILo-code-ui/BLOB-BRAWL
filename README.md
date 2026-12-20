@@ -43,8 +43,24 @@ Some courses are inspired by familiar party-game obstacle ideas such as bouncing
 - Personal best times saved in the current browser
 - 3D custom level creator with local course saving
 
+## Online party and matchmaking
+
+The Online Party page includes:
+- **Quick Play** global queue that groups waiting players into public races of up to 16.
+- Private six-character room codes.
+- Live lobby player list, ready status and host handoff when the host leaves.
+- Synchronized race countdown, remote blob position updates and finish-order notifications.
+- Saved player name and color in the current browser.
+
+The multiplayer client is hosted on GitHub Pages, but live rooms require the Cloudflare Worker in `server/`. Deploy it using the instructions in [server/README.md](server/README.md), then paste its `workers.dev` URL into the Online Party page. The server is not deployed automatically by GitHub Pages.
+
+**Multiplayer limitations:** physics currently runs on each player's device and position snapshots are relayed to other players. Server-authoritative physics, player collisions, synchronized moving hazards, reconnect recovery, skill/region matchmaking, account authentication, moderation and cross-device cloud profiles are not implemented yet. Do not treat the current build as a competitive anti-cheat environment.
+
 ## Project status
-This is a browser-playable prototype. Online multiplayer and cross-device cloud saving are not included yet. GitHub Pages serves static files; live multiplayer needs a separate persistent server and hosting.
+
+BLOB BRAWL is an actively developed browser-game prototype with 100 authored courses, a local 3D level creator, two standalone mini-games, mobile controls and an initial online party system. GitHub Pages serves the static client; the Cloudflare Worker is a separate deployment.
+
+The sign-in screen currently validates form input but does not create real accounts. Players can use guest mode. Personal bests, custom levels and cosmetics are stored locally in the browser, not synced to an account.
 
 ## Play
 https://milo-code-ui.github.io/BLOB-BRAWL/main-menu.html
@@ -85,4 +101,4 @@ Every course also receives a themed gateway sequence and a lightweight ambient p
 - A holographic grid, neon player halo and energy shell add a consistent futuristic visual layer without replacing each course's own theme.
 - A GitHub Actions validation workflow checks the JavaScript module syntax on pushes and pull requests.
 
-The game still needs real browser playtesting on desktop and touch devices. The syntax workflow checks source parsing; it does not prove every course is balanced or every browser/CDN combination works.
+The GitHub Actions browser smoke suite uses Chromium to check the account/guest flow, menu panels and settings persistence, 100-level catalogue, authored obstacle profiles, special mechanics, custom terrain/routes, collision probes, mobile controls and standalone mini-games. These automated checks do not replace real-device testing or guarantee every course is perfectly balanced.
