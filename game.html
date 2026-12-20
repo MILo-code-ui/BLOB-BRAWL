@@ -34,6 +34,25 @@
       <span>Every course has its own challenge. Check the objective above!</span>
     </footer>
   </main>
+  <script>
+    // Keep startup failures visible instead of leaving players on an endless loading screen.
+    window.addEventListener("error", event => {
+      const loading = document.querySelector("#loading");
+      if (loading) {
+        loading.hidden = false;
+        loading.textContent = "LEVEL STARTUP ERROR: " + (event.message || "Unknown browser error");
+        loading.style.color = "#ffd0d0";
+      }
+    });
+    window.addEventListener("unhandledrejection", event => {
+      const loading = document.querySelector("#loading");
+      if (loading) {
+        loading.hidden = false;
+        loading.textContent = "LEVEL STARTUP ERROR: " + (event.reason?.message || String(event.reason || "Unknown loading error"));
+        loading.style.color = "#ffd0d0";
+      }
+    });
+  </script>
   <script type="module" src="./game.js"></script>
 </body>
 </html>
