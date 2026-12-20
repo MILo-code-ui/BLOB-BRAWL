@@ -66,7 +66,7 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
   if (["hexagon-havoc","hexa-hop","royal-rumble-run","final-floatdown","block-party-bay","shifting-shores","marble-mountain","midnight-maze","bubble-bayou","seaside-scramble"].includes(courseId)) {
     for (const tile of hexTiles) {
       const item = addFixed(box(0.72, 0.1, 0.72), tile.x, -0.02, tile.z);
-      hexColliders.push({ tile, collider: item.collider });
+      hexColliders.push({ tile, collider: item.collider, lastVisible: true });
     }
   }
 
@@ -153,7 +153,6 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
     engine: "Rapier 3D",
     movePlayer(x, y, z, dx, dz) {
       playerBody.setTranslation({ x, y: y + 0.78, z }, true);
-      world.step();
       lastHits.clear();
       controller.computeColliderMovement(playerCollider, { x: dx, y: 0, z: dz });
       const movement = controller.computedMovement();
@@ -164,7 +163,13 @@ export async function createCoursePhysics({ route, routeCenterAt, terrainTiles =
       return { x: movement.x, z: movement.z, grounded: controller.computedGrounded() };
     },
     sync(x, y, z, dt) {
-      for (const item of hexColliders) item.collider.setEnabled(item.tile.mesh.visible);
+      for (const item of hexColliders) {
+      const visible = item.tile.mesh.visible;
+      if (visible !== item.lastVisible) {
+        item.collider.setEnabled(visible);
+        item.lastVisible = visible;
+      }
+    }
       syncHazards();
       playerBody.setTranslation({ x, y: y + 0.78, z }, true);
       world.timestep = Math.min(Math.max(dt, 1 / 120), 1 / 30);
