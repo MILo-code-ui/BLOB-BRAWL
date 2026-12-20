@@ -10,6 +10,25 @@ try {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
+  // The account screen must validate locally and clearly avoid pretending auth is connected.
+  await page.goto("http://127.0.0.1:4173/index.html", { waitUntil: "domcontentloaded" });
+  await page.locator("#signup-tab").click();
+  if (!(await page.locator("#confirm-wrap").isVisible())) throw new Error("Sign-up did not reveal password confirmation.");
+  await page.locator("#username").fill("CI PLAYER");
+  await page.locator("#password").fill("test-password-123");
+  await page.locator("#confirm-password").fill("different-password");
+  await page.locator("#submit-auth").click();
+  if (!(await page.locator("#auth-feedback").innerText()).includes("passwords don't match")) {
+    throw new Error("Sign-up did not catch mismatched passwords.");
+  }
+  await page.locator("#confirm-password").fill("test-password-123");
+  await page.locator("#submit-auth").click();
+  if (!(await page.locator("#auth-feedback").innerText()).includes("Account services aren't connected yet")) {
+    throw new Error("The account page does not clearly report that authentication is unavailable.");
+  }
+  await page.locator(".guest-button").click();
+  await page.waitForURL(/main-menu\.html/);
+
   // The hub should expose the full course catalogue and working help panel.
   await page.goto("http://127.0.0.1:4173/main-menu.html", { waitUntil: "domcontentloaded" });
   await page.locator('[data-panel="levels"]').first().click();
