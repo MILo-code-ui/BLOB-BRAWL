@@ -1,9 +1,13 @@
 let THREE;
+const importWithTimeout = (url, ms, label) => Promise.race([
+  import(url),
+  new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out after " + ms + "ms")), ms))
+]);
 try {
-  THREE = await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js");
+  THREE = await importWithTimeout("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", 9000, "Primary Three.js CDN");
 } catch (primaryError) {
   console.warn("Primary Three.js CDN failed; trying the backup CDN.", primaryError);
-  THREE = await import("https://esm.sh/three@0.180.0");
+  THREE = await importWithTimeout("https://esm.sh/three@0.180.0", 9000, "Backup Three.js CDN");
 }
 let createCoursePhysics = null;
 // Never let a slow physics CDN prevent the level itself from starting.
