@@ -42,7 +42,7 @@
     ).join("");
     const readyCount = Array.from(players.values()).filter(player => player.ready).length;
     $("#ready-status").textContent = readyCount + " / " + players.size + " ready";
-    $("#start-race").disabled = !(playerId && playerId === hostId && players.size > 0 && readyCount === players.size);
+    $("#start-race").disabled = !(playerId && playerId === hostId && players.size >= 2 && readyCount === players.size);
   }
   function escapeText(value) {
     return String(value).replace(/[&<>"']/g, character => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[character]));
