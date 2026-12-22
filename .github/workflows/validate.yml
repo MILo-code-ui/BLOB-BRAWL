@@ -25,6 +25,8 @@ jobs:
         run: node --check online.js
       - name: Check multiplayer Worker syntax
         run: node --input-type=module --check < server/worker.js
+      - name: Test multiplayer Worker protocol
+        run: node tests/worker-smoke.mjs
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
