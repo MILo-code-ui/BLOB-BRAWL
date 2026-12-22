@@ -28,7 +28,7 @@ export class LobbyRoom {
     }
 
     const id = crypto.randomUUID();
-    const player = { id, name, color, ready: false, x: 0, y: 0, z: 0, updatedAt: Date.now() };
+    const player = { id, name, color, ready: false, x: 0, y: 0, z: 0, updatedAt: Date.now(), lastStateAt: 0 };
     this.players.set(id, player);
     this.sockets.set(socket, id);
     if (!this.hostId) this.hostId = id;
@@ -53,28 +53,34 @@ export class LobbyRoom {
     let message;
     try { message = JSON.parse(raw); } catch { return; }
     if (message.type === "ready") {
-      current.ready = !!message.ready;
+      current.ready = message.ready === true;
       this.broadcast({ type: "player-updated", player: current });
       this.broadcast({ type: "lobby-status", ready: Array.from(this.players.values()).filter(p => p.ready).length, total: this.players.size, hostId: this.hostId });
       return;
     }
     if (message.type === "state") {
+      // Keep snapshots near the client rate and prevent one tab flooding a room.
+      const now = Date.now();
+      if (now - current.lastStateAt < 50) return;
       const n = value => Number.isFinite(value) ? Math.max(-500, Math.min(500, value)) : 0;
       current.x = n(message.x);
       current.y = n(message.y);
       current.z = n(message.z);
-      current.updatedAt = Date.now();
+      current.lastStateAt = now;
+      current.updatedAt = now;
       this.broadcast({ type: "player-state", id, x: current.x, y: current.y, z: current.z, updatedAt: current.updatedAt }, socket);
       return;
     }
-    if (message.type === "start-race" && id === this.hostId && this.players.size > 0 && Array.from(this.players.values()).every(p => p.ready)) {
+    if (message.type === "start-race" && id === this.hostId && this.players.size >= 2 && Array.from(this.players.values()).every(p => p.ready)) {
       this.raceStartAt = Date.now() + 7000;
       this.finishers = [];
       this.broadcast({ type: "race-start", startAt: this.raceStartAt });
       return;
     }
-    if (message.type === "finished" && this.raceStartAt && !this.finishers.some(p => p.id === id)) {
-      const result = { id, name: current.name, place: this.finishers.length + 1, time: Math.max(0, Math.min(3600, Number(message.time) || 0)) };
+    if (message.type === "finished" && this.raceStartAt && Date.now() >= this.raceStartAt &&
+        Number.isFinite(message.time) && message.time >= 0 && message.time <= 3600 &&
+        !this.finishers.some(p => p.id === id)) {
+      const result = { id, name: current.name, place: this.finishers.length + 1, time: message.time };
       this.finishers.push(result);
       this.broadcast({ type: "player-finished", result, total: this.players.size });
       return;
